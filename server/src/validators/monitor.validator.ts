@@ -9,7 +9,10 @@ const assetUrl = z
   .string()
   .trim()
   .max(2000)
-  .refine((v) => v === '' || /^https?:\/\/\S+$/i.test(v), 'Link harus diawali http:// atau https://');
+  .refine(
+    (v) => v === '' || /^https?:\/\/\S+$/i.test(v),
+    'Link harus diawali http:// atau https://',
+  );
 
 const prizeSegmentSchema = z.object({
   id: z.string(),
@@ -30,7 +33,7 @@ export const updateMonitorStateSchema = z.object({
           prizeName: z.string().trim().max(200).nullable().optional(),
           prizeSegments: z.array(prizeSegmentSchema).max(60).optional(),
           totalPrizes: z.number().int().min(0).optional(),
-          displayMode: z.enum(['single', 'dual']).optional(),
+          displayMode: z.enum(['single', 'dual', 'prize']).optional(),
         })
         .optional(),
       theme: z
@@ -54,6 +57,9 @@ export const uploadMonitorAssetSchema = z.object({
   body: z.object({
     kind: z.enum(['logo', 'sound']),
     fileName: z.string().trim().max(200).optional(),
-    dataUrl: z.string().max(8_000_000).regex(/^data:[\w.+-]+\/[\w.+-]+;base64,/, 'Format file tidak valid'),
+    dataUrl: z
+      .string()
+      .max(8_000_000)
+      .regex(/^data:[\w.+-]+\/[\w.+-]+;base64,/, 'Format file tidak valid'),
   }),
 });

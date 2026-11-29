@@ -31,7 +31,7 @@ const TIER_ICONS: Record<string, string> = {
   default: '🎁',
 };
 
-export type DisplayMode = 'single' | 'dual';
+export type DisplayMode = 'single' | 'dual' | 'prize';
 
 export interface NameSpinRequest {
   names: string[];
@@ -76,7 +76,13 @@ const SPIN_DURATION_MS = 9000;
 const REVEAL_HOLD_MS = 12000;
 const MAX_WHEEL_SEGMENTS = 60;
 
-function buildPrizeSegments(prizes: Array<{ id: string; name: string; remaining: number; imageUrl?: string; tier: string }>): { segments: PrizeSegment[]; prizeMap: Map<string, { id: string; name: string; imageUrl?: string; tier: string }>; totalUnits: number } {
+function buildPrizeSegments(
+  prizes: Array<{ id: string; name: string; remaining: number; imageUrl?: string; tier: string }>,
+): {
+  segments: PrizeSegment[];
+  prizeMap: Map<string, { id: string; name: string; imageUrl?: string; tier: string }>;
+  totalUnits: number;
+} {
   const segments: PrizeSegment[] = [];
   const prizeMap = new Map<string, { id: string; name: string; imageUrl?: string; tier: string }>();
 
@@ -101,7 +107,10 @@ function buildPrizeSegments(prizes: Array<{ id: string; name: string; remaining:
   return { segments, prizeMap, totalUnits: segments.length };
 }
 
-function samplePrizeSegments(prizeSegments: PrizeSegment[], max = MAX_WHEEL_SEGMENTS): PrizeSegment[] {
+function samplePrizeSegments(
+  prizeSegments: PrizeSegment[],
+  max = MAX_WHEEL_SEGMENTS,
+): PrizeSegment[] {
   if (prizeSegments.length <= max) return [...prizeSegments];
   const step = prizeSegments.length / max;
   return Array.from({ length: max }, (_, i) => prizeSegments[Math.floor(i * step)]);
@@ -116,19 +125,27 @@ export class NameSpinService {
   ) {}
 
   async spin(data: NameSpinRequest): Promise<NameSpinResult> {
-    const names = cleanNames(data.names);
-    if (names.length < 2) throw new ValidationError('Masukkan minimal 2 nama yang berbeda');
+    const names = cleanNames(data.names ?? []);
+    const isPrizeOnlyMode = data.displayMode === 'prize';
+    const isDualMode = data.displayMode === 'dual';
+    const usesPrizeWheel = isDualMode || isPrizeOnlyMode;
+    if (!isPrizeOnlyMode && names.length < 2)
+      throw new ValidationError('Masukkan minimal 2 nama yang berbeda');
 
     let prizeName: string | null = null;
     let prizeImageUrl: string | null = null;
     let prizeTier: string | null = null;
     let prizeId: string | null = null;
-    let selectedPrize: { id: string; name: string; imageUrl?: string; tier: string; value?: number } | null = null;
+    let selectedPrize: {
+      id: string;
+      name: string;
+      imageUrl?: string;
+      tier: string;
+      value?: number;
+    } | null = null;
     let prizeSegments: PrizeSegment[] | undefined;
     let prizeSegment: number | undefined;
     let totalPrizes: number | undefined;
-
-    const isDualMode = data.displayMode === 'dual';
 
     if (data.randomPrize) {
       if (data.prizeList && data.prizeList.length > 0) {
@@ -139,33 +156,37 @@ export class NameSpinService {
         const prizeIndex = randomInt(cleanedPrizeList.length);
         prizeName = cleanedPrizeList[prizeIndex];
 
-        if (isDualMode) {
+        if (usesPrizeWheel) {
           const fullSegments = cleanedPrizeList.map((name, idx) => ({
             id: `prize-${idx}`,
             name,
             icon: TIER_ICONS.default,
           }));
-          prizeSegments = fullSegments;
-          prizeSegment = prizeSegments.findIndex(s => s.name === prizeName);
-          if (prizeSegment < 0) {
-            prizeSegment = randomInt(prizeSegments.length);
-            prizeSegments[prizeSegment] = { id: `prize-${prizeSegment}`, name: prizeName, icon: TIER_ICONS.default };
+          const sampled = samplePrizeSegments(fullSegments);
+          prizeSegments = sampled;
+          prizeSegment = sampled.findIndex((s) => s.name === prizeName);
+          if (prizeSegment < 0 && sampled.length > 0) {
+            prizeSegment = randomInt(sampled.length);
+            sampled[prizeSegment] = {
+              id: `prize-${prizeSegment}`,
+              name: prizeName,
+              icon: TIER_ICONS.default,
+            };
           }
           totalPrizes = cleanedPrizeList.length;
         }
       } else {
         const availablePrizes = await this.prizeRepository.findActive(data.eventId ?? null);
         if (availablePrizes.length === 0) {
-          // Single wheel can still spin without a prize; only dual mode needs stock.
-          if (isDualMode) {
-            throw new ValidationError('Tidak ada stok hadiah tersisa untuk mode dual');
+          if (usesPrizeWheel) {
+            throw new ValidationError('Tidak ada stok hadiah tersisa untuk mode hadiah');
           }
-        } else if (isDualMode) {
-          const prizeUnits = availablePrizes.flatMap(p =>
-            Array.from({ length: Math.min(p.remaining, MAX_WHEEL_SEGMENTS) }, () => p)
+        } else if (usesPrizeWheel) {
+          const prizeUnits = availablePrizes.flatMap((p) =>
+            Array.from({ length: Math.min(p.remaining, MAX_WHEEL_SEGMENTS) }, () => p),
           );
           if (prizeUnits.length === 0) {
-            throw new ValidationError('Tidak ada stok hadiah tersisa untuk mode dual');
+            throw new ValidationError('Tidak ada stok hadiah tersisa untuk mode hadiah');
           }
           const unitIndex = randomInt(prizeUnits.length);
           selectedPrize = prizeUnits[unitIndex];
@@ -177,10 +198,14 @@ export class NameSpinService {
           const { segments, totalUnits } = buildPrizeSegments(availablePrizes);
           const sampled = samplePrizeSegments(segments);
           prizeSegments = sampled;
-          prizeSegment = sampled.findIndex(s => s.id === `${selectedPrize!.id}:0`);
+          prizeSegment = sampled.findIndex((s) => s.id === `${selectedPrize!.id}:0`);
           if (prizeSegment < 0 && sampled.length > 0) {
             prizeSegment = randomInt(sampled.length);
-            sampled[prizeSegment] = { id: `${selectedPrize!.id}:0`, name: selectedPrize!.name, icon: TIER_ICONS[selectedPrize!.tier] || TIER_ICONS.default };
+            sampled[prizeSegment] = {
+              id: `${selectedPrize!.id}:0`,
+              name: selectedPrize!.name,
+              icon: TIER_ICONS[selectedPrize!.tier] || TIER_ICONS.default,
+            };
           }
           totalPrizes = totalUnits;
         } else {
@@ -201,26 +226,34 @@ export class NameSpinService {
       prizeTier = prize.tier ?? null;
       selectedPrize = prize;
 
-      if (isDualMode) {
-          const availablePrizes = await this.prizeRepository.findActive(data.eventId ?? null);
-          const { segments, totalUnits } = buildPrizeSegments(availablePrizes);
-          const sampled = samplePrizeSegments(segments);
-          prizeSegments = sampled;
-          prizeSegment = sampled.findIndex(s => s.id === `${prize.id}:0`);
-          if (prizeSegment < 0 && sampled.length > 0) {
-            prizeSegment = randomInt(sampled.length);
-            sampled[prizeSegment] = { id: `${prize.id}:0`, name: prize.name, icon: TIER_ICONS[prize.tier] || TIER_ICONS.default };
-          }
-          totalPrizes = totalUnits;
+      if (usesPrizeWheel) {
+        const availablePrizes = await this.prizeRepository.findActive(data.eventId ?? null);
+        const { segments, totalUnits } = buildPrizeSegments(availablePrizes);
+        const sampled = samplePrizeSegments(segments);
+        prizeSegments = sampled;
+        prizeSegment = sampled.findIndex((s) => s.id === `${prize.id}:0`);
+        if (prizeSegment < 0 && sampled.length > 0) {
+          prizeSegment = randomInt(sampled.length);
+          sampled[prizeSegment] = {
+            id: `${prize.id}:0`,
+            name: prize.name,
+            icon: TIER_ICONS[prize.tier] || TIER_ICONS.default,
+          };
         }
+        totalPrizes = totalUnits;
+      }
     }
 
-    const winnerIndex = randomInt(names.length);
-    const winnerName = names[winnerIndex];
+    if (isPrizeOnlyMode && (!prizeSegments || prizeSegments.length === 0)) {
+      throw new ValidationError('Tidak ada hadiah untuk diputar');
+    }
 
-    const segments = sampleForWheel(names);
-    let winnerSegment = segments.indexOf(winnerName);
-    if (winnerSegment < 0) {
+    const winnerIndex = isPrizeOnlyMode ? -1 : randomInt(names.length);
+    const winnerName = isPrizeOnlyMode ? '' : (names[winnerIndex] ?? '');
+
+    const segments = isPrizeOnlyMode ? [] : sampleForWheel(names);
+    let winnerSegment = isPrizeOnlyMode ? (prizeSegment ?? 0) : segments.indexOf(winnerName);
+    if (!isPrizeOnlyMode && winnerSegment < 0) {
       winnerSegment = randomInt(segments.length);
       segments[winnerSegment] = winnerName;
     }

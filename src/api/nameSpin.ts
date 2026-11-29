@@ -6,7 +6,7 @@
 
 import api from './client';
 
-export type DisplayMode = 'single' | 'dual';
+export type DisplayMode = 'single' | 'dual' | 'prize';
 
 export interface NameSpinPayload {
   names: string[];

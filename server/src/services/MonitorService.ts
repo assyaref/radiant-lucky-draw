@@ -36,8 +36,8 @@ export interface WheelDisplay {
   prizeSegments?: PrizeSegment[];
   /** Total prize units available. */
   totalPrizes?: number;
-  /** Display mode: 'single' or 'dual'. */
-  displayMode?: 'single' | 'dual';
+  /** Display mode: 'single', 'dual' or 'prize'. */
+  displayMode?: 'single' | 'dual' | 'prize';
 }
 
 /** Per-event look & sound of the Spin Nama screen. */
@@ -70,7 +70,7 @@ export interface UpdateMonitorStateRequest {
     prizeName?: string | null;
     prizeSegments?: PrizeSegment[];
     totalPrizes?: number;
-    displayMode?: 'single' | 'dual';
+    displayMode?: 'single' | 'dual' | 'prize';
   };
   theme?: Partial<MonitorTheme>;
 }
@@ -113,7 +113,7 @@ export class MonitorService {
         updatedAt: new Date().toISOString(),
       };
     }
-    const data = typeof row.data === 'string' ? JSON.parse(row.data) : row.data ?? {};
+    const data = typeof row.data === 'string' ? JSON.parse(row.data) : (row.data ?? {});
     return {
       mode: row.mode === 'namespin' ? 'namespin' : 'event',
       wheel: { ...EMPTY_WHEEL, ...(data.wheel ?? {}) },
@@ -143,6 +143,10 @@ export class MonitorService {
       if (wheel.displayMode === 'single') {
         wheel.prizeSegments = [];
         wheel.totalPrizes = 0;
+      }
+      if (wheel.displayMode === 'prize') {
+        wheel.names = [];
+        wheel.totalNames = 0;
       }
       if (req.wheel.prizeId) {
         const prize = await this.prizeRepository.findById(req.wheel.prizeId);

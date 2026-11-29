@@ -273,7 +273,9 @@ function PrizeListPanel({
                     src={imgUrl}
                     alt={p.name}
                     className="w-full h-full object-contain p-1"
-                    fallback={<span className="text-white/20 text-xl">{String.fromCodePoint(0x1f381)}</span>}
+                    fallback={
+                      <span className="text-white/20 text-xl">{String.fromCodePoint(0x1f381)}</span>
+                    }
                   />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -1439,7 +1441,10 @@ export default function MonitorPage() {
   // ─── Dual-Layer Wheel helper: extract prize segments for display ──────
   const dualWheelPrizeSegments = useMemo(() => {
     console.log('[Monitor] dualWheelPrizeSegments - displayMode:', monitorState?.wheel.displayMode);
-    console.log('[Monitor] dualWheelPrizeSegments - prizeSegments:', monitorState?.wheel.prizeSegments);
+    console.log(
+      '[Monitor] dualWheelPrizeSegments - prizeSegments:',
+      monitorState?.wheel.prizeSegments,
+    );
     const prizeSegments = monitorState?.wheel.prizeSegments ?? [];
     const result = prizeSegments.map((seg, idx) => ({
       id: seg.id || `prize-${idx}`,
@@ -1456,13 +1461,18 @@ export default function MonitorPage() {
   // actually selects the dual-layer wheel. Remove once verified in production.
   const BUILD_ID = (import.meta as any).env?.VITE_BUILD_ID ?? 'dev';
   useEffect(() => {
-    const dMode = monitorState?.wheel.displayMode ?? 'single';
     const dPrizes = dualWheelPrizeSegments.length;
-    const effectiveMode = dPrizes > 0 ? 'dual' : dMode;
+    const effectiveMode = monitorState?.wheel.displayMode ?? (dPrizes > 0 ? 'dual' : 'single');
     console.log('[DUAL-WHEEL-DIAGNOSTIC] route =', window.location.pathname);
     console.log('[DUAL-WHEEL-DIAGNOSTIC] build =', BUILD_ID);
-    console.log('[DUAL-WHEEL-DIAGNOSTIC] monitorState.wheel.displayMode =', monitorState?.wheel.displayMode);
-    console.log('[DUAL-WHEEL-DIAGNOSTIC] monitorState.wheel.prizeSegments =', monitorState?.wheel.prizeSegments);
+    console.log(
+      '[DUAL-WHEEL-DIAGNOSTIC] monitorState.wheel.displayMode =',
+      monitorState?.wheel.displayMode,
+    );
+    console.log(
+      '[DUAL-WHEEL-DIAGNOSTIC] monitorState.wheel.prizeSegments =',
+      monitorState?.wheel.prizeSegments,
+    );
     console.log('[DUAL-WHEEL-DIAGNOSTIC] prizeSegments.length =', dPrizes);
     console.log('[DUAL-WHEEL-DIAGNOSTIC] NameSpinStage props =', {
       segments: monitorState?.wheel.names?.length ?? 0,
@@ -1472,9 +1482,17 @@ export default function MonitorPage() {
       displayMode: effectiveMode,
       variant: 'screen',
     });
-    console.log('[DUAL-WHEEL-DIAGNOSTIC] selected branch =', effectiveMode === 'dual' ? 'renderDualWheel()' : 'renderSingleWheel()');
+    console.log(
+      '[DUAL-WHEEL-DIAGNOSTIC] selected branch =',
+      effectiveMode === 'dual'
+        ? 'renderDualWheel()'
+        : effectiveMode === 'prize'
+          ? 'renderPrizeWheel()'
+          : 'renderSingleWheel()',
+    );
     console.log('[DUAL-WHEEL-DIAGNOSTIC] renderDualWheel executes =', effectiveMode === 'dual');
-    console.log('[DUAL-WHEEL-DIAGNOSTIC] renderSingleWheel executes =', effectiveMode !== 'dual');
+    console.log('[DUAL-WHEEL-DIAGNOSTIC] renderPrizeWheel executes =', effectiveMode === 'prize');
+    console.log('[DUAL-WHEEL-DIAGNOSTIC] renderSingleWheel executes =', effectiveMode === 'single');
   }, [monitorState, dualWheelPrizeSegments.length]);
 
   // ─── Render ─────────────────────────────────────────────────────────
@@ -1496,7 +1514,7 @@ export default function MonitorPage() {
           >
             {/* Premium background for dual-layer wheel mode */}
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_90%_at_25%_40%,rgba(30,58,138,0.45),transparent_70%),radial-gradient(ellipse_60%_70%_at_85%_15%,rgba(124,58,237,0.35),transparent_70%),radial-gradient(ellipse_50%_60%_at_15%_85%,rgba(6,182,212,0.25),transparent_70%),radial-gradient(ellipse_40%_50%_at_80%_80%,rgba(168,85,247,0.2),transparent_65%),linear-gradient(180deg,#0c0a1e_0%,#0f172a_30%,#1e1b4b_60%,#0c0a1e_100%)]" />
-            
+
             {/* Floating glow orbs */}
             <div className="absolute inset-0 pointer-events-none">
               {[0, 1, 2, 3].map((i) => (
@@ -1506,7 +1524,12 @@ export default function MonitorPage() {
                   style={{
                     width: [400, 320, 350, 280][i],
                     height: [400, 320, 350, 280][i],
-                    background: ['rgba(30,58,138,0.5)', 'rgba(124,58,237,0.4)', 'rgba(6,182,212,0.35)', 'rgba(168,85,247,0.3)'][i],
+                    background: [
+                      'rgba(30,58,138,0.5)',
+                      'rgba(124,58,237,0.4)',
+                      'rgba(6,182,212,0.35)',
+                      'rgba(168,85,247,0.3)',
+                    ][i],
                     opacity: 0.3,
                     top: ['10%', '20%', '60%', '70%'][i],
                     left: ['15%', '70%', '20%', '80%'][i],
@@ -1531,7 +1554,11 @@ export default function MonitorPage() {
               totalNames={monitorState?.wheel.totalNames ?? 0}
               totalPrizes={monitorState?.wheel.totalPrizes ?? 0}
               title={monitorState?.wheel.title}
-              displayMode={monitorState?.wheel.displayMode ?? 'single'}
+              displayMode={
+                nameSpin?.displayMode ??
+                monitorState?.wheel.displayMode ??
+                (dualWheelPrizeSegments.length > 0 ? 'dual' : 'single')
+              }
               spin={nameSpin}
               theme={monitorState?.theme}
               variant="screen"
@@ -1623,7 +1650,9 @@ export default function MonitorPage() {
       )}
 
       {/* Gold Confetti during winner reveal (event mode only) */}
-      {!nameSpinMode && (drawState === 'REVEALED' || drawState === 'COMPLETED') && <GoldConfetti active />}
+      {!nameSpinMode && (drawState === 'REVEALED' || drawState === 'COMPLETED') && (
+        <GoldConfetti active />
+      )}
 
       {/* Footer (event mode only) */}
       {!nameSpinMode && (

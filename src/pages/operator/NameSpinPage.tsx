@@ -71,7 +71,14 @@ function load(): Saved {
   } catch {
     /* storage unavailable */
   }
-  return { text: '', removeWinner: true, title: '', history: [], localSound: false, displayMode: 'single' as DisplayMode };
+  return {
+    text: '',
+    removeWinner: true,
+    title: '',
+    history: [],
+    localSound: false,
+    displayMode: 'single' as DisplayMode,
+  };
 }
 
 function save(v: Saved): void {
@@ -122,7 +129,7 @@ const TIER_ICONS: Record<string, string> = {
 };
 
 export default function NameSpinPage() {
-  const initial = useMemo(load, []);
+  const initial = useMemo(() => load(), []);
   const [text, setText] = useState(initial.text);
   const [removeWinner, setRemoveWinner] = useState(initial.removeWinner);
   const [title, setTitle] = useState(initial.title);
@@ -166,6 +173,7 @@ export default function NameSpinPage() {
     });
     return sampleForWheel(segments);
   }, [prizes]);
+  const totalStock = useMemo(() => prizes.reduce((sum, p) => sum + p.remaining, 0), [prizes]);
 
   // Persist UI preferences
   useEffect(() => {
@@ -193,15 +201,14 @@ export default function NameSpinPage() {
 
   const wheelPayload = useCallback(
     () => ({
-      names,
-      totalNames: names.length,
+      names: displayMode === 'prize' ? [] : names,
+      totalNames: displayMode === 'prize' ? 0 : names.length,
       title: title.trim() || null,
-      prizeSegments: displayMode === 'dual' ? idlePrizeSegments : [],
-      totalPrizes:
-        displayMode === 'dual' ? prizes.reduce((sum, p) => sum + p.remaining, 0) : 0,
+      prizeSegments: displayMode === 'single' ? [] : idlePrizeSegments,
+      totalPrizes: displayMode === 'single' ? 0 : totalStock,
       displayMode,
     }),
-    [names, title, displayMode, idlePrizeSegments, prizes],
+    [names, title, displayMode, idlePrizeSegments, totalStock],
   );
 
   // Sync wheel to Monitor when in namespin mode
@@ -241,17 +248,18 @@ export default function NameSpinPage() {
   const doSpin = async () => {
     if (spinning) return;
     setError(null);
-    if (names.length < 2) return setError('Masukkan minimal 2 nama yang berbeda');
-
-    if (displayMode === 'dual') {
-      const totalStock = prizes.reduce((sum, p) => sum + p.remaining, 0);
-      if (totalStock < 1) return setError('Tidak ada stok hadiah tersisa untuk mode dual');
+    if (displayMode === 'prize') {
+      if (totalStock < 1) return setError('Tidak ada stok hadiah tersisa untuk mode hadiah');
+    } else if (names.length < 2) {
+      return setError('Masukkan minimal 2 nama yang berbeda');
+    } else if (displayMode === 'dual' && totalStock < 1) {
+      return setError('Tidak ada stok hadiah tersisa untuk mode dual');
     }
 
     setSpinning(true);
     try {
       const res = await nameSpinApi.spin({
-        names,
+        names: displayMode === 'prize' ? [] : names,
         title: title.trim() || undefined,
         displayMode,
         randomPrize: true,
@@ -273,7 +281,7 @@ export default function NameSpinPage() {
         : [
             {
               spinId: current.spinId,
-              winnerName: current.winnerName,
+              winnerName: current.winnerName || current.prizeName || '-',
               prizeName: current.prizeName,
               title: current.title,
               at: new Date().toISOString(),
@@ -281,7 +289,7 @@ export default function NameSpinPage() {
             ...h,
           ].slice(0, 200),
     );
-    if (removeWinner) {
+    if (removeWinner && current.winnerName) {
       const key = current.winnerName.toLocaleLowerCase('id-ID');
       setText((t) =>
         t
@@ -422,7 +430,11 @@ export default function NameSpinPage() {
   };
 
   const formatCurrency = (value: number, currency: string) => {
-    return new Intl.NumberFormat('id-ID', { style: 'currency', currency, minimumFractionDigits: 0 }).format(value);
+    return new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: 0,
+    }).format(value);
   };
 
   return (
@@ -430,8 +442,9 @@ export default function NameSpinPage() {
       <div>
         <h1 className="text-2xl font-bold text-white">Spin</h1>
         <p className="text-sm text-dark-text-tertiary mt-1">
-          Dual-Layer Wheel: Outer ring = Nama Peserta, Inner ring = Hadiah (per unit stok).
-          Keduanya berputar bersamaan. Pemenang & hadiah terpilih otomatis, stok berkurang, riwayat tersimpan.
+          Dual-Layer Wheel: Outer ring = Nama Peserta, Inner ring = Hadiah (per unit stok). Keduanya
+          berputar bersamaan. Pemenang & hadiah terpilih otomatis, stok berkurang, riwayat
+          tersimpan.
         </p>
       </div>
 
@@ -468,7 +481,8 @@ export default function NameSpinPage() {
         </button>
         <span className="text-xs text-dark-text-tertiary">
           {monitorMode === 'namespin'
-            ? (syncNote ?? 'Daftar nama & hadiah di bawah tampil sebagai Dual-Layer Wheel di Monitor.')
+            ? (syncNote ??
+              'Daftar nama & hadiah di bawah tampil sebagai Dual-Layer Wheel di Monitor.')
             : 'Saat SPIN ditekan, Dual-Layer Wheel muncul sebagai layar penuh di Monitor.'}
         </span>
       </div>
@@ -518,25 +532,30 @@ export default function NameSpinPage() {
           <div className="space-y-4 rounded-xl border border-dark-border bg-dark-surface-secondary p-5">
             {activeTab === 'participants' && (
               <div className="space-y-4">
-                <label className="block space-y-1">
-                  <span className="flex justify-between text-xs text-dark-text-tertiary">
-                    <span>Daftar nama peserta (satu per baris)</span>
-                    <span>
-                      {names.length} nama aktif
-                      {rawCount > names.length ? ` · ${rawCount - names.length} duplikat diabaikan` : ''}
+                {displayMode !== 'prize' && (
+                  <label className="block space-y-1">
+                    <span className="flex justify-between text-xs text-dark-text-tertiary">
+                      <span>Daftar nama peserta (satu per baris)</span>
+                      <span>
+                        {names.length} nama aktif
+                        {rawCount > names.length
+                          ? ` · ${rawCount - names.length} duplikat diabaikan`
+                          : ''}
+                      </span>
                     </span>
-                  </span>
-                  <textarea
-                    className={`${inputCls} h-64 font-mono leading-relaxed`}
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                    placeholder={'Budi Santoso\nSiti Aminah\nAndi Wijaya\n…'}
-                    disabled={spinning}
-                  />
-                  <span className="text-xs text-dark-text-tertiary">
-                    Bisa tempel langsung dari kolom Excel / Google Sheets. Duplikat (case-insensitive) diabaikan otomatis.
-                  </span>
-                </label>
+                    <textarea
+                      className={`${inputCls} h-64 font-mono leading-relaxed`}
+                      value={text}
+                      onChange={(e) => setText(e.target.value)}
+                      placeholder={'Budi Santoso\nSiti Aminah\nAndi Wijaya\n…'}
+                      disabled={spinning}
+                    />
+                    <span className="text-xs text-dark-text-tertiary">
+                      Bisa tempel langsung dari kolom Excel / Google Sheets. Duplikat
+                      (case-insensitive) diabaikan otomatis.
+                    </span>
+                  </label>
+                )}
 
                 <label className="block space-y-1">
                   <span className="text-xs text-dark-text-tertiary">
@@ -577,18 +596,31 @@ export default function NameSpinPage() {
                       />
                       Dual-Layer Wheel (Spin Nama + Hadiah Bersamaan)
                     </label>
+                    <label className="flex items-center gap-2 text-sm text-dark-text-secondary cursor-pointer">
+                      <input
+                        type="radio"
+                        name="displayMode"
+                        checked={displayMode === 'prize'}
+                        onChange={() => setDisplayMode('prize')}
+                        className="accent-primary-500"
+                        disabled={spinning}
+                      />
+                      Roda Tunggal (Spin Hadiah Saja)
+                    </label>
                   </div>
                 </label>
 
-                <label className="flex items-center gap-2 text-sm text-dark-text-secondary">
-                  <input
-                    type="checkbox"
-                    checked={removeWinner}
-                    onChange={(e) => setRemoveWinner(e.target.checked)}
-                    className="accent-primary-500"
-                  />
-                  Keluarkan nama pemenang dari daftar setelah spin
-                </label>
+                {displayMode !== 'prize' && (
+                  <label className="flex items-center gap-2 text-sm text-dark-text-secondary">
+                    <input
+                      type="checkbox"
+                      checked={removeWinner}
+                      onChange={(e) => setRemoveWinner(e.target.checked)}
+                      className="accent-primary-500"
+                    />
+                    Keluarkan nama pemenang dari daftar setelah spin
+                  </label>
+                )}
 
                 {error && (
                   <p className="text-sm text-danger-400 bg-danger-500/10 border border-danger-500/20 rounded-lg px-3 py-2">
@@ -598,7 +630,12 @@ export default function NameSpinPage() {
 
                 <button
                   onClick={() => void doSpin()}
-                  disabled={spinning || names.length < 2 || (displayMode === 'dual' && prizes.reduce((s, p) => s + p.remaining, 0) < 1)}
+                  disabled={
+                    spinning ||
+                    (displayMode === 'prize'
+                      ? totalStock < 1
+                      : names.length < 2 || (displayMode === 'dual' && totalStock < 1))
+                  }
                   className="w-full flex items-center justify-center gap-2 px-4 py-4 rounded-xl text-lg font-black bg-gradient-to-r from-amber-500 to-yellow-400 text-black disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-110 transition shadow-lg shadow-amber-500/30"
                 >
                   <HiOutlineSparkles className="w-6 h-6" />
@@ -653,7 +690,12 @@ export default function NameSpinPage() {
                         <select
                           className={inputCls}
                           value={prizeForm.tier}
-                          onChange={(e) => setPrizeForm({ ...prizeForm, tier: e.target.value as PrizeFormData['tier'] })}
+                          onChange={(e) =>
+                            setPrizeForm({
+                              ...prizeForm,
+                              tier: e.target.value as PrizeFormData['tier'],
+                            })
+                          }
                         >
                           <option value="grand">Grand Prize</option>
                           <option value="diamond">Diamond</option>
@@ -671,7 +713,9 @@ export default function NameSpinPage() {
                           min="1"
                           className={inputCls}
                           value={prizeForm.quantity}
-                          onChange={(e) => setPrizeForm({ ...prizeForm, quantity: parseInt(e.target.value) || 1 })}
+                          onChange={(e) =>
+                            setPrizeForm({ ...prizeForm, quantity: parseInt(e.target.value) || 1 })
+                          }
                           required
                         />
                       </label>
@@ -683,7 +727,12 @@ export default function NameSpinPage() {
                           max="100"
                           className={inputCls}
                           value={prizeForm.probability}
-                          onChange={(e) => setPrizeForm({ ...prizeForm, probability: parseInt(e.target.value) || 10 })}
+                          onChange={(e) =>
+                            setPrizeForm({
+                              ...prizeForm,
+                              probability: parseInt(e.target.value) || 10,
+                            })
+                          }
                         />
                       </label>
                       <label className="block space-y-1 sm:col-span-2">
@@ -691,12 +740,16 @@ export default function NameSpinPage() {
                         <textarea
                           className={`${inputCls} h-20`}
                           value={prizeForm.description}
-                          onChange={(e) => setPrizeForm({ ...prizeForm, description: e.target.value })}
+                          onChange={(e) =>
+                            setPrizeForm({ ...prizeForm, description: e.target.value })
+                          }
                           placeholder="Deskripsi singkat hadiah..."
                         />
                       </label>
                       <label className="block space-y-1 sm:col-span-2">
-                        <span className="text-xs text-dark-text-tertiary">URL Gambar (opsional)</span>
+                        <span className="text-xs text-dark-text-tertiary">
+                          URL Gambar (opsional)
+                        </span>
                         <input
                           className={inputCls}
                           value={prizeForm.imageUrl}
@@ -711,7 +764,9 @@ export default function NameSpinPage() {
                           min="0"
                           className={inputCls}
                           value={prizeForm.value}
-                          onChange={(e) => setPrizeForm({ ...prizeForm, value: parseInt(e.target.value) || 0 })}
+                          onChange={(e) =>
+                            setPrizeForm({ ...prizeForm, value: parseInt(e.target.value) || 0 })
+                          }
                         />
                       </label>
                       <label className="block space-y-1">
@@ -719,7 +774,9 @@ export default function NameSpinPage() {
                         <input
                           className={inputCls}
                           value={prizeForm.currency}
-                          onChange={(e) => setPrizeForm({ ...prizeForm, currency: e.target.value.toUpperCase() })}
+                          onChange={(e) =>
+                            setPrizeForm({ ...prizeForm, currency: e.target.value.toUpperCase() })
+                          }
                           maxLength={3}
                         />
                       </label>
@@ -736,7 +793,9 @@ export default function NameSpinPage() {
                         <input
                           type="checkbox"
                           checked={prizeForm.isActive}
-                          onChange={(e) => setPrizeForm({ ...prizeForm, isActive: e.target.checked })}
+                          onChange={(e) =>
+                            setPrizeForm({ ...prizeForm, isActive: e.target.checked })
+                          }
                           className="accent-primary-500"
                         />
                         Aktif (masuk ke undian)
@@ -778,7 +837,8 @@ export default function NameSpinPage() {
                   <div className="px-4 py-3 border-b border-dark-border">
                     <h3 className="text-sm font-semibold text-white flex items-center gap-2">
                       <HiOutlineGift className="w-4 h-4 text-amber-400" />
-                      Daftar Hadiah ({prizes.length} item, {prizes.reduce((s, p) => s + p.remaining, 0)} unit stok)
+                      Daftar Hadiah ({prizes.length} item,{' '}
+                      {prizes.reduce((s, p) => s + p.remaining, 0)} unit stok)
                     </h3>
                   </div>
                   {prizes.length === 0 ? (
@@ -814,10 +874,15 @@ export default function NameSpinPage() {
                               </span>
                             </div>
                             <div className="flex items-center gap-3 mt-1 text-xs text-dark-text-tertiary">
-                              <span>Stok: <span className="text-white font-mono">{p.remaining}</span> / {p.quantity}</span>
+                              <span>
+                                Stok: <span className="text-white font-mono">{p.remaining}</span> /{' '}
+                                {p.quantity}
+                              </span>
                               <span>Prob: {p.probability}%</span>
                               {p.sponsor && <span>Sponsor: {p.sponsor}</span>}
-                              {p.value > 0 && <span>Nilai: {formatCurrency(p.value, p.currency)}</span>}
+                              {p.value > 0 && (
+                                <span>Nilai: {formatCurrency(p.value, p.currency)}</span>
+                              )}
                             </div>
                           </div>
                           <div className="flex items-center gap-1">
@@ -852,7 +917,9 @@ export default function NameSpinPage() {
         <div className="space-y-6">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-dark-text-tertiary">Pratinjau — sama dengan layar Monitor</span>
+              <span className="text-xs text-dark-text-tertiary">
+                Pratinjau — sama dengan layar Monitor
+              </span>
               <label className="flex items-center gap-2 text-xs text-dark-text-secondary">
                 <input
                   type="checkbox"
@@ -876,7 +943,12 @@ export default function NameSpinPage() {
                 sound={localSound}
                 variant="embed"
                 onSpinAgain={() => void doSpin()}
-                spinDisabled={spinning || names.length < 2 || (displayMode === 'dual' && prizes.reduce((s, p) => s + p.remaining, 0) < 1)}
+                spinDisabled={
+                  spinning ||
+                  (displayMode === 'prize'
+                    ? totalStock < 1
+                    : names.length < 2 || (displayMode === 'dual' && totalStock < 1))
+                }
                 onRevealed={onRevealed}
               />
             </div>
@@ -885,7 +957,8 @@ export default function NameSpinPage() {
           <div className="rounded-xl border border-dark-border bg-dark-surface-secondary">
             <div className="flex items-center justify-between px-4 py-3 border-b border-dark-border">
               <h2 className="text-sm font-semibold text-white">
-                Riwayat spin <span className="text-dark-text-tertiary font-normal">(perangkat ini)</span>
+                Riwayat spin{' '}
+                <span className="text-dark-text-tertiary font-normal">(perangkat ini)</span>
               </h2>
               {history.length > 0 && (
                 <div className="flex gap-1">
@@ -907,18 +980,25 @@ export default function NameSpinPage() {
               )}
             </div>
             {history.length === 0 ? (
-              <p className="px-4 py-6 text-sm text-dark-text-tertiary text-center">Belum ada spin.</p>
+              <p className="px-4 py-6 text-sm text-dark-text-tertiary text-center">
+                Belum ada spin.
+              </p>
             ) : (
               <ol className="divide-y divide-dark-border/50 max-h-72 overflow-y-auto">
                 {history.map((h, i) => (
                   <li key={h.spinId} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-                    <span className="w-6 text-dark-text-tertiary font-mono">{history.length - i}</span>
+                    <span className="w-6 text-dark-text-tertiary font-mono">
+                      {history.length - i}
+                    </span>
                     <span className="flex-1 text-white font-medium truncate">{h.winnerName}</span>
                     <span className="text-amber-300/80 truncate max-w-[40%]">
                       {h.prizeName ?? h.title ?? ''}
                     </span>
                     <span className="text-dark-text-tertiary text-xs">
-                      {new Date(h.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+                      {new Date(h.at).toLocaleTimeString('id-ID', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
                     </span>
                   </li>
                 ))}

@@ -16,6 +16,7 @@ import { useEffect, useRef } from 'react';
 export interface WheelSpin {
   spinId: string;
   winnerSegment: number;
+  prizeSegment?: number;
   prizeWinnerSegment?: number;
   durationMs: number;
   startedAt?: string;
@@ -74,7 +75,7 @@ const OUTER_WINNER: [string, string] = ['#fef08a', '#eab308'];
 const INNER_WINNER: [string, string] = ['#fde047', '#f59e0b'];
 const TAU = Math.PI * 2;
 const POINTER = -Math.PI / 2;
-const OUTER_IDLE_SPEED = 0.10;
+const OUTER_IDLE_SPEED = 0.1;
 const INNER_IDLE_SPEED = 0.08;
 
 // Cache of preloaded prize images (URL -> HTMLImageElement). The render loop runs
@@ -134,7 +135,8 @@ export function planTarget(
   const seg = TAU / n;
   const jitter = (hash(spinId + variant) - 0.5) * seg * 0.6;
   const desired = POINTER - (winnerSegment + 0.5) * seg + jitter;
-  const turns = variant === 'inner' ? 5 + Math.round(durationMs / 2200) : 6 + Math.round(durationMs / 2000);
+  const turns =
+    variant === 'inner' ? 5 + Math.round(durationMs / 2200) : 6 + Math.round(durationMs / 2000);
   return from + turns * TAU + mod(desired - from, TAU);
 }
 
@@ -223,7 +225,10 @@ function drawSegmentWithIcon(
   const band = rOuter - rInner;
   const labelRadius = (rInner + rOuter) / 2;
   const middle = a0 + segAngle / 2;
-  const iconSize = Math.min(band * 0.8, 2 * labelRadius * Math.sin(Math.min(segAngle / 2, Math.PI / 2)) * 0.8);
+  const iconSize = Math.min(
+    band * 0.8,
+    2 * labelRadius * Math.sin(Math.min(segAngle / 2, Math.PI / 2)) * 0.8,
+  );
   // Prefer the prize image URL; fall back to the icon (emoji/URL), then a default gift.
   const src = imageUrl && isImageSrc(imageUrl) ? imageUrl : icon && isImageSrc(icon) ? icon : null;
   const img = src ? getImage(src) : null;
@@ -304,7 +309,11 @@ function drawPrizeWheelLayer(
     const a0 = rotation + i * seg;
     const isHi = highlight === i;
     const prize = prizes[i];
-    const [light, dark] = isHi ? winnerColor : (prize.color ? [prize.color, prize.color] : palette[i % palette.length]);
+    const [light, dark] = isHi
+      ? winnerColor
+      : prize.color
+        ? [prize.color, prize.color]
+        : palette[i % palette.length];
     const g = ctx.createRadialGradient(cx, cy, rInner, cx, cy, rOuter);
     g.addColorStop(0, dark);
     g.addColorStop(0.55, light);
@@ -341,7 +350,12 @@ export function drawDualWheel(
   ctx.save();
   ctx.shadowColor = 'rgba(251,191,36,0.75)';
   ctx.shadowBlur = size * 0.045;
-  const outerRimGrad = ctx.createLinearGradient(cx - outerRadius, cy - outerRadius, cx + outerRadius, cy + outerRadius);
+  const outerRimGrad = ctx.createLinearGradient(
+    cx - outerRadius,
+    cy - outerRadius,
+    cx + outerRadius,
+    cy + outerRadius,
+  );
   outerRimGrad.addColorStop(0, '#fff3b0');
   outerRimGrad.addColorStop(0.25, '#fbbf24');
   outerRimGrad.addColorStop(0.5, '#b45309');
@@ -360,7 +374,17 @@ export function drawDualWheel(
   ctx.fill();
 
   // Draw outer wheel (names)
-  drawWheelLayer(ctx, size, outerNames, outerRotation, outerHighlight, outerFaceInner, outerFaceOuter, OUTER_PALETTE, OUTER_WINNER);
+  drawWheelLayer(
+    ctx,
+    size,
+    outerNames,
+    outerRotation,
+    outerHighlight,
+    outerFaceInner,
+    outerFaceOuter,
+    OUTER_PALETTE,
+    OUTER_WINNER,
+  );
 
   // Inner rim separator (gold)
   ctx.beginPath();
@@ -380,7 +404,17 @@ export function drawDualWheel(
   ctx.fill();
 
   // Draw inner wheel (prizes with icons)
-  drawPrizeWheelLayer(ctx, size, innerPrizes, innerRotation, innerHighlight, innerFaceInner, innerFaceOuter, INNER_PALETTE, INNER_WINNER);
+  drawPrizeWheelLayer(
+    ctx,
+    size,
+    innerPrizes,
+    innerRotation,
+    innerHighlight,
+    innerFaceInner,
+    innerFaceOuter,
+    INNER_PALETTE,
+    INNER_WINNER,
+  );
 
   // Soft inner vignette for depth on inner wheel
   const v = ctx.createRadialGradient(cx, cy, innerFaceInner * 0.8, cx, cy, innerFaceOuter);
@@ -408,7 +442,14 @@ export function drawDualWheel(
   ctx.restore();
 
   // Center orb with highlight
-  const orb = ctx.createRadialGradient(cx - hub * 0.3, cy - hub * 0.35, hub * 0.05, cx, cy, hub * 0.85);
+  const orb = ctx.createRadialGradient(
+    cx - hub * 0.3,
+    cy - hub * 0.35,
+    hub * 0.05,
+    cx,
+    cy,
+    hub * 0.85,
+  );
   orb.addColorStop(0, '#fffbe6');
   orb.addColorStop(0.35, '#fcd34d');
   orb.addColorStop(1, '#c2410c');
@@ -425,8 +466,11 @@ export function drawSingleWheel(
   rotation: number,
   highlight: number | null,
   variant: 'name' | 'prize' = 'name',
+  prizeSegments: PrizeSegment[] = [],
 ): void {
-  const n = names.length;
+  const activePrizes = variant === 'prize' ? prizeSegments : [];
+  const labels = activePrizes.length > 0 ? activePrizes.map((p) => p.name) : names;
+  const n = labels.length;
   const cx = size / 2;
   const cy = size / 2;
   const outer = size / 2 - size * 0.035;
@@ -511,25 +555,52 @@ export function drawSingleWheel(
         ctx.stroke();
       }
 
-      ctx.save();
-      const middle = a0 + seg / 2;
-      const { rotate, flip } = radialTransform(middle);
-      ctx.translate(cx, cy);
-      ctx.rotate(rotate);
-      ctx.font = `700 ${fontSize}px Poppins, Inter, system-ui, sans-serif`;
-      let label = names[i];
-      if (ctx.measureText(label).width > maxText) {
-        while (label.length > 1 && ctx.measureText(`${label}…`).width > maxText) {
-          label = label.slice(0, -1);
+      const prize = activePrizes[i];
+      if (variant === 'prize' && prize) {
+        const middle = a0 + seg / 2;
+        const iconSize = Math.min(band * 0.7, chord * 0.7, r * 0.35);
+        const src =
+          prize.imageUrl && isImageSrc(prize.imageUrl)
+            ? prize.imageUrl
+            : prize.icon && isImageSrc(prize.icon)
+              ? prize.icon
+              : null;
+        const img = src ? getImage(src) : null;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(middle + Math.PI / 2);
+        if (img) {
+          const s = Math.max(8, iconSize);
+          ctx.drawImage(img, -s / 2, -labelRadius - s / 2, s, s);
+        } else {
+          const glyph = prize.icon && !isImageSrc(prize.icon) ? prize.icon : '🎁';
+          ctx.font = `${Math.max(10, iconSize)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(glyph, 0, -labelRadius);
         }
-        label = `${label}…`;
+        ctx.restore();
+      } else {
+        ctx.save();
+        const middle = a0 + seg / 2;
+        const { rotate, flip } = radialTransform(middle);
+        ctx.translate(cx, cy);
+        ctx.rotate(rotate);
+        ctx.font = `700 ${fontSize}px Poppins, Inter, system-ui, sans-serif`;
+        let label = labels[i];
+        if (ctx.measureText(label).width > maxText) {
+          while (label.length > 1 && ctx.measureText(`${label}…`).width > maxText) {
+            label = label.slice(0, -1);
+          }
+          label = `${label}…`;
+        }
+        ctx.shadowColor = 'rgba(0,0,0,0.4)';
+        ctx.shadowBlur = Math.max(2, fontSize * 0.2);
+        ctx.shadowOffsetY = 0.5;
+        ctx.fillStyle = isHi ? '#1f1300' : '#ffffff';
+        ctx.fillText(label, flip ? -labelRadius : labelRadius, 0);
+        ctx.restore();
       }
-      ctx.shadowColor = 'rgba(0,0,0,0.4)';
-      ctx.shadowBlur = Math.max(2, fontSize * 0.2);
-      ctx.shadowOffsetY = 0.5;
-      ctx.fillStyle = isHi ? '#1f1300' : '#ffffff';
-      ctx.fillText(label, flip ? -labelRadius : labelRadius, 0);
-      ctx.restore();
     }
 
     const v = ctx.createRadialGradient(cx, cy, r * 0.6, cx, cy, r);
@@ -561,7 +632,14 @@ export function drawSingleWheel(
   ctx.fillStyle = ring;
   ctx.fill();
   ctx.restore();
-  const orb = ctx.createRadialGradient(cx - hub * 0.3, cy - hub * 0.35, hub * 0.05, cx, cy, hub * 0.85);
+  const orb = ctx.createRadialGradient(
+    cx - hub * 0.3,
+    cy - hub * 0.35,
+    hub * 0.05,
+    cx,
+    cy,
+    hub * 0.85,
+  );
   if (variant === 'prize') {
     orb.addColorStop(0, '#fffbe6');
     orb.addColorStop(0.35, '#fbbf24');
@@ -593,8 +671,8 @@ export function NameSpinWheel({
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const outerRotation = useRef(Math.random() * TAU);
-  const innerRotation = useRef(Math.random() * TAU);
+  const outerRotation = useRef(0);
+  const innerRotation = useRef(0);
   const segRef = useRef(segments);
   const prizeSegRef = useRef(prizeSegments);
   const outerHighlightRef = useRef(highlight);
@@ -615,26 +693,59 @@ export function NameSpinWheel({
   const lastOuterSeg = useRef(-1);
   const lastInnerSeg = useRef(-1);
   const isDual = variant === 'dual';
+  const isPrize = variant === 'prize';
 
-  onEndRef.current = onSpinEnd;
-  onTickRef.current = onTick;
-  onPrizeTickRef.current = onPrizeTick;
-  onPointerRef.current = onPointerSegment;
-  onPrizePointerRef.current = onPrizePointerSegment;
+  useEffect(() => {
+    outerRotation.current = Math.random() * TAU;
+    innerRotation.current = Math.random() * TAU;
+  }, []);
 
-  segRef.current = segments;
-  prizeSegRef.current = prizeSegments;
-  outerHighlightRef.current = highlight;
-  innerHighlightRef.current = prizeHighlight;
+  useEffect(() => {
+    onEndRef.current = onSpinEnd;
+    onTickRef.current = onTick;
+    onPrizeTickRef.current = onPrizeTick;
+    onPointerRef.current = onPointerSegment;
+    onPrizePointerRef.current = onPrizePointerSegment;
+    segRef.current = segments;
+    prizeSegRef.current = prizeSegments;
+    outerHighlightRef.current = highlight;
+    innerHighlightRef.current = prizeHighlight;
+  }, [
+    onSpinEnd,
+    onTick,
+    onPrizeTick,
+    onPointerSegment,
+    onPrizePointerSegment,
+    segments,
+    prizeSegments,
+    highlight,
+    prizeHighlight,
+  ]);
 
   useEffect(() => {
     if (!spin || spin.spinId === spinRef.current?.id) return;
     const isDualSpin = isDual && prizeSegments.length > 0;
     const outerFrom = outerRotation.current;
     const innerFrom = innerRotation.current;
-    const outerTo = planTarget(outerFrom, spin.winnerSegment, segRef.current.length, spin.spinId, spin.durationMs, 'outer');
+    const outerSegmentCount = isPrize ? prizeSegRef.current.length : segRef.current.length;
+    const targetSegment = isPrize ? (spin.prizeSegment ?? spin.winnerSegment) : spin.winnerSegment;
+    const outerTo = planTarget(
+      outerFrom,
+      targetSegment,
+      outerSegmentCount,
+      spin.spinId,
+      spin.durationMs,
+      'outer',
+    );
     const innerTo = isDualSpin
-      ? planTarget(innerFrom, spin.prizeWinnerSegment ?? 0, prizeSegRef.current.length, spin.spinId, spin.durationMs, 'inner')
+      ? planTarget(
+          innerFrom,
+          spin.prizeWinnerSegment ?? 0,
+          prizeSegRef.current.length,
+          spin.spinId,
+          spin.durationMs,
+          'inner',
+        )
       : innerFrom;
 
     const elapsed = spin.startedAt ? Date.now() - Date.parse(spin.startedAt) : 0;
@@ -648,7 +759,7 @@ export function NameSpinWheel({
       duration: spin.durationMs,
       done: false,
     };
-  }, [spin, isDual, prizeSegments.length]);
+  }, [spin, isDual, isPrize, prizeSegments.length]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -695,7 +806,7 @@ export function NameSpinWheel({
         innerRotation.current += INNER_IDLE_SPEED * dt;
       }
 
-      const outerCount = segRef.current.length;
+      const outerCount = isPrize ? prizeSegRef.current.length : segRef.current.length;
       const innerCount = prizeSegRef.current.length;
 
       if (outerCount > 0) {
@@ -717,9 +828,26 @@ export function NameSpinWheel({
       }
 
       if (isDual) {
-        drawDualWheel(ctx, size, segRef.current, prizeSegRef.current, outerRotation.current, innerRotation.current, outerHighlightRef.current, innerHighlightRef.current);
+        drawDualWheel(
+          ctx,
+          size,
+          segRef.current,
+          prizeSegRef.current,
+          outerRotation.current,
+          innerRotation.current,
+          outerHighlightRef.current,
+          innerHighlightRef.current,
+        );
       } else {
-        drawSingleWheel(ctx, size, segRef.current, outerRotation.current, outerHighlightRef.current, variant);
+        drawSingleWheel(
+          ctx,
+          size,
+          segRef.current,
+          outerRotation.current,
+          outerHighlightRef.current,
+          variant,
+          isPrize ? prizeSegRef.current : [],
+        );
       }
 
       raf = requestAnimationFrame(draw);
@@ -730,7 +858,7 @@ export function NameSpinWheel({
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, [isDual, variant]);
+  }, [isDual, isPrize, variant]);
 
   return (
     <div ref={wrapRef} className={`relative aspect-square w-full ${className ?? ''}`}>
@@ -740,7 +868,8 @@ export function NameSpinWheel({
         viewBox="0 0 40 40"
         className="absolute left-1/2 -translate-x-1/2 top-0 z-10 w-[9%] max-w-[64px] min-w-[26px]"
         style={{
-          filter: 'drop-shadow(0 0 12px rgba(251,191,36,0.9)) drop-shadow(0 4px 4px rgba(0,0,0,0.6))',
+          filter:
+            'drop-shadow(0 0 12px rgba(251,191,36,0.9)) drop-shadow(0 4px 4px rgba(0,0,0,0.6))',
         }}
         aria-hidden="true"
       >
@@ -751,7 +880,12 @@ export function NameSpinWheel({
             <stop offset="1" stopColor="#d97706" />
           </linearGradient>
         </defs>
-        <path d="M4 4 H36 Q38 4 36.8 6 L21.5 34 Q20 36.5 18.5 34 L3.2 6 Q2 4 4 4 Z" fill="url(#nsw-pointer-dual)" stroke="#92400e" strokeWidth="1.5" />
+        <path
+          d="M4 4 H36 Q38 4 36.8 6 L21.5 34 Q20 36.5 18.5 34 L3.2 6 Q2 4 4 4 Z"
+          fill="url(#nsw-pointer-dual)"
+          stroke="#92400e"
+          strokeWidth="1.5"
+        />
         <path d="M9 7.5 H31 L20 27 Z" fill="rgba(255,255,255,0.3)" />
       </svg>
     </div>

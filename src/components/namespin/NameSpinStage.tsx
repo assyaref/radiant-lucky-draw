@@ -28,7 +28,7 @@ import {
 import { NameSpinWheel, type PrizeSegment } from './NameSpinWheel';
 import { useSpinSound } from './spinSound';
 import { MonitorImage } from '@pages/monitor/MonitorImage';
-import type { NameSpinResult } from '@api/nameSpin';
+import type { DisplayMode, NameSpinResult } from '@api/nameSpin';
 import type { MonitorTheme } from '@api/monitor';
 import defaultLogo from '@assets/images/lucky-draw-logo.png';
 
@@ -45,12 +45,19 @@ interface Props {
   spinDisabled?: boolean;
   variant?: 'screen' | 'embed';
   onRevealed?: (spinId: string) => void;
-  displayMode?: 'single' | 'dual';
+  displayMode?: DisplayMode;
 }
 
 const CONFETTI_COLORS = [
-  '#fbbf24', '#38bdf8', '#818cf8', '#a855f7',
-  '#22d3ee', '#f59e0b', '#60a5fa', '#ec4899', '#10b981',
+  '#fbbf24',
+  '#38bdf8',
+  '#818cf8',
+  '#a855f7',
+  '#22d3ee',
+  '#f59e0b',
+  '#60a5fa',
+  '#ec4899',
+  '#10b981',
 ];
 
 function seeded(i: number): number {
@@ -154,7 +161,14 @@ function Crown({ lit }: { lit: boolean }) {
           stroke="#fcd34d"
           strokeWidth="1.5"
         />
-        <circle cx="32" cy="14" r="4" fill="#fff" className={lit ? 'ns-twinkle' : ''} style={{ animationDelay: '0.1s' }} />
+        <circle
+          cx="32"
+          cy="14"
+          r="4"
+          fill="#fff"
+          className={lit ? 'ns-twinkle' : ''}
+          style={{ animationDelay: '0.1s' }}
+        />
       </svg>
     </div>
   );
@@ -234,7 +248,15 @@ function WinnerSequenceBadge({ sequence }: { sequence: number }) {
   );
 }
 
-function PrizeDisplay({ prizeName, prizeIcon, prizeImageUrl }: { prizeName: string; prizeIcon?: string; prizeImageUrl?: string }) {
+function PrizeDisplay({
+  prizeName,
+  prizeIcon,
+  prizeImageUrl,
+}: {
+  prizeName: string;
+  prizeIcon?: string;
+  prizeImageUrl?: string;
+}) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20, scale: 0.9 }}
@@ -251,7 +273,9 @@ function PrizeDisplay({ prizeName, prizeIcon, prizeImageUrl }: { prizeName: stri
             displaySize={128}
           />
         ) : prizeIcon ? (
-          <span className="text-5xl md:text-6xl filter drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)]">{prizeIcon}</span>
+          <span className="text-5xl md:text-6xl filter drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)]">
+            {prizeIcon}
+          </span>
         ) : (
           <span className="text-5xl md:text-6xl">🎁</span>
         )}
@@ -280,22 +304,25 @@ export function NameSpinStage({
 }: Props) {
   const compact = variant === 'embed';
   const screen = variant === 'screen';
+  const isDualMode = displayMode === 'dual';
+  const isPrizeMode = displayMode === 'prize';
   const rootRef = useRef<HTMLDivElement>(null);
-  const wheelSegments = useMemo(
-    () => {
-      if (segments.length > 0) return segments;
-      return displayMode === 'dual' ? [] : ['Nama 1', 'Nama 2', 'Nama 3'];
-    },
-    [segments, displayMode],
-  );
+  const wheelSegments = useMemo(() => {
+    if (isPrizeMode) return prizeSegments.map((p) => p.name);
+    if (segments.length > 0) return segments;
+    return isDualMode ? [] : ['Nama 1', 'Nama 2', 'Nama 3'];
+  }, [segments, prizeSegments, isDualMode, isPrizeMode]);
   const wheelPrizeSegments = useMemo(() => prizeSegments, [prizeSegments]);
   const count = wheelSegments.length;
   const prizeCount = wheelPrizeSegments.length;
+  const activeCount = isPrizeMode ? prizeCount : count;
   const logo = theme?.logoUrl || defaultLogo;
   // Title is fully editable from the operator UI; fall back to a sensible default per mode.
-  const label = title || (displayMode === 'dual' ? 'SPIN NAMA & HADIAH' : 'SPIN NAMA');
+  const label =
+    title || (isDualMode ? 'SPIN NAMA & HADIAH' : isPrizeMode ? 'SPIN HADIAH' : 'SPIN NAMA');
   const shownTitle = label;
-  const winnerPrizeIcon = spin?.prizeName && wheelPrizeSegments.find(p => p.name === spin.prizeName)?.icon;
+  const winnerPrizeIcon =
+    spin?.prizeName && wheelPrizeSegments.find((p) => p.name === spin.prizeName)?.icon;
 
   const [revealedId, setRevealedId] = useState<string | null>(null);
   const [pointerName, setPointerName] = useState<string | null>(null);
@@ -329,9 +356,11 @@ export function NameSpinStage({
   };
 
   const share = () => {
-    const text = displayMode === 'dual'
-      ? `🎉 Selamat kepada ${spin?.winnerName} yang memenangkan ${spin?.prizeName}! 🎁`
-      : `🎉 Selamat kepada ${spin?.winnerName}! 🎉`;
+    const text = isPrizeMode
+      ? `🎉 Hadiah terpilih: ${spin?.prizeName}! 🎁`
+      : isDualMode
+        ? `🎉 Selamat kepada ${spin?.winnerName} yang memenangkan ${spin?.prizeName}! 🎁`
+        : `🎉 Selamat kepada ${spin?.winnerName}! 🎉`;
     navigator.clipboard?.writeText(text).then(() => {
       setShareNote('Teks hasil disalin ke papan klip!');
       setTimeout(() => setShareNote(null), 2500);
@@ -347,17 +376,24 @@ export function NameSpinStage({
   };
 
   const renderDualWheel = () => (
-    <div className={`relative min-w-0 ${compact ? 'w-full max-w-[720px] lg:flex-[1.25]' : 'flex h-full items-center justify-center'}`}>
+    <div
+      className={`relative min-w-0 ${compact ? 'w-full max-w-[720px] lg:flex-[1.25]' : 'flex h-full items-center justify-center'}`}
+    >
       <div
         className={compact ? 'w-full' : 'aspect-square h-full max-w-[68vw]'}
-        style={{ filter: 'drop-shadow(0 0 100px rgba(168,85,247,0.5)) drop-shadow(0 0 50px rgba(251,191,36,0.4))' }}
+        style={{
+          filter:
+            'drop-shadow(0 0 100px rgba(168,85,247,0.5)) drop-shadow(0 0 50px rgba(251,191,36,0.4))',
+        }}
       >
         <NameSpinWheel
           segments={wheelSegments}
           prizeSegments={wheelPrizeSegments}
           spin={spin ?? null}
           highlight={revealed && spin ? spin.winnerSegment : null}
-          prizeHighlight={revealed && spin && displayMode === 'dual' ? spin.prizeSegment ?? null : null}
+          prizeHighlight={
+            revealed && spin && displayMode === 'dual' ? (spin.prizeSegment ?? null) : null
+          }
           variant="dual"
           onTick={audio.tick}
           onPrizeTick={audio.tick}
@@ -371,6 +407,31 @@ export function NameSpinStage({
         />
       </div>
       <div className="absolute left-1/2 -translate-x-1/2 -bottom-5 w-4/5 h-12 rounded-full bg-gradient-to-r from-purple-500/50 via-pink-500/50 to-amber-500/50 blur-3xl" />
+    </div>
+  );
+
+  const renderPrizeWheel = () => (
+    <div className="relative min-w-0 shrink-0">
+      <div
+        className={compact ? 'w-[min(84vw,480px)]' : 'w-[min(72vh,50vw)]'}
+        style={{ filter: 'drop-shadow(0 0 60px rgba(245,158,11,0.55))' }}
+      >
+        <NameSpinWheel
+          segments={wheelSegments}
+          prizeSegments={wheelPrizeSegments}
+          spin={spin ?? null}
+          highlight={revealed && spin ? (spin.prizeSegment ?? spin.winnerSegment) : null}
+          variant="prize"
+          onTick={audio.tick}
+          onPointerSegment={(i) => setPointerPrize(wheelPrizeSegments[i]?.name ?? null)}
+          onSpinEnd={(id) => {
+            setRevealedId(id);
+            audio.spinEnd();
+            onRevealed?.(id);
+          }}
+        />
+      </div>
+      <div className="absolute left-1/2 -translate-x-1/2 -bottom-3 w-3/4 h-6 rounded-full bg-amber-400/40 blur-xl" />
     </div>
   );
 
@@ -446,8 +507,15 @@ export function NameSpinStage({
             <stop offset="1" stopColor="#06b6d4" stopOpacity="0.6" />
           </linearGradient>
         </defs>
-        <path d="M0 180 C350 90 600 280 900 180 C1150 120 1300 220 1440 160 V300 H0 Z" fill="url(#ns-wave)" />
-        <path d="M0 240 C320 180 650 300 950 240 C1200 200 1350 260 1440 240 V300 H0 Z" fill="#080814" opacity="0.95" />
+        <path
+          d="M0 180 C350 90 600 280 900 180 C1150 120 1300 220 1440 160 V300 H0 Z"
+          fill="url(#ns-wave)"
+        />
+        <path
+          d="M0 240 C320 180 650 300 950 240 C1200 200 1350 260 1440 240 V300 H0 Z"
+          fill="#080814"
+          opacity="0.95"
+        />
       </svg>
       <svg
         className="pointer-events-none absolute top-0 right-0 w-[60%] h-[40%]"
@@ -459,9 +527,7 @@ export function NameSpinStage({
       </svg>
 
       {/* Celebratory confetti in dual mode and after a reveal */}
-      <AnimatePresence>
-        {(revealed || displayMode === 'dual') && <Confetti />}
-      </AnimatePresence>
+      <AnimatePresence>{(revealed || isDualMode || isPrizeMode) && <Confetti />}</AnimatePresence>
 
       <header
         className={`relative z-20 flex items-center justify-between ${compact ? 'px-4 pt-4' : 'px-8 xl:px-14 pt-6 xl:pt-10'}`}
@@ -515,17 +581,20 @@ export function NameSpinStage({
         className={`relative z-10 flex ${compact ? 'flex-col items-center gap-8 px-4 pb-6 pt-4 lg:flex-row lg:justify-center lg:gap-6 lg:px-6 lg:py-6' : 'flex-row items-center justify-center gap-[2.5vw] px-6 xl:px-10'}`}
         style={compact ? undefined : { height: 'calc(100% - 130px)' }}
       >
-        {displayMode === 'dual' ? renderDualWheel() : renderSingleWheel()}
+        {isDualMode ? renderDualWheel() : isPrizeMode ? renderPrizeWheel() : renderSingleWheel()}
 
         <div
           className={`flex min-w-0 flex-col gap-8 ${
-            compact ? 'w-full max-w-md lg:w-0 lg:max-w-[400px] lg:flex-[0.8]' : 'w-[min(30vw,480px)]'
+            compact
+              ? 'w-full max-w-md lg:w-0 lg:max-w-[400px] lg:flex-[0.8]'
+              : 'w-[min(30vw,480px)]'
           }`}
         >
           <div
             className="relative rounded-[32px] border border-amber-400/30 px-8 pb-10 pt-14 text-center backdrop-blur-xl bg-gradient-to-br from-slate-900/80 via-slate-950/90 to-slate-900/80"
             style={{
-              boxShadow: '0 30px 80px rgba(0,0,0,0.6), 0 0 48px rgba(124,58,237,0.22), inset 0 1px 0 rgba(255,255,255,0.1)',
+              boxShadow:
+                '0 30px 80px rgba(0,0,0,0.6), 0 0 48px rgba(124,58,237,0.22), inset 0 1px 0 rgba(255,255,255,0.1)',
               borderColor: 'rgba(251,191,36,0.5)',
             }}
           >
@@ -583,6 +652,7 @@ export function NameSpinStage({
                     </div>
                   </motion.div>
 
+                  {!isPrizeMode && (
                     <motion.div
                       initial={{ opacity: 0, scale: 0.8 }}
                       animate={{ opacity: 1, scale: 1 }}
@@ -591,32 +661,45 @@ export function NameSpinStage({
                     >
                       <HiOutlineUserCircle className="h-20 w-20 text-blue-100 drop-shadow-[0_0_12px_rgba(96,165,250,0.8)] md:h-24 md:w-24" />
                     </motion.div>
+                  )}
 
-                  {/* Winner Name */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ type: 'spring', stiffness: 200, damping: 18, delay: 0.15 }}
-                  >
-                    <p
-                      className={`font-black leading-[1.05] tracking-tight break-words ${nameSize(spin.winnerName)}`}
-                      style={{
-                        backgroundImage:
-                          'linear-gradient(135deg,#fffef0 0%,#fef3c7 20%,#fde68a 40%,#fbbf24 60%,#f59e0b 80%,#fde68a 100%)',
-                        backgroundSize: '200% 100%',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
-                        filter: 'drop-shadow(0 8px 32px rgba(245,158,11,0.6)) drop-shadow(0 2px 4px rgba(0,0,0,0.3))',
-                        animation: 'ns-shine 3s linear infinite',
-                      }}
+                  {isPrizeMode ? (
+                    spin.prizeName ? (
+                      <PrizeDisplay
+                        prizeName={spin.prizeName}
+                        prizeIcon={winnerPrizeIcon ?? undefined}
+                        prizeImageUrl={spin.prizeImageUrl ?? undefined}
+                      />
+                    ) : (
+                      <p className="text-3xl font-black text-amber-200">HADIAH</p>
+                    )
+                  ) : (
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ type: 'spring', stiffness: 200, damping: 18, delay: 0.15 }}
                     >
-                      {spin.winnerName}
-                    </p>
-                  </motion.div>
+                      <p
+                        className={`font-black leading-[1.05] tracking-tight break-words ${nameSize(spin.winnerName)}`}
+                        style={{
+                          backgroundImage:
+                            'linear-gradient(135deg,#fffef0 0%,#fef3c7 20%,#fde68a 40%,#fbbf24 60%,#f59e0b 80%,#fde68a 100%)',
+                          backgroundSize: '200% 100%',
+                          WebkitBackgroundClip: 'text',
+                          WebkitTextFillColor: 'transparent',
+                          backgroundClip: 'text',
+                          filter:
+                            'drop-shadow(0 8px 32px rgba(245,158,11,0.6)) drop-shadow(0 2px 4px rgba(0,0,0,0.3))',
+                          animation: 'ns-shine 3s linear infinite',
+                        }}
+                      >
+                        {spin.winnerName}
+                      </p>
+                    </motion.div>
+                  )}
 
                   {/* Prize Display */}
-                  {displayMode === 'dual' && spin.prizeName && (
+                  {isDualMode && spin.prizeName && (
                     <motion.div
                       initial={{ opacity: 0, y: 30 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -642,15 +725,23 @@ export function NameSpinStage({
                     animate={{ opacity: spinning ? [0.5, 1, 0.5] : 1 }}
                     transition={{ repeat: spinning ? Infinity : 0, duration: 1 }}
                   >
-                    {spinning ? 'MENGUNDI…' : count > 0 ? 'SIAP DIUNDI' : 'MENUNGGU DAFTAR NAMA'}
+                    {spinning
+                      ? 'MENGUNDI…'
+                      : activeCount > 0
+                        ? 'SIAP DIUNDI'
+                        : isPrizeMode
+                          ? 'MENUNGGU DAFTAR HADIAH'
+                          : 'MENUNGGU DAFTAR NAMA'}
                   </motion.p>
                   <motion.p
                     className={`font-black leading-[1.05] tracking-tight truncate text-white/35 ${compact ? 'text-5xl' : 'text-7xl xl:text-8xl'}`}
                   >
                     {spinning
-                      ? displayMode === 'dual'
+                      ? isDualMode
                         ? `${pointerName ?? '…'} + ${pointerPrize ?? '…'}`
-                        : pointerName ?? '…'
+                        : isPrizeMode
+                          ? (pointerPrize ?? '…')
+                          : (pointerName ?? '…')
                       : '?'}
                   </motion.p>
                 </motion.div>
@@ -662,11 +753,13 @@ export function NameSpinStage({
 
             {/* Stats */}
             <div className="flex flex-wrap justify-center gap-4 mt-8">
-              <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-white/10 to-white/5 border border-white/15 text-sm text-white/85 backdrop-blur-sm">
-                <HiOutlineUsers className="w-5 h-5 text-purple-300" />
-                {totalNames || count} peserta
-              </span>
-              {displayMode === 'dual' && (
+              {!isPrizeMode && (
+                <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-white/10 to-white/5 border border-white/15 text-sm text-white/85 backdrop-blur-sm">
+                  <HiOutlineUsers className="w-5 h-5 text-purple-300" />
+                  {totalNames || count} peserta
+                </span>
+              )}
+              {(isDualMode || isPrizeMode) && (
                 <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-500/15 to-orange-500/10 border border-amber-400/30 text-sm text-amber-200 backdrop-blur-sm">
                   <HiOutlineGift className="w-5 h-5 text-amber-300" />
                   {totalPrizes ?? prizeCount} unit hadiah
@@ -688,8 +781,10 @@ export function NameSpinStage({
                   disabled={spinDisabled}
                   className="flex-1 flex items-center justify-center gap-3 rounded-full py-5 text-xl font-black text-[#1f1300] disabled:opacity-50 disabled:cursor-not-allowed hover:brightness-110 hover:scale-[1.02] transition-all"
                   style={{
-                    background: 'linear-gradient(180deg,#fef3c7 0%,#fcd34d 30%,#f59e0b 65%,#d97706 100%)',
-                    boxShadow: '0 20px 50px rgba(245,158,11,0.5), inset 0 2px 0 rgba(255,255,255,0.7), inset 0 -2px 0 rgba(0,0,0,0.1)',
+                    background:
+                      'linear-gradient(180deg,#fef3c7 0%,#fcd34d 30%,#f59e0b 65%,#d97706 100%)',
+                    boxShadow:
+                      '0 20px 50px rgba(245,158,11,0.5), inset 0 2px 0 rgba(255,255,255,0.7), inset 0 -2px 0 rgba(0,0,0,0.1)',
                   }}
                 >
                   <HiOutlineArrowPath className="w-7 h-7" />

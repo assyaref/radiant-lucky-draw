@@ -3,28 +3,28 @@
 import br from "npm:express@^4.21.0";
 
 // src/app.ts
-import Si from "npm:express@^4.21.0";
+import vi from "npm:express@^4.21.0";
 import wr from "npm:cors@^2.8.5";
 import Sr from "npm:helmet@^7.1.0";
 import Rr from "npm:cookie-parser@^1.4.7";
-import Zi from "npm:express-rate-limit@^7.4.0";
+import en from "npm:express-rate-limit@^7.4.0";
 
 // src/config/env.ts
 import { createHash as In } from "node:crypto";
-var At = typeof globalThis.EdgeRuntime < "u" || !!globalThis.Deno;
+var It = typeof globalThis.EdgeRuntime < "u" || !!globalThis.Deno;
 function N(e) {
 let i = globalThis.Deno?.env?.get?.(e) ?? (typeof process < "u" ? process.env[e] : void 0);
 return i === "" ? void 0 : i;
 }
-function Ai(e) {
+function Ei(e) {
 let t = N("SUPABASE_SERVICE_ROLE_KEY") || N("SUPABASE_DB_URL");
 if (!t)
 return "";
 return In("sha256").update(`radiant-lucky-draw:${e}:${t}`).digest("hex");
 }
-var he = N("NODE_ENV") || (At ? "production" : "development");
+var Se = N("NODE_ENV") || (It ? "production" : "development");
 function En(e) {
-let t = he === "production";
+let t = Se === "production";
 for (let i of ["DATABASE_URL", "JWT_SECRET", "JWT_REFRESH_SECRET"])
 if (!e[i]) {
 let n = `[Env Validation] Missing required environment variable: ${i}`;
@@ -33,17 +33,17 @@ throw Error(n);
 console.warn(n);
 }
 }
-var v = {
+var I = {
 PORT: parseInt(N("PORT") || "3001", 10),
-NODE_ENV: he,
+NODE_ENV: Se,
 DATABASE_URL: N("DATABASE_URL") || N("SUPABASE_DB_URL") || "",
 DIRECT_URL: N("DIRECT_URL") || N("DATABASE_URL") || N("SUPABASE_DB_URL") || "",
-JWT_SECRET: N("JWT_SECRET") || Ai("access"),
+JWT_SECRET: N("JWT_SECRET") || Ei("access"),
 JWT_EXPIRES_IN: N("JWT_EXPIRES_IN") || "15m",
-JWT_REFRESH_SECRET: N("JWT_REFRESH_SECRET") || Ai("refresh"),
+JWT_REFRESH_SECRET: N("JWT_REFRESH_SECRET") || Ei("refresh"),
 JWT_REFRESH_EXPIRES_IN: N("JWT_REFRESH_EXPIRES_IN") || "7d",
 COOKIE_NAME: N("COOKIE_NAME") || "radiant_refresh",
-COOKIE_SECURE: N("COOKIE_SECURE") ? N("COOKIE_SECURE") === "true" : At,
+COOKIE_SECURE: N("COOKIE_SECURE") ? N("COOKIE_SECURE") === "true" : It,
 COOKIE_SAME_SITE: N("COOKIE_SAME_SITE") || "lax",
 COOKIE_MAX_AGE_MS: parseInt(N("COOKIE_MAX_AGE_MS") || "604800000", 10),
 CORS_ORIGIN: N("CORS_ORIGIN") || [
@@ -56,11 +56,11 @@ RATE_LIMIT_MAX: parseInt(N("RATE_LIMIT_MAX") || "100", 10),
 REGISTRATION_RATE_LIMIT_WINDOW_MS: parseInt(N("REGISTRATION_RATE_LIMIT_WINDOW_MS") || "900000", 10),
 REGISTRATION_RATE_LIMIT_MAX: parseInt(N("REGISTRATION_RATE_LIMIT_MAX") || "600", 10),
 LOG_LEVEL: N("LOG_LEVEL") || "dev",
-isProduction: he === "production",
-isDevelopment: he === "development",
-isEdge: At
+isProduction: Se === "production",
+isDevelopment: Se === "development",
+isEdge: It
 };
-En(v);
+En(I);
 // src/utils/logger.ts
 var bn = {
 error: 0 /* ERROR */,
@@ -68,34 +68,34 @@ warn: 1 /* WARN */,
 info: 2 /* INFO */,
 debug: 3 /* DEBUG */
 };
-function we() {
+function Re() {
 let e = process.env.LOG_LEVEL || "dev";
 return bn[e] ?? 2 /* INFO */;
 }
-function Se() {
+function Ae() {
 return (/* @__PURE__ */ new Date()).toISOString();
 }
-var p = {
+var u = {
 error(e, t) {
-if (we() >= 0 /* ERROR */)
-console.error(JSON.stringify({ level: "error", timestamp: Se(), message: e, ...t }));
+if (Re() >= 0 /* ERROR */)
+console.error(JSON.stringify({ level: "error", timestamp: Ae(), message: e, ...t }));
 },
 warn(e, t) {
-if (we() >= 1 /* WARN */)
-console.warn(JSON.stringify({ level: "warn", timestamp: Se(), message: e, ...t }));
+if (Re() >= 1 /* WARN */)
+console.warn(JSON.stringify({ level: "warn", timestamp: Ae(), message: e, ...t }));
 },
 info(e, t) {
-if (we() >= 2 /* INFO */)
-console.info(JSON.stringify({ level: "info", timestamp: Se(), message: e, ...t }));
+if (Re() >= 2 /* INFO */)
+console.info(JSON.stringify({ level: "info", timestamp: Ae(), message: e, ...t }));
 },
 debug(e, t) {
-if (we() >= 3 /* DEBUG */)
-console.debug(JSON.stringify({ level: "debug", timestamp: Se(), message: e, ...t }));
+if (Re() >= 3 /* DEBUG */)
+console.debug(JSON.stringify({ level: "debug", timestamp: Ae(), message: e, ...t }));
 }
 };
 // src/utils/requestId.ts
 import { v4 as Pn } from "npm:uuid@^10.0.0";
-function vt(e, t, i) {
+function Et(e, t, i) {
 e.requestId = e.headers["x-request-id"] || Pn(), i();
 }
 // src/utils/response.ts
@@ -117,7 +117,7 @@ totalPages: Math.ceil(r / n)
 });
 }
 // src/utils/phone.ts
-function fe(e) {
+function ge(e) {
 if (!e)
 return "";
 let t = e.replace(/[\s\-()]/g, "");
@@ -132,7 +132,7 @@ return "";
 return t;
 }
 // src/utils/errors.ts
-class ie extends Error {
+class re extends Error {
 statusCode;
 code;
 details;
@@ -142,54 +142,54 @@ this.statusCode = e, this.code = t, this.details = n, this.name = "AppError";
 }
 }
 
-class g extends ie {
+class h extends re {
 constructor(e, t) {
 super(404, "NOT_FOUND", `${e}${t ? ` with id '${t}'` : ""} not found`);
 this.name = "NotFoundError";
 }
 }
 
-class R extends ie {
+class A extends re {
 constructor(e, t) {
 super(400, "VALIDATION_ERROR", e, t);
 this.name = "ValidationError";
 }
 }
 
-class z extends ie {
+class k extends re {
 constructor(e = "Unauthorized") {
 super(401, "UNAUTHORIZED", e);
 this.name = "UnauthorizedError";
 }
 }
 
-class Q extends ie {
+class Q extends re {
 constructor(e = "Forbidden") {
 super(403, "FORBIDDEN", e);
 this.name = "ForbiddenError";
 }
 }
 
-class q extends ie {
+class q extends re {
 constructor(e) {
 super(409, "CONFLICT", e);
 this.name = "ConflictError";
 }
 }
 // src/auth/roles.ts
-var P = {
+var b = {
 SUPER_ADMIN: "super_admin",
 OPERATOR: "operator",
 REGISTRATION_STAFF: "registration_staff",
 VIEWER: "viewer",
 EVENT_MANAGER: "event_manager"
-}, ye = Object.values(P), It = {
-[P.SUPER_ADMIN]: "Super Admin",
-[P.OPERATOR]: "Operator",
-[P.REGISTRATION_STAFF]: "Registration Staff",
-[P.VIEWER]: "Viewer",
-[P.EVENT_MANAGER]: "Event Manager"
-}, y = {
+}, he = Object.values(b), bt = {
+[b.SUPER_ADMIN]: "Super Admin",
+[b.OPERATOR]: "Operator",
+[b.REGISTRATION_STAFF]: "Registration Staff",
+[b.VIEWER]: "Viewer",
+[b.EVENT_MANAGER]: "Event Manager"
+}, g = {
 USER_READ: "user:read",
 USER_WRITE: "user:write",
 USER_DELETE: "user:delete",
@@ -215,72 +215,72 @@ EVENT_WRITE: "event:write",
 BOOTH_READ: "booth:read",
 BOOTH_WRITE: "booth:write",
 REPORT_EXPORT: "report:export"
-}, Re = {
-[P.SUPER_ADMIN]: Object.values(y),
-[P.OPERATOR]: [
-y.DRAW_READ,
-y.DRAW_WRITE,
-y.DRAW_EXECUTE,
-y.PRIZE_READ,
-y.PRIZE_WRITE,
-y.PARTICIPANT_READ,
-y.PARTICIPANT_WRITE,
-y.QUEUE_READ,
-y.QUEUE_WRITE,
-y.SETTINGS_READ,
-y.ANALYTICS_READ,
-y.SPONSOR_WRITE,
-y.ANNOUNCEMENT_WRITE
+}, ve = {
+[b.SUPER_ADMIN]: Object.values(g),
+[b.OPERATOR]: [
+g.DRAW_READ,
+g.DRAW_WRITE,
+g.DRAW_EXECUTE,
+g.PRIZE_READ,
+g.PRIZE_WRITE,
+g.PARTICIPANT_READ,
+g.PARTICIPANT_WRITE,
+g.QUEUE_READ,
+g.QUEUE_WRITE,
+g.SETTINGS_READ,
+g.ANALYTICS_READ,
+g.SPONSOR_WRITE,
+g.ANNOUNCEMENT_WRITE
 ],
-[P.REGISTRATION_STAFF]: [
-y.PARTICIPANT_READ,
-y.PARTICIPANT_WRITE,
-y.QUEUE_READ,
-y.QUEUE_WRITE,
-y.DRAW_READ,
-y.PRIZE_READ
+[b.REGISTRATION_STAFF]: [
+g.PARTICIPANT_READ,
+g.PARTICIPANT_WRITE,
+g.QUEUE_READ,
+g.QUEUE_WRITE,
+g.DRAW_READ,
+g.PRIZE_READ
 ],
-[P.VIEWER]: [
-y.DRAW_READ,
-y.PRIZE_READ,
-y.PARTICIPANT_READ,
-y.QUEUE_READ,
-y.ANALYTICS_READ
+[b.VIEWER]: [
+g.DRAW_READ,
+g.PRIZE_READ,
+g.PARTICIPANT_READ,
+g.QUEUE_READ,
+g.ANALYTICS_READ
 ],
-[P.EVENT_MANAGER]: [
-y.DRAW_READ,
-y.DRAW_WRITE,
-y.DRAW_EXECUTE,
-y.PRIZE_READ,
-y.PRIZE_WRITE,
-y.PARTICIPANT_READ,
-y.QUEUE_READ,
-y.QUEUE_WRITE,
-y.SETTINGS_READ,
-y.ANALYTICS_READ,
-y.SPONSOR_WRITE,
-y.ANNOUNCEMENT_WRITE
+[b.EVENT_MANAGER]: [
+g.DRAW_READ,
+g.DRAW_WRITE,
+g.DRAW_EXECUTE,
+g.PRIZE_READ,
+g.PRIZE_WRITE,
+g.PARTICIPANT_READ,
+g.QUEUE_READ,
+g.QUEUE_WRITE,
+g.SETTINGS_READ,
+g.ANALYTICS_READ,
+g.SPONSOR_WRITE,
+g.ANNOUNCEMENT_WRITE
 ]
 };
-function Et(e, t) {
-return Re[e]?.includes(t) ?? !1;
+function Pt(e, t) {
+return ve[e]?.includes(t) ?? !1;
 }
-function bt(e, t) {
-return t.some((i) => Et(e, i));
+function Dt(e, t) {
+return t.some((i) => Pt(e, i));
 }
 var Dn = {
-[P.SUPER_ADMIN]: 5,
-[P.EVENT_MANAGER]: 4,
-[P.OPERATOR]: 3,
-[P.REGISTRATION_STAFF]: 2,
-[P.VIEWER]: 1
+[b.SUPER_ADMIN]: 5,
+[b.EVENT_MANAGER]: 4,
+[b.OPERATOR]: 3,
+[b.REGISTRATION_STAFF]: 2,
+[b.VIEWER]: 1
 };
 // src/middlewares/auth.middleware.ts
 function E(e) {
 return function(i, n, r) {
 let o = i.headers.authorization;
 if (!o || !o.startsWith("Bearer "))
-throw new z("Missing or invalid authorization header");
+throw new k("Missing or invalid authorization header");
 let a = o.split(" ")[1];
 try {
 let s = e.verifyAccessToken(a);
@@ -290,22 +290,22 @@ username: s.username,
 role: s.role
 }, r();
 } catch {
-throw new z("Invalid or expired token");
+throw new k("Invalid or expired token");
 }
 };
 }
 function F(...e) {
 return (t, i, n) => {
 if (!t.user)
-throw new z("Authentication required");
-if (!bt(t.user.role, e))
+throw new k("Authentication required");
+if (!Dt(t.user.role, e))
 throw new Q("Insufficient permissions");
 n();
 };
 }
 // src/middlewares/validate.middleware.ts
 import { ZodError as Nn } from "npm:zod@^3.23.8";
-function A(e) {
+function v(e) {
 return (t, i, n) => {
 try {
 if (e.body)
@@ -321,17 +321,17 @@ let o = r.errors.map((s) => ({
 path: s.path.join("."),
 message: s.message
 })), a = r.errors[0]?.message ?? "Validation failed";
-throw new R(a, o);
+throw new A(a, o);
 }
 n(r);
 }
 };
 }
 // src/middlewares/error.middleware.ts
-function Pt(e, t, i, n) {
+function Nt(e, t, i, n) {
 let r = t.requestId || "unknown";
-if (e instanceof ie) {
-p.warn(`[${r}] ${e.code}: ${e.message}`, {
+if (e instanceof re) {
+u.warn(`[${r}] ${e.code}: ${e.message}`, {
 statusCode: e.statusCode,
 path: t.path,
 method: t.method
@@ -340,13 +340,13 @@ success: !1,
 error: {
 code: e.code,
 message: e.message,
-details: v.isDevelopment ? e.details : void 0
+details: I.isDevelopment ? e.details : void 0
 },
 requestId: r
 });
 return;
 }
-p.error(`[${r}] Unhandled error: ${e.message}`, {
+u.error(`[${r}] Unhandled error: ${e.message}`, {
 stack: e.stack,
 path: t.path,
 method: t.method
@@ -354,7 +354,7 @@ method: t.method
 success: !1,
 error: {
 code: "INTERNAL_ERROR",
-message: v.isDevelopment ? e.message : "Server error. Please try again later.",
+message: I.isDevelopment ? e.message : "Server error. Please try again later.",
 requestId: r
 }
 });
@@ -363,37 +363,37 @@ requestId: r
 import { Router as Un } from "npm:express@^4.21.0";
 
 // src/validators/auth.validator.ts
-import { z as L } from "npm:zod@^3.23.8";
-var Dt = L.object({
-body: L.object({
-email: L.string().trim().min(1, "Email atau username wajib diisi").max(255),
-password: L.string().min(1, "Password wajib diisi").max(200),
-rememberMe: L.boolean().optional()
+import { z as M } from "npm:zod@^3.23.8";
+var Tt = M.object({
+body: M.object({
+email: M.string().trim().min(1, "Email atau username wajib diisi").max(255),
+password: M.string().min(1, "Password wajib diisi").max(200),
+rememberMe: M.boolean().optional()
 })
-}), Nt = L.object({
-body: L.object({
-username: L.string().min(3, "Username must be at least 3 characters"),
-email: L.string().email("Invalid email format"),
-password: L.string().min(6, "Password must be at least 6 characters"),
-role: L.enum(ye).optional()
+}), _t = M.object({
+body: M.object({
+username: M.string().min(3, "Username must be at least 3 characters"),
+email: M.string().email("Invalid email format"),
+password: M.string().min(6, "Password must be at least 6 characters"),
+role: M.enum(he).optional()
 })
-}), Tn = L.object({
-body: L.object({}).optional()
-}), Tt = L.object({
-params: L.object({
-sessionId: L.string().min(1, "Session id is required")
+}), Tn = M.object({
+body: M.object({}).optional()
+}), Ut = M.object({
+params: M.object({
+sessionId: M.string().min(1, "Session id is required")
 })
 });
 // src/validators/participant.validator.ts
 import { z as W } from "npm:zod@^3.23.8";
-var Ae = W.object({
+var Ie = W.object({
 body: W.object({
 name: W.string().min(2, "Name must be at least 2 characters").max(100, "Name must be at most 100 characters"),
 email: W.string().email("Invalid email format").optional().or(W.literal("")),
 phone: W.string().min(8, "Phone must be at least 8 characters").max(15, "Phone must be at most 15 characters").regex(/^[+]?[\d\s()-]+$/, "Invalid phone number format"),
 company: W.string().min(1, "Company is required").max(100, "Company must be at most 100 characters")
 })
-}), _t = W.object({
+}), xt = W.object({
 body: W.object({
 name: W.string().min(2).max(100).optional(),
 email: W.string().email().optional(),
@@ -403,260 +403,263 @@ status: W.enum(["registered", "called", "completed", "cancelled"]).optional()
 })
 });
 // src/validators/prize.validator.ts
-import { z as x } from "npm:zod@^3.23.8";
-var vi = x.enum(["doorprize", "bronze", "silver", "gold", "platinum", "diamond", "grand"]), Ut = x.object({
-body: x.object({
-name: x.string().min(1, "Name is required"),
-description: x.string().optional(),
-value: x.number().positive("Value must be positive"),
-currency: x.string().length(3).optional(),
-quantity: x.number().int().positive("Quantity must be positive"),
-imageUrl: x.string().optional(),
-sponsor: x.string().optional(),
-tier: vi,
-probability: x.number().min(0).optional()
+import { z as U } from "npm:zod@^3.23.8";
+var bi = U.enum(["doorprize", "bronze", "silver", "gold", "platinum", "diamond", "grand"]), kt = U.object({
+body: U.object({
+name: U.string().min(1, "Name is required"),
+description: U.string().optional(),
+value: U.number().positive("Value must be positive"),
+currency: U.string().length(3).optional(),
+quantity: U.number().int().positive("Quantity must be positive"),
+imageUrl: U.string().optional(),
+sponsor: U.string().optional(),
+tier: bi,
+probability: U.number().min(0).optional()
 })
-}), xt = x.object({
-body: x.object({
-name: x.string().min(1).optional(),
-description: x.string().optional(),
-value: x.number().positive().optional(),
-currency: x.string().length(3).optional(),
-quantity: x.number().int().positive().optional(),
-imageUrl: x.string().optional(),
-sponsor: x.string().optional(),
-tier: vi.optional(),
-probability: x.number().min(0).optional(),
-isActive: x.boolean().optional()
+}), Ot = U.object({
+body: U.object({
+name: U.string().min(1).optional(),
+description: U.string().optional(),
+value: U.number().positive().optional(),
+currency: U.string().length(3).optional(),
+quantity: U.number().int().positive().optional(),
+imageUrl: U.string().optional(),
+sponsor: U.string().optional(),
+tier: bi.optional(),
+probability: U.number().min(0).optional(),
+isActive: U.boolean().optional()
 })
 });
 // src/validators/draw.validator.ts
-import { z as ne } from "npm:zod@^3.23.8";
-var Ot = ne.object({
-body: ne.object({
-name: ne.string().min(1, "Name is required"),
-prizeId: ne.string().uuid("Invalid prize ID"),
-participantIds: ne.array(ne.string().uuid()).min(1, "At least one participant required")
+import { z as oe } from "npm:zod@^3.23.8";
+var zt = oe.object({
+body: oe.object({
+name: oe.string().min(1, "Name is required"),
+prizeId: oe.string().uuid("Invalid prize ID"),
+participantIds: oe.array(oe.string().uuid()).min(1, "At least one participant required")
 })
-}), kt = ne.object({
-body: ne.object({
-status: ne.enum(["pending", "countdown", "spinning", "revealed", "completed", "cancelled"])
+}), Ct = oe.object({
+body: oe.object({
+status: oe.enum(["pending", "countdown", "spinning", "revealed", "completed", "cancelled"])
 })
 });
 // src/validators/settings.validator.ts
-import { z as C } from "npm:zod@^3.23.8";
-var zt = C.object({
-body: C.object({
-eventName: C.string().min(1).optional(),
-eventDate: C.string().optional(),
-eventLocation: C.string().optional(),
-eventStatus: C.enum(["upcoming", "active", "completed"]).optional(),
-eventDescription: C.string().optional(),
-maxParticipants: C.number().int().positive().optional(),
-drawInterval: C.number().int().positive().optional(),
-celebrationLevel: C.enum(["low", "medium", "high", "extreme"]).optional(),
-theme: C.enum(["dark", "light", "luxury"]).optional(),
-soundEnabled: C.boolean().optional(),
-autoAdvance: C.boolean().optional(),
-logoUrl: C.string().optional(),
-bannerUrl: C.string().optional(),
-backgroundUrl: C.string().optional(),
-primaryColor: C.string().optional(),
-secondaryColor: C.string().optional(),
-sponsorIds: C.array(C.string()).optional()
+import { z as O } from "npm:zod@^3.23.8";
+var Mt = O.object({
+body: O.object({
+eventName: O.string().min(1).optional(),
+eventDate: O.string().optional(),
+eventLocation: O.string().optional(),
+eventStatus: O.enum(["upcoming", "active", "completed"]).optional(),
+eventDescription: O.string().optional(),
+maxParticipants: O.number().int().positive().optional(),
+drawInterval: O.number().int().positive().optional(),
+celebrationLevel: O.enum(["low", "medium", "high", "extreme"]).optional(),
+theme: O.enum(["dark", "light", "luxury"]).optional(),
+soundEnabled: O.boolean().optional(),
+autoAdvance: O.boolean().optional(),
+logoUrl: O.string().optional(),
+bannerUrl: O.string().optional(),
+backgroundUrl: O.string().optional(),
+primaryColor: O.string().optional(),
+secondaryColor: O.string().optional(),
+sponsorIds: O.array(O.string()).optional()
 })
 });
 // src/validators/booth.validator.ts
-import { z as M } from "npm:zod@^3.23.8";
-var Ct = M.object({
-body: M.object({
-name: M.string().min(2, "Nama lengkap wajib diisi (minimal 2 karakter)").max(100, "Nama maksimal 100 karakter"),
-company: M.string().min(1, "PT / Perusahaan wajib diisi").max(100, "Perusahaan maksimal 100 karakter"),
-whatsapp: M.string().transform((e) => e.trim()).pipe(M.union([
-M.string().length(0),
-M.string().min(8, "Nomor WhatsApp minimal 8 karakter").max(20, "Nomor WhatsApp maksimal 20 karakter").regex(/^[+]?[\d\s()-]+$/, "Format nomor WhatsApp tidak valid")
+import { z as C } from "npm:zod@^3.23.8";
+var Lt = C.object({
+body: C.object({
+name: C.string().min(2, "Nama lengkap wajib diisi (minimal 2 karakter)").max(100, "Nama maksimal 100 karakter"),
+company: C.string().min(1, "PT / Perusahaan wajib diisi").max(100, "Perusahaan maksimal 100 karakter"),
+whatsapp: C.string().transform((e) => e.trim()).pipe(C.union([
+C.string().length(0),
+C.string().min(8, "Nomor WhatsApp minimal 8 karakter").max(20, "Nomor WhatsApp maksimal 20 karakter").regex(/^[+]?[\d\s()-]+$/, "Format nomor WhatsApp tidak valid")
 ])).optional()
 })
-}), Mt = M.object({
-body: M.object({
-participantId: M.string().uuid("Participant ID tidak valid"),
-photo: M.string().min(1, "Foto wajib diisi").refine((e) => e.startsWith("data:image/"), "Foto harus berupa data URL gambar")
+}), Bt = C.object({
+body: C.object({
+participantId: C.string().uuid("Participant ID tidak valid"),
+photo: C.string().min(1, "Foto wajib diisi").refine((e) => e.startsWith("data:image/"), "Foto harus berupa data URL gambar")
 })
-}), Lt = M.object({
-body: M.object({
-participantId: M.string().uuid("Participant ID tidak valid")
+}), qt = C.object({
+body: C.object({
+participantId: C.string().uuid("Participant ID tidak valid")
 })
-}), Bt = M.object({
-body: M.object({
-claimStatus: M.enum(["unclaimed", "claimed"])
+}), Ft = C.object({
+body: C.object({
+claimStatus: C.enum(["unclaimed", "claimed"])
 })
 });
 // src/validators/user.validator.ts
 import { z as T } from "npm:zod@^3.23.8";
-var qt = T.enum(ye), Ft = T.string().min(8, "Password minimal 8 karakter").max(128, "Password maksimal 128 karakter").regex(/[A-Za-z]/, "Password harus mengandung huruf").regex(/\d/, "Password harus mengandung angka").refine((e) => e === e.trim(), "Password tidak boleh diawali atau diakhiri spasi"), Ii = T.string().trim().min(3, "Username minimal 3 karakter").max(50, "Username maksimal 50 karakter").regex(/^[a-zA-Z0-9._-]+$/, "Username hanya boleh huruf, angka, titik, garis bawah, atau strip"), Ei = T.string().trim().toLowerCase().email("Format email tidak valid").max(255), Wt = T.object({
+var Wt = T.enum(he), $t = T.string().min(8, "Password minimal 8 karakter").max(128, "Password maksimal 128 karakter").regex(/[A-Za-z]/, "Password harus mengandung huruf").regex(/\d/, "Password harus mengandung angka").refine((e) => e === e.trim(), "Password tidak boleh diawali atau diakhiri spasi"), Pi = T.string().trim().min(3, "Username minimal 3 karakter").max(50, "Username maksimal 50 karakter").regex(/^[a-zA-Z0-9._-]+$/, "Username hanya boleh huruf, angka, titik, garis bawah, atau strip"), Di = T.string().trim().toLowerCase().email("Format email tidak valid").max(255), jt = T.object({
 query: T.object({
 page: T.coerce.number().int().min(1).optional(),
 limit: T.coerce.number().int().min(1).max(100).optional(),
 search: T.string().trim().max(100).optional(),
-role: qt.optional(),
+role: Wt.optional(),
 status: T.enum(["active", "inactive"]).optional()
 })
-}), $t = T.object({
+}), Vt = T.object({
 body: T.object({
-username: Ii,
-email: Ei,
-password: Ft,
-role: qt,
+username: Pi,
+email: Di,
+password: $t,
+role: Wt,
 isActive: T.boolean().optional()
 })
-}), jt = T.object({
-body: T.object({
-username: Ii.optional(),
-email: Ei.optional(),
-role: qt.optional(),
-isActive: T.boolean().optional()
-}).refine((e) => Object.values(e).some((t) => t !== void 0), "Tidak ada perubahan")
-}), Vt = T.object({
-body: T.object({ password: Ft })
 }), Qt = T.object({
 body: T.object({
-currentPassword: T.string().min(1, "Password lama wajib diisi"),
-newPassword: Ft
-})
+username: Pi.optional(),
+email: Di.optional(),
+role: Wt.optional(),
+isActive: T.boolean().optional()
+}).refine((e) => Object.values(e).some((t) => t !== void 0), "Tidak ada perubahan")
 }), Ht = T.object({
+body: T.object({ password: $t })
+}), Gt = T.object({
+body: T.object({
+currentPassword: T.string().min(1, "Password lama wajib diisi"),
+newPassword: $t
+})
+}), Xt = T.object({
 params: T.object({ id: T.string().uuid("ID pengguna tidak valid") })
 });
 // src/validators/nameSpin.validator.ts
-import { z as J } from "npm:zod@^3.23.8";
-var Gt = J.object({
-body: J.object({
-names: J.array(J.string().max(100, "Nama maksimal 100 karakter")).min(2, "Masukkan minimal 2 nama").max(5000, "Maksimal 5000 nama"),
-prizeId: J.string().uuid("ID hadiah tidak valid").optional(),
-prizeName: J.string().trim().max(200).optional(),
-title: J.string().trim().max(120).optional(),
-randomPrize: J.boolean().optional(),
-prizeList: J.array(J.string().max(200, "Nama hadiah maksimal 200 karakter")).optional(),
-displayMode: J.enum(["single", "dual"]).optional()
+import { z as Y } from "npm:zod@^3.23.8";
+var Kt = Y.object({
+body: Y.object({
+names: Y.array(Y.string().max(100, "Nama maksimal 100 karakter")).max(5000, "Maksimal 5000 nama").default([]),
+prizeId: Y.string().uuid("ID hadiah tidak valid").optional(),
+prizeName: Y.string().trim().max(200).optional(),
+title: Y.string().trim().max(120).optional(),
+randomPrize: Y.boolean().optional(),
+prizeList: Y.array(Y.string().max(200, "Nama hadiah maksimal 200 karakter")).optional(),
+displayMode: Y.enum(["single", "dual", "prize"]).optional()
+}).refine((e) => e.displayMode === "prize" || e.names.length >= 2, {
+message: "Masukkan minimal 2 nama",
+path: ["names"]
 })
 });
 // src/validators/monitor.validator.ts
-import { z as D } from "npm:zod@^3.23.8";
-var Xt = D.string().trim().max(2000).refine((e) => e === "" || /^https?:\/\/\S+$/i.test(e), "Link harus diawali http:// atau https://"), _n = D.object({
-id: D.string(),
-name: D.string().max(200),
-icon: D.string().optional(),
-imageUrl: D.string().trim().max(2000).optional()
-}), Kt = D.object({
-body: D.object({
-mode: D.enum(["event", "namespin"]).optional(),
-wheel: D.object({
-names: D.array(D.string().max(100)).max(5000).optional(),
-title: D.string().trim().max(120).nullable().optional(),
-prizeId: D.string().uuid().nullable().optional(),
-prizeName: D.string().trim().max(200).nullable().optional(),
-prizeSegments: D.array(_n).max(60).optional(),
-totalPrizes: D.number().int().min(0).optional(),
-displayMode: D.enum(["single", "dual"]).optional()
+import { z as P } from "npm:zod@^3.23.8";
+var Jt = P.string().trim().max(2000).refine((e) => e === "" || /^https?:\/\/\S+$/i.test(e), "Link harus diawali http:// atau https://"), _n = P.object({
+id: P.string(),
+name: P.string().max(200),
+icon: P.string().optional(),
+imageUrl: P.string().trim().max(2000).optional()
+}), Zt = P.object({
+body: P.object({
+mode: P.enum(["event", "namespin"]).optional(),
+wheel: P.object({
+names: P.array(P.string().max(100)).max(5000).optional(),
+title: P.string().trim().max(120).nullable().optional(),
+prizeId: P.string().uuid().nullable().optional(),
+prizeName: P.string().trim().max(200).nullable().optional(),
+prizeSegments: P.array(_n).max(60).optional(),
+totalPrizes: P.number().int().min(0).optional(),
+displayMode: P.enum(["single", "dual", "prize"]).optional()
 }).optional(),
-theme: D.object({
-logoUrl: Xt.nullable().optional(),
-eventLabel: D.string().trim().max(60).nullable().optional(),
-spinSoundUrl: Xt.nullable().optional(),
-winSoundUrl: Xt.nullable().optional(),
-soundEnabled: D.boolean().optional()
+theme: P.object({
+logoUrl: Jt.nullable().optional(),
+eventLabel: P.string().trim().max(60).nullable().optional(),
+spinSoundUrl: Jt.nullable().optional(),
+winSoundUrl: Jt.nullable().optional(),
+soundEnabled: P.boolean().optional()
 }).optional()
 }).refine((e) => e.mode !== void 0 || e.wheel !== void 0 || e.theme !== void 0, "Tidak ada perubahan")
-}), Jt = D.object({
-body: D.object({
-kind: D.enum(["logo", "sound"]),
-fileName: D.string().trim().max(200).optional(),
-dataUrl: D.string().max(8000000).regex(/^data:[\w.+-]+\/[\w.+-]+;base64,/, "Format file tidak valid")
+}), Yt = P.object({
+body: P.object({
+kind: P.enum(["logo", "sound"]),
+fileName: P.string().trim().max(200).optional(),
+dataUrl: P.string().max(8000000).regex(/^data:[\w.+-]+\/[\w.+-]+;base64,/, "Format file tidak valid")
 })
 });
 // src/routes/auth.routes.ts
-function Zt(e, t) {
+function ei(e, t) {
 let i = Un(), n = E(t);
-return i.post("/login", A({ body: Dt.shape.body }), e.login), i.post("/refresh", e.refresh), i.post("/logout", e.logout), i.get("/me", n, e.me), i.get("/sessions", n, e.listSessions), i.delete("/sessions/:sessionId", n, A({ params: Tt.shape.params }), e.revokeSession), i.post("/register", n, F(y.USER_WRITE), A({ body: Nt.shape.body }), e.register), i;
+return i.post("/login", v({ body: Tt.shape.body }), e.login), i.post("/refresh", e.refresh), i.post("/logout", e.logout), i.get("/me", n, e.me), i.get("/sessions", n, e.listSessions), i.delete("/sessions/:sessionId", n, v({ params: Ut.shape.params }), e.revokeSession), i.post("/register", n, F(g.USER_WRITE), v({ body: _t.shape.body }), e.register), i;
 }
 // src/routes/participant.routes.ts
 import { Router as xn } from "npm:express@^4.21.0";
-function Yt(e, t) {
+function ti(e, t) {
 let i = xn(), n = E(t);
-return i.post("/register", A({ body: Ae.shape.body }), e.register), i.use(n), i.get("/", e.findAll), i.get("/export", e.exportAll), i.get("/:id", e.findById), i.post("/", A({ body: Ae.shape.body }), e.create), i.put("/:id", A({ body: _t.shape.body }), e.update), i.delete("/:id", e.delete), i;
+return i.post("/register", v({ body: Ie.shape.body }), e.register), i.use(n), i.get("/", e.findAll), i.get("/export", e.exportAll), i.get("/:id", e.findById), i.post("/", v({ body: Ie.shape.body }), e.create), i.put("/:id", v({ body: xt.shape.body }), e.update), i.delete("/:id", e.delete), i;
 }
 // src/routes/prize.routes.ts
-import { Router as On } from "npm:express@^4.21.0";
-function ei(e, t) {
-let i = On(), n = E(t);
-return i.use(n), i.get("/active", e.findActive), i.get("/", e.findAll), i.get("/:id", e.findById), i.post("/", A({ body: Ut.shape.body }), e.create), i.put("/:id", A({ body: xt.shape.body }), e.update), i.delete("/:id", e.delete), i;
+import { Router as kn } from "npm:express@^4.21.0";
+function ii(e, t) {
+let i = kn(), n = E(t);
+return i.use(n), i.get("/active", e.findActive), i.get("/", e.findAll), i.get("/:id", e.findById), i.post("/", v({ body: kt.shape.body }), e.create), i.put("/:id", v({ body: Ot.shape.body }), e.update), i.delete("/:id", e.delete), i;
 }
 // src/routes/draw.routes.ts
-import { Router as kn } from "npm:express@^4.21.0";
-function ti(e, t) {
-let i = kn(), n = E(t);
-return i.use(n), i.get("/recent", e.findRecent), i.get("/", e.findAll), i.get("/:id", e.findById), i.post("/", A({ body: Ot.shape.body }), e.create), i.patch("/:id/status", A({ body: kt.shape.body }), e.updateStatus), i.delete("/:id", e.delete), i;
+import { Router as On } from "npm:express@^4.21.0";
+function ni(e, t) {
+let i = On(), n = E(t);
+return i.use(n), i.get("/recent", e.findRecent), i.get("/", e.findAll), i.get("/:id", e.findById), i.post("/", v({ body: zt.shape.body }), e.create), i.patch("/:id/status", v({ body: Ct.shape.body }), e.updateStatus), i.delete("/:id", e.delete), i;
 }
 // src/routes/queue.routes.ts
 import { Router as zn } from "npm:express@^4.21.0";
-function ii(e, t) {
+function ri(e, t) {
 let i = zn(), n = E(t);
 return i.get("/state", e.getState), i.use(n), i.get("/", e.getState), i.post("/add", e.addToQueue), i.post("/call-next", e.callNext), i.post("/complete", e.completeCurrent), i.post("/skip", e.skip), i.post("/cancel", e.cancel), i;
 }
 // src/routes/settings.routes.ts
 import { Router as Cn } from "npm:express@^4.21.0";
-function ni(e, t) {
+function oi(e, t) {
 let i = Cn(), n = E(t);
-return i.use(n), i.get("/", e.get), i.put("/", A({ body: zt.shape.body }), e.update), i;
+return i.use(n), i.get("/", e.get), i.put("/", v({ body: Mt.shape.body }), e.update), i;
 }
 // src/routes/analytics.routes.ts
 import { Router as Mn } from "npm:express@^4.21.0";
-function ri(e, t) {
+function ai(e, t) {
 let i = Mn(), n = E(t);
 return i.use(n), i.get("/dashboard", e.getDashboardStats), i.get("/draws", e.getDrawAnalytics), i;
 }
 // src/routes/health.routes.ts
 import { Router as Ln } from "npm:express@^4.21.0";
-function oi(e) {
+function si(e) {
 let t = Ln();
 return t.get("/", e.check), t;
 }
 // src/routes/booth.routes.ts
 import { Router as Bn } from "npm:express@^4.21.0";
-function ai(e, t) {
+function di(e, t) {
 let i = Bn(), n = E(t);
-return i.get("/config", e.getConfig), i.post("/participants", A({ body: Ct.shape.body }), e.register), i.post("/participants/photo", A({ body: Mt.shape.body }), e.uploadPhoto), i.post("/luckydraw/spin", A({ body: Lt.shape.body }), e.spin), i.get("/draw-state", e.getDrawState), i.get("/monitor-prizes", e.getMonitorPrizes), i.get("/winners-public", e.getPublicWinners), i.use(n), i.get("/winners", e.listWinners), i.put("/winners/:id/claim", A({ body: Bt.shape.body }), e.updateClaimStatus), i;
+return i.get("/config", e.getConfig), i.post("/participants", v({ body: Lt.shape.body }), e.register), i.post("/participants/photo", v({ body: Bt.shape.body }), e.uploadPhoto), i.post("/luckydraw/spin", v({ body: qt.shape.body }), e.spin), i.get("/draw-state", e.getDrawState), i.get("/monitor-prizes", e.getMonitorPrizes), i.get("/winners-public", e.getPublicWinners), i.use(n), i.get("/winners", e.listWinners), i.put("/winners/:id/claim", v({ body: Ft.shape.body }), e.updateClaimStatus), i;
 }
 // src/routes/event.routes.ts
 import { Router as qn } from "npm:express@^4.21.0";
-function si(e, t) {
+function ci(e, t) {
 let i = qn(), n = E(t);
 return i.use(n), i.get("/", e.list), i.get("/:id", e.getById), i.post("/", e.create), i.put("/:id", e.update), i.delete("/:id", e.delete), i;
 }
 // src/routes/booth-mgmt.routes.ts
 import { Router as Fn } from "npm:express@^4.21.0";
-function di(e, t) {
+function pi(e, t) {
 let i = Fn(), n = E(t);
 return i.use(n), i.get("/", e.listByEvent), i.get("/:id", e.getById), i.post("/", e.create), i.put("/:id", e.update), i.delete("/:id", e.delete), i;
 }
 // src/routes/user.routes.ts
 import { Router as Wn } from "npm:express@^4.21.0";
-function ci(e, t) {
+function ui(e, t) {
 let i = Wn();
 i.use(E(t));
-let n = F(y.USER_READ), r = F(y.USER_WRITE), o = F(y.USER_DELETE), a = A({ params: Ht.shape.params });
-return i.post("/me/password", A({ body: Qt.shape.body }), e.changeOwnPassword), i.get("/", n, A({ query: Wt.shape.query }), e.list), i.get("/:id", n, a, e.getById), i.post("/", r, A({ body: $t.shape.body }), e.create), i.put("/:id", r, a, A({ body: jt.shape.body }), e.update), i.post("/:id/reset-password", r, a, A({ body: Vt.shape.body }), e.resetPassword), i.delete("/:id", o, a, e.remove), i;
+let n = F(g.USER_READ), r = F(g.USER_WRITE), o = F(g.USER_DELETE), a = v({ params: Xt.shape.params });
+return i.post("/me/password", v({ body: Gt.shape.body }), e.changeOwnPassword), i.get("/", n, v({ query: jt.shape.query }), e.list), i.get("/:id", n, a, e.getById), i.post("/", r, v({ body: Vt.shape.body }), e.create), i.put("/:id", r, a, v({ body: Qt.shape.body }), e.update), i.post("/:id/reset-password", r, a, v({ body: Ht.shape.body }), e.resetPassword), i.delete("/:id", o, a, e.remove), i;
 }
 // src/routes/nameSpin.routes.ts
 import { Router as $n } from "npm:express@^4.21.0";
-function pi(e, t) {
+function li(e, t) {
 let i = $n();
-return i.use(E(t)), i.post("/", F(y.DRAW_EXECUTE), A({ body: Gt.shape.body }), e.spin), i;
+return i.use(E(t)), i.post("/", F(g.DRAW_EXECUTE), v({ body: Kt.shape.body }), e.spin), i;
 }
 // src/routes/monitor.routes.ts
 import { Router as Qn } from "npm:express@^4.21.0";
 
 // src/services/AssetStorageService.ts
-var bi = "branding", jn = {
+var Ni = "branding", jn = {
 logo: {
 types: {
 "image/png": "png",
@@ -684,7 +687,7 @@ maxBytes: 5242880,
 label: "Suara (MP3/WAV/OGG/M4A, maks 5 MB)"
 }
 };
-function Pi(e) {
+function Ti(e) {
 return globalThis.Deno?.env?.get?.(e) ?? (typeof process < "u" ? process.env[e] : void 0);
 }
 function Vn(e) {
@@ -697,23 +700,23 @@ n[r] = i.charCodeAt(r);
 return n;
 }
 
-class ui {
+class mi {
 async upload(e, t) {
 let i = jn[e], n = /^data:([\w.+-]+\/[\w.+-]+);base64,(.*)$/s.exec(t);
 if (!n)
-throw new R("Format file tidak valid");
+throw new A("Format file tidak valid");
 let r = n[1].toLowerCase(), o = i.types[r];
 if (!o)
-throw new R(`Jenis file tidak didukung. ${i.label}`);
+throw new A(`Jenis file tidak didukung. ${i.label}`);
 let a = Vn(n[2]);
 if (a.length === 0)
-throw new R("File kosong");
+throw new A("File kosong");
 if (a.length > i.maxBytes)
-throw new R(`File terlalu besar. ${i.label}`);
-let s = Pi("SUPABASE_URL"), d = Pi("SUPABASE_SERVICE_ROLE_KEY");
+throw new A(`File terlalu besar. ${i.label}`);
+let s = Ti("SUPABASE_URL"), d = Ti("SUPABASE_SERVICE_ROLE_KEY");
 if (!s || !d)
 throw Error("Penyimpanan file belum dikonfigurasi");
-let h = `${e}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${o}`, l = await fetch(`${s}/storage/v1/object/${bi}/${h}`, {
+let f = `${e}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${o}`, m = await fetch(`${s}/storage/v1/object/${Ni}/${f}`, {
 method: "POST",
 headers: {
 Authorization: `Bearer ${d}`,
@@ -724,12 +727,12 @@ apikey: d,
 },
 body: a
 });
-if (!l.ok) {
-let m = await l.text().catch(() => "");
-throw Error(`Upload gagal (${l.status}) ${m.slice(0, 200)}`);
+if (!m.ok) {
+let p = await m.text().catch(() => "");
+throw Error(`Upload gagal (${m.status}) ${p.slice(0, 200)}`);
 }
 return {
-url: `${s}/storage/v1/object/public/${bi}/${h}`,
+url: `${s}/storage/v1/object/public/${Ni}/${f}`,
 contentType: r,
 size: a.length
 };
@@ -737,50 +740,50 @@ size: a.length
 }
 
 // src/routes/monitor.routes.ts
-function li(e, t) {
+function fi(e, t) {
 let i = Qn();
-i.get("/state", e.get), i.put("/state", E(t), F(y.DRAW_EXECUTE), A({ body: Kt.shape.body }), e.update);
-let n = new ui;
-return i.post("/assets", E(t), F(y.DRAW_EXECUTE), A({ body: Jt.shape.body }), (r, o, a) => {
+i.get("/state", e.get), i.put("/state", E(t), F(g.DRAW_EXECUTE), v({ body: Zt.shape.body }), e.update);
+let n = new mi;
+return i.post("/assets", E(t), F(g.DRAW_EXECUTE), v({ body: Yt.shape.body }), (r, o, a) => {
 n.upload(r.body.kind, r.body.dataUrl).then((s) => c(o, s, void 0, 201)).catch(a);
 }), i;
 }
 // src/controllers/AuthController.ts
-function ve(e) {
+function Ee(e) {
 return {
 ipAddress: e.ip || e.socket?.remoteAddress || "",
 userAgent: e.headers["user-agent"] || ""
 };
 }
-function Di(e) {
-return e.cookies?.[v.COOKIE_NAME] ?? "";
+function _i(e) {
+return e.cookies?.[I.COOKIE_NAME] ?? "";
 }
 function Hn(e, t) {
-e.cookie(v.COOKIE_NAME, t, {
+e.cookie(I.COOKIE_NAME, t, {
 httpOnly: !0,
-secure: v.COOKIE_SECURE,
-sameSite: v.COOKIE_SAME_SITE,
-maxAge: v.COOKIE_MAX_AGE_MS,
+secure: I.COOKIE_SECURE,
+sameSite: I.COOKIE_SAME_SITE,
+maxAge: I.COOKIE_MAX_AGE_MS,
 path: "/"
 });
 }
 function Gn(e) {
-e.clearCookie(v.COOKIE_NAME, {
+e.clearCookie(I.COOKIE_NAME, {
 httpOnly: !0,
-secure: v.COOKIE_SECURE,
-sameSite: v.COOKIE_SAME_SITE,
+secure: I.COOKIE_SECURE,
+sameSite: I.COOKIE_SAME_SITE,
 path: "/"
 });
 }
 
-class Ie {
+class be {
 authService;
 constructor(e) {
 this.authService = e;
 }
 login = async (e, t, i) => {
 try {
-let n = await this.authService.login(e.body, ve(e));
+let n = await this.authService.login(e.body, Ee(e));
 Hn(t, n.refreshToken), c(t, {
 accessToken: n.accessToken,
 expiresIn: n.expiresIn,
@@ -792,7 +795,7 @@ i(n);
 };
 refresh = async (e, t, i) => {
 try {
-let n = Di(e), r = await this.authService.refresh(n, ve(e));
+let n = _i(e), r = await this.authService.refresh(n, Ee(e));
 c(t, r);
 } catch (n) {
 i(n);
@@ -800,7 +803,7 @@ i(n);
 };
 logout = async (e, t, i) => {
 try {
-let n = Di(e), r = await this.authService.logout(n, ve(e));
+let n = _i(e), r = await this.authService.logout(n, Ee(e));
 Gn(t), c(t, r);
 } catch (n) {
 i(n);
@@ -824,7 +827,7 @@ i(n);
 };
 revokeSession = async (e, t, i) => {
 try {
-let n = await this.authService.revokeSession(e.user.userId, e.params.sessionId, ve(e));
+let n = await this.authService.revokeSession(e.user.userId, e.params.sessionId, Ee(e));
 c(t, n);
 } catch (n) {
 i(n);
@@ -840,7 +843,7 @@ i(n);
 };
 }
 // src/controllers/ParticipantController.ts
-var Ni = (e) => {
+var Ui = (e) => {
 if (typeof e !== "string" || e === "")
 return;
 if (e === "none")
@@ -848,14 +851,14 @@ return null;
 return e;
 };
 
-class Ee {
+class Pe {
 participantService;
 constructor(e) {
 this.participantService = e;
 }
 findAll = async (e, t, i) => {
 try {
-let n = parseInt(e.query.page) || 1, r = parseInt(e.query.limit) || 20, o = Ni(e.query.eventId), a = await this.participantService.findAll(n, r, o);
+let n = parseInt(e.query.page) || 1, r = parseInt(e.query.limit) || 20, o = Ui(e.query.eventId), a = await this.participantService.findAll(n, r, o);
 B(t, a.data, n, r, a.total);
 } catch (n) {
 i(n);
@@ -863,7 +866,7 @@ i(n);
 };
 exportAll = async (e, t, i) => {
 try {
-let n = Ni(e.query.eventId), r = await this.participantService.listAll(n);
+let n = Ui(e.query.eventId), r = await this.participantService.listAll(n);
 c(t, r);
 } catch (n) {
 i(n);
@@ -887,15 +890,15 @@ i(n);
 };
 register = async (e, t, i) => {
 try {
-p.info("[Participant] Public registration request", {
+u.info("[Participant] Public registration request", {
 name: e.body?.name,
 phone: e.body?.phone?.replace(/.(?=.{4})/g, "*"),
 company: e.body?.company
 });
 let n = await this.participantService.create(e.body);
-p.info("[Participant] Public registration success", { participantId: n.id }), c(t, n, void 0, 201);
+u.info("[Participant] Public registration success", { participantId: n.id }), c(t, n, void 0, 201);
 } catch (n) {
-p.error("[Participant] Public registration FAILED", {
+u.error("[Participant] Public registration FAILED", {
 message: n?.message,
 code: n?.code
 }), i(n);
@@ -919,7 +922,7 @@ i(n);
 };
 }
 // src/controllers/PrizeController.ts
-class be {
+class De {
 prizeService;
 constructor(e) {
 this.prizeService = e;
@@ -973,7 +976,7 @@ i(n);
 };
 }
 // src/controllers/DrawController.ts
-class Pe {
+class Ne {
 drawService;
 constructor(e) {
 this.drawService = e;
@@ -1027,7 +1030,7 @@ i(n);
 };
 }
 // src/controllers/QueueController.ts
-class De {
+class Te {
 queueService;
 constructor(e) {
 this.queueService = e;
@@ -1078,7 +1081,7 @@ i(n);
 };
 }
 // src/controllers/SettingsController.ts
-class Ne {
+class _e {
 settingsService;
 constructor(e) {
 this.settingsService = e;
@@ -1101,7 +1104,7 @@ i(n);
 };
 }
 // src/controllers/AnalyticsController.ts
-class Te {
+class Ue {
 analyticsService;
 constructor(e) {
 this.analyticsService = e;
@@ -1127,12 +1130,12 @@ i(n);
 import Xn from "npm:postgres@^3.4.5";
 
 // src/lib/db-meta.ts
-var Ti = JSON.parse('{"User":{"table":"users","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"username":{"column":"username","type":"String","optional":false},"email":{"column":"email","type":"String","optional":false},"password":{"column":"password","type":"String","optional":false},"role":{"column":"role","type":"String","optional":false},"isActive":{"column":"isActive","type":"Boolean","optional":false},"lastLoginAt":{"column":"last_login_at","type":"DateTime","optional":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"auditLogs":{"model":"AuditLog","list":true,"foreignFields":["userId"],"foreignReferences":["id"]},"announcements":{"model":"Announcement","list":true,"foreignFields":["createdBy"],"foreignReferences":["id"]},"sessions":{"model":"Session","list":true,"foreignFields":["userId"],"foreignReferences":["id"]},"events":{"model":"Event","list":true,"name":"EventCreator","foreignFields":["createdBy"],"foreignReferences":["id"]},"operatedBooths":{"model":"Booth","list":true,"name":"BoothOperator","foreignFields":["operatorId"],"foreignReferences":["id"]}}},"Session":{"table":"sessions","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"userId":{"column":"user_id","type":"String","optional":false},"refreshToken":{"column":"refresh_token","type":"String","optional":false},"userAgent":{"column":"user_agent","type":"String","optional":true},"ipAddress":{"column":"ip_address","type":"String","optional":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"expiresAt":{"column":"expires_at","type":"DateTime","optional":false},"lastUsedAt":{"column":"last_used_at","type":"DateTime","optional":false,"defaultNow":true},"revokedAt":{"column":"revoked_at","type":"DateTime","optional":true},"revokedReason":{"column":"revoked_reason","type":"String","optional":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"user":{"model":"User","list":false,"fields":["userId"],"references":["id"]}}},"Participant":{"table":"participants","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"eventId":{"column":"event_id","type":"String","optional":true},"name":{"column":"name","type":"String","optional":false},"email":{"column":"email","type":"String","optional":true},"phone":{"column":"phone","type":"String","optional":true},"company":{"column":"company","type":"String","optional":true},"queueNumber":{"column":"queueNumber","type":"String","optional":true},"status":{"column":"status","type":"String","optional":false},"registeredAt":{"column":"registered_at","type":"DateTime","optional":false,"defaultNow":true},"calledAt":{"column":"called_at","type":"DateTime","optional":true},"completedAt":{"column":"completed_at","type":"DateTime","optional":true},"photoUrl":{"column":"photo_url","type":"String","optional":true},"prizeId":{"column":"prize_id","type":"String","optional":true},"claimStatus":{"column":"claim_status","type":"String","optional":false},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"event":{"model":"Event","list":false,"fields":["eventId"],"references":["id"]},"queueEntries":{"model":"QueueEntry","list":true,"foreignFields":["participantId"],"foreignReferences":["id"]},"draws":{"model":"DrawParticipant","list":true,"foreignFields":["participantId"],"foreignReferences":["id"]},"winners":{"model":"Winner","list":true,"foreignFields":["participantId"],"foreignReferences":["id"]}}},"Prize":{"table":"prizes","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"eventId":{"column":"event_id","type":"String","optional":true},"name":{"column":"name","type":"String","optional":false},"description":{"column":"description","type":"String","optional":true},"value":{"column":"value","type":"Float","optional":false},"currency":{"column":"currency","type":"String","optional":false},"quantity":{"column":"quantity","type":"Int","optional":false},"remaining":{"column":"remaining","type":"Int","optional":false},"imageUrl":{"column":"image_url","type":"String","optional":true},"sponsor":{"column":"sponsor","type":"String","optional":true},"tier":{"column":"tier","type":"String","optional":false},"probability":{"column":"probability","type":"Float","optional":false},"isActive":{"column":"is_active","type":"Boolean","optional":false},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"event":{"model":"Event","list":false,"fields":["eventId"],"references":["id"]},"draws":{"model":"Draw","list":true,"foreignFields":["prizeId"],"foreignReferences":["id"]},"awards":{"model":"Winner","list":true,"foreignFields":["prizeId"],"foreignReferences":["id"]}}},"Draw":{"table":"draws","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"eventId":{"column":"event_id","type":"String","optional":true},"name":{"column":"name","type":"String","optional":false},"prizeId":{"column":"prize_id","type":"String","optional":false},"prizeName":{"column":"prize_name","type":"String","optional":false},"status":{"column":"status","type":"String","optional":false},"winnerId":{"column":"winner_id","type":"String","optional":true},"winnerName":{"column":"winner_name","type":"String","optional":true},"startedAt":{"column":"started_at","type":"DateTime","optional":true},"completedAt":{"column":"completed_at","type":"DateTime","optional":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"event":{"model":"Event","list":false,"fields":["eventId"],"references":["id"]},"prize":{"model":"Prize","list":false,"fields":["prizeId"],"references":["id"]},"winner":{"model":"Winner","list":false,"name":"DrawWinner","foreignFields":["drawId"],"foreignReferences":["id"]},"participants":{"model":"DrawParticipant","list":true,"foreignFields":["drawId"],"foreignReferences":["id"]},"queueEntries":{"model":"QueueEntry","list":true,"foreignFields":["drawId"],"foreignReferences":["id"]}}},"DrawParticipant":{"table":"draw_participants","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"drawId":{"column":"draw_id","type":"String","optional":false},"participantId":{"column":"participant_id","type":"String","optional":false},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true}},"relations":{"draw":{"model":"Draw","list":false,"fields":["drawId"],"references":["id"]},"participant":{"model":"Participant","list":false,"fields":["participantId"],"references":["id"]}}},"Winner":{"table":"winners","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"eventId":{"column":"event_id","type":"String","optional":true},"drawId":{"column":"draw_id","type":"String","optional":true},"participantId":{"column":"participant_id","type":"String","optional":true},"prizeId":{"column":"prize_id","type":"String","optional":false},"prizeTier":{"column":"prize_tier","type":"String","optional":false},"prizeValue":{"column":"prize_value","type":"Float","optional":false},"claimStatus":{"column":"claim_status","type":"String","optional":false},"claimedAt":{"column":"claimed_at","type":"DateTime","optional":true},"claimedBy":{"column":"claimed_by","type":"String","optional":true},"announcedAt":{"column":"announced_at","type":"DateTime","optional":false,"defaultNow":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"event":{"model":"Event","list":false,"fields":["eventId"],"references":["id"]},"draw":{"model":"Draw","list":false,"fields":["drawId"],"references":["id"],"name":"DrawWinner"},"participant":{"model":"Participant","list":false,"fields":["participantId"],"references":["id"]},"prize":{"model":"Prize","list":false,"fields":["prizeId"],"references":["id"]}}},"Sponsor":{"table":"sponsors","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"name":{"column":"name","type":"String","optional":false},"logoUrl":{"column":"logo_url","type":"String","optional":true},"websiteUrl":{"column":"website_url","type":"String","optional":true},"tier":{"column":"tier","type":"String","optional":false},"isActive":{"column":"is_active","type":"Boolean","optional":false},"sortOrder":{"column":"sort_order","type":"Int","optional":false},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{}},"QueueEntry":{"table":"queue_entries","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"participantId":{"column":"participant_id","type":"String","optional":false},"participantName":{"column":"participant_name","type":"String","optional":false},"queueNumber":{"column":"queue_number","type":"String","optional":false},"status":{"column":"status","type":"String","optional":false},"calledAt":{"column":"called_at","type":"DateTime","optional":true},"completedAt":{"column":"completed_at","type":"DateTime","optional":true},"drawId":{"column":"draw_id","type":"String","optional":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"participant":{"model":"Participant","list":false,"fields":["participantId"],"references":["id"]},"draw":{"model":"Draw","list":false,"fields":["drawId"],"references":["id"]}}},"Event":{"table":"events","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"name":{"column":"name","type":"String","optional":false},"description":{"column":"description","type":"String","optional":true},"location":{"column":"location","type":"String","optional":true},"startDate":{"column":"start_date","type":"DateTime","optional":true},"endDate":{"column":"end_date","type":"DateTime","optional":true},"status":{"column":"status","type":"String","optional":false},"logoUrl":{"column":"logo_url","type":"String","optional":true},"bannerUrl":{"column":"banner_url","type":"String","optional":true},"theme":{"column":"theme","type":"String","optional":true},"createdBy":{"column":"created_by","type":"String","optional":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"creator":{"model":"User","list":false,"fields":["createdBy"],"references":["id"],"name":"EventCreator"},"participants":{"model":"Participant","list":true,"foreignFields":["eventId"],"foreignReferences":["id"]},"prizes":{"model":"Prize","list":true,"foreignFields":["eventId"],"foreignReferences":["id"]},"draws":{"model":"Draw","list":true,"foreignFields":["eventId"],"foreignReferences":["id"]},"winners":{"model":"Winner","list":true,"foreignFields":["eventId"],"foreignReferences":["id"]},"booths":{"model":"Booth","list":true,"foreignFields":["eventId"],"foreignReferences":["id"]}}},"Booth":{"table":"booths","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"name":{"column":"name","type":"String","optional":false},"code":{"column":"code","type":"String","optional":false},"location":{"column":"location","type":"String","optional":true},"status":{"column":"status","type":"String","optional":false},"eventId":{"column":"event_id","type":"String","optional":false},"operatorId":{"column":"operator_id","type":"String","optional":true},"theme":{"column":"theme","type":"String","optional":true},"qrCode":{"column":"qr_code","type":"String","optional":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"event":{"model":"Event","list":false,"fields":["eventId"],"references":["id"]},"operator":{"model":"User","list":false,"fields":["operatorId"],"references":["id"],"name":"BoothOperator"}}},"Announcement":{"table":"announcements","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"title":{"column":"title","type":"String","optional":false},"message":{"column":"message","type":"String","optional":false},"type":{"column":"type","type":"String","optional":false},"priority":{"column":"priority","type":"Int","optional":false},"isActive":{"column":"is_active","type":"Boolean","optional":false},"expiresAt":{"column":"expires_at","type":"DateTime","optional":true},"createdBy":{"column":"created_by","type":"String","optional":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"user":{"model":"User","list":false,"fields":["createdBy"],"references":["id"]}}},"Settings":{"table":"settings","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"eventName":{"column":"event_name","type":"String","optional":false},"eventDate":{"column":"event_date","type":"DateTime","optional":true},"eventLocation":{"column":"event_location","type":"String","optional":true},"eventStatus":{"column":"event_status","type":"String","optional":false},"eventDescription":{"column":"event_description","type":"String","optional":true},"maxParticipants":{"column":"max_participants","type":"Int","optional":false},"drawInterval":{"column":"draw_interval","type":"Int","optional":false},"celebrationLevel":{"column":"celebration_level","type":"String","optional":false},"theme":{"column":"theme","type":"String","optional":false},"soundEnabled":{"column":"sound_enabled","type":"Boolean","optional":false},"autoAdvance":{"column":"auto_advance","type":"Boolean","optional":false},"logoUrl":{"column":"logo_url","type":"String","optional":true},"bannerUrl":{"column":"banner_url","type":"String","optional":true},"backgroundUrl":{"column":"background_url","type":"String","optional":true},"primaryColor":{"column":"primary_color","type":"String","optional":false},"secondaryColor":{"column":"secondary_color","type":"String","optional":false},"sponsorIds":{"column":"sponsor_ids","type":"Json","optional":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{}},"AuditLog":{"table":"audit_logs","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"userId":{"column":"user_id","type":"String","optional":true},"action":{"column":"action","type":"String","optional":false},"entity":{"column":"entity","type":"String","optional":false},"entityId":{"column":"entity_id","type":"String","optional":true},"metadata":{"column":"metadata","type":"Json","optional":true},"ipAddress":{"column":"ip_address","type":"String","optional":true},"userAgent":{"column":"user_agent","type":"String","optional":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true}},"relations":{"user":{"model":"User","list":false,"fields":["userId"],"references":["id"]}}}}');
+var xi = JSON.parse('{"User":{"table":"users","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"username":{"column":"username","type":"String","optional":false},"email":{"column":"email","type":"String","optional":false},"password":{"column":"password","type":"String","optional":false},"role":{"column":"role","type":"String","optional":false},"isActive":{"column":"isActive","type":"Boolean","optional":false},"lastLoginAt":{"column":"last_login_at","type":"DateTime","optional":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"auditLogs":{"model":"AuditLog","list":true,"foreignFields":["userId"],"foreignReferences":["id"]},"announcements":{"model":"Announcement","list":true,"foreignFields":["createdBy"],"foreignReferences":["id"]},"sessions":{"model":"Session","list":true,"foreignFields":["userId"],"foreignReferences":["id"]},"events":{"model":"Event","list":true,"name":"EventCreator","foreignFields":["createdBy"],"foreignReferences":["id"]},"operatedBooths":{"model":"Booth","list":true,"name":"BoothOperator","foreignFields":["operatorId"],"foreignReferences":["id"]}}},"Session":{"table":"sessions","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"userId":{"column":"user_id","type":"String","optional":false},"refreshToken":{"column":"refresh_token","type":"String","optional":false},"userAgent":{"column":"user_agent","type":"String","optional":true},"ipAddress":{"column":"ip_address","type":"String","optional":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"expiresAt":{"column":"expires_at","type":"DateTime","optional":false},"lastUsedAt":{"column":"last_used_at","type":"DateTime","optional":false,"defaultNow":true},"revokedAt":{"column":"revoked_at","type":"DateTime","optional":true},"revokedReason":{"column":"revoked_reason","type":"String","optional":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"user":{"model":"User","list":false,"fields":["userId"],"references":["id"]}}},"Participant":{"table":"participants","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"eventId":{"column":"event_id","type":"String","optional":true},"name":{"column":"name","type":"String","optional":false},"email":{"column":"email","type":"String","optional":true},"phone":{"column":"phone","type":"String","optional":true},"company":{"column":"company","type":"String","optional":true},"queueNumber":{"column":"queueNumber","type":"String","optional":true},"status":{"column":"status","type":"String","optional":false},"registeredAt":{"column":"registered_at","type":"DateTime","optional":false,"defaultNow":true},"calledAt":{"column":"called_at","type":"DateTime","optional":true},"completedAt":{"column":"completed_at","type":"DateTime","optional":true},"photoUrl":{"column":"photo_url","type":"String","optional":true},"prizeId":{"column":"prize_id","type":"String","optional":true},"claimStatus":{"column":"claim_status","type":"String","optional":false},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"event":{"model":"Event","list":false,"fields":["eventId"],"references":["id"]},"queueEntries":{"model":"QueueEntry","list":true,"foreignFields":["participantId"],"foreignReferences":["id"]},"draws":{"model":"DrawParticipant","list":true,"foreignFields":["participantId"],"foreignReferences":["id"]},"winners":{"model":"Winner","list":true,"foreignFields":["participantId"],"foreignReferences":["id"]}}},"Prize":{"table":"prizes","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"eventId":{"column":"event_id","type":"String","optional":true},"name":{"column":"name","type":"String","optional":false},"description":{"column":"description","type":"String","optional":true},"value":{"column":"value","type":"Float","optional":false},"currency":{"column":"currency","type":"String","optional":false},"quantity":{"column":"quantity","type":"Int","optional":false},"remaining":{"column":"remaining","type":"Int","optional":false},"imageUrl":{"column":"image_url","type":"String","optional":true},"sponsor":{"column":"sponsor","type":"String","optional":true},"tier":{"column":"tier","type":"String","optional":false},"probability":{"column":"probability","type":"Float","optional":false},"isActive":{"column":"is_active","type":"Boolean","optional":false},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"event":{"model":"Event","list":false,"fields":["eventId"],"references":["id"]},"draws":{"model":"Draw","list":true,"foreignFields":["prizeId"],"foreignReferences":["id"]},"awards":{"model":"Winner","list":true,"foreignFields":["prizeId"],"foreignReferences":["id"]}}},"Draw":{"table":"draws","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"eventId":{"column":"event_id","type":"String","optional":true},"name":{"column":"name","type":"String","optional":false},"prizeId":{"column":"prize_id","type":"String","optional":false},"prizeName":{"column":"prize_name","type":"String","optional":false},"status":{"column":"status","type":"String","optional":false},"winnerId":{"column":"winner_id","type":"String","optional":true},"winnerName":{"column":"winner_name","type":"String","optional":true},"startedAt":{"column":"started_at","type":"DateTime","optional":true},"completedAt":{"column":"completed_at","type":"DateTime","optional":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"event":{"model":"Event","list":false,"fields":["eventId"],"references":["id"]},"prize":{"model":"Prize","list":false,"fields":["prizeId"],"references":["id"]},"winner":{"model":"Winner","list":false,"name":"DrawWinner","foreignFields":["drawId"],"foreignReferences":["id"]},"participants":{"model":"DrawParticipant","list":true,"foreignFields":["drawId"],"foreignReferences":["id"]},"queueEntries":{"model":"QueueEntry","list":true,"foreignFields":["drawId"],"foreignReferences":["id"]}}},"DrawParticipant":{"table":"draw_participants","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"drawId":{"column":"draw_id","type":"String","optional":false},"participantId":{"column":"participant_id","type":"String","optional":false},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true}},"relations":{"draw":{"model":"Draw","list":false,"fields":["drawId"],"references":["id"]},"participant":{"model":"Participant","list":false,"fields":["participantId"],"references":["id"]}}},"Winner":{"table":"winners","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"eventId":{"column":"event_id","type":"String","optional":true},"drawId":{"column":"draw_id","type":"String","optional":true},"participantId":{"column":"participant_id","type":"String","optional":true},"prizeId":{"column":"prize_id","type":"String","optional":false},"prizeTier":{"column":"prize_tier","type":"String","optional":false},"prizeValue":{"column":"prize_value","type":"Float","optional":false},"claimStatus":{"column":"claim_status","type":"String","optional":false},"claimedAt":{"column":"claimed_at","type":"DateTime","optional":true},"claimedBy":{"column":"claimed_by","type":"String","optional":true},"announcedAt":{"column":"announced_at","type":"DateTime","optional":false,"defaultNow":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"event":{"model":"Event","list":false,"fields":["eventId"],"references":["id"]},"draw":{"model":"Draw","list":false,"fields":["drawId"],"references":["id"],"name":"DrawWinner"},"participant":{"model":"Participant","list":false,"fields":["participantId"],"references":["id"]},"prize":{"model":"Prize","list":false,"fields":["prizeId"],"references":["id"]}}},"Sponsor":{"table":"sponsors","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"name":{"column":"name","type":"String","optional":false},"logoUrl":{"column":"logo_url","type":"String","optional":true},"websiteUrl":{"column":"website_url","type":"String","optional":true},"tier":{"column":"tier","type":"String","optional":false},"isActive":{"column":"is_active","type":"Boolean","optional":false},"sortOrder":{"column":"sort_order","type":"Int","optional":false},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{}},"QueueEntry":{"table":"queue_entries","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"participantId":{"column":"participant_id","type":"String","optional":false},"participantName":{"column":"participant_name","type":"String","optional":false},"queueNumber":{"column":"queue_number","type":"String","optional":false},"status":{"column":"status","type":"String","optional":false},"calledAt":{"column":"called_at","type":"DateTime","optional":true},"completedAt":{"column":"completed_at","type":"DateTime","optional":true},"drawId":{"column":"draw_id","type":"String","optional":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"participant":{"model":"Participant","list":false,"fields":["participantId"],"references":["id"]},"draw":{"model":"Draw","list":false,"fields":["drawId"],"references":["id"]}}},"Event":{"table":"events","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"name":{"column":"name","type":"String","optional":false},"description":{"column":"description","type":"String","optional":true},"location":{"column":"location","type":"String","optional":true},"startDate":{"column":"start_date","type":"DateTime","optional":true},"endDate":{"column":"end_date","type":"DateTime","optional":true},"status":{"column":"status","type":"String","optional":false},"logoUrl":{"column":"logo_url","type":"String","optional":true},"bannerUrl":{"column":"banner_url","type":"String","optional":true},"theme":{"column":"theme","type":"String","optional":true},"createdBy":{"column":"created_by","type":"String","optional":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"creator":{"model":"User","list":false,"fields":["createdBy"],"references":["id"],"name":"EventCreator"},"participants":{"model":"Participant","list":true,"foreignFields":["eventId"],"foreignReferences":["id"]},"prizes":{"model":"Prize","list":true,"foreignFields":["eventId"],"foreignReferences":["id"]},"draws":{"model":"Draw","list":true,"foreignFields":["eventId"],"foreignReferences":["id"]},"winners":{"model":"Winner","list":true,"foreignFields":["eventId"],"foreignReferences":["id"]},"booths":{"model":"Booth","list":true,"foreignFields":["eventId"],"foreignReferences":["id"]}}},"Booth":{"table":"booths","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"name":{"column":"name","type":"String","optional":false},"code":{"column":"code","type":"String","optional":false},"location":{"column":"location","type":"String","optional":true},"status":{"column":"status","type":"String","optional":false},"eventId":{"column":"event_id","type":"String","optional":false},"operatorId":{"column":"operator_id","type":"String","optional":true},"theme":{"column":"theme","type":"String","optional":true},"qrCode":{"column":"qr_code","type":"String","optional":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"event":{"model":"Event","list":false,"fields":["eventId"],"references":["id"]},"operator":{"model":"User","list":false,"fields":["operatorId"],"references":["id"],"name":"BoothOperator"}}},"Announcement":{"table":"announcements","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"title":{"column":"title","type":"String","optional":false},"message":{"column":"message","type":"String","optional":false},"type":{"column":"type","type":"String","optional":false},"priority":{"column":"priority","type":"Int","optional":false},"isActive":{"column":"is_active","type":"Boolean","optional":false},"expiresAt":{"column":"expires_at","type":"DateTime","optional":true},"createdBy":{"column":"created_by","type":"String","optional":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{"user":{"model":"User","list":false,"fields":["createdBy"],"references":["id"]}}},"Settings":{"table":"settings","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"eventName":{"column":"event_name","type":"String","optional":false},"eventDate":{"column":"event_date","type":"DateTime","optional":true},"eventLocation":{"column":"event_location","type":"String","optional":true},"eventStatus":{"column":"event_status","type":"String","optional":false},"eventDescription":{"column":"event_description","type":"String","optional":true},"maxParticipants":{"column":"max_participants","type":"Int","optional":false},"drawInterval":{"column":"draw_interval","type":"Int","optional":false},"celebrationLevel":{"column":"celebration_level","type":"String","optional":false},"theme":{"column":"theme","type":"String","optional":false},"soundEnabled":{"column":"sound_enabled","type":"Boolean","optional":false},"autoAdvance":{"column":"auto_advance","type":"Boolean","optional":false},"logoUrl":{"column":"logo_url","type":"String","optional":true},"bannerUrl":{"column":"banner_url","type":"String","optional":true},"backgroundUrl":{"column":"background_url","type":"String","optional":true},"primaryColor":{"column":"primary_color","type":"String","optional":false},"secondaryColor":{"column":"secondary_color","type":"String","optional":false},"sponsorIds":{"column":"sponsor_ids","type":"Json","optional":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true},"updatedAt":{"column":"updated_at","type":"DateTime","optional":false,"updatedAt":true},"deletedAt":{"column":"deleted_at","type":"DateTime","optional":true}},"relations":{}},"AuditLog":{"table":"audit_logs","fields":{"id":{"column":"id","type":"String","optional":false,"defaultUuid":true},"userId":{"column":"user_id","type":"String","optional":true},"action":{"column":"action","type":"String","optional":false},"entity":{"column":"entity","type":"String","optional":false},"entityId":{"column":"entity_id","type":"String","optional":true},"metadata":{"column":"metadata","type":"Json","optional":true},"ipAddress":{"column":"ip_address","type":"String","optional":true},"userAgent":{"column":"user_agent","type":"String","optional":true},"createdAt":{"column":"created_at","type":"DateTime","optional":false,"defaultNow":true}},"relations":{"user":{"model":"User","list":false,"fields":["userId"],"references":["id"]}}}}');
 
 // src/lib/prisma.ts
-var G = Ti, O = (e) => `"${e.replace(/"/g, '""')}"`, Kn = (e) => e[0].toLowerCase() + e.slice(1);
+var K = xi, x = (e) => `"${e.replace(/"/g, '""')}"`, Kn = (e) => e[0].toLowerCase() + e.slice(1);
 
-class xe extends Error {
+class Oe extends Error {
 code;
 meta;
 constructor(e, t, i) {
@@ -1143,17 +1146,17 @@ this.name = "PrismaClientKnownRequestError", this.code = t, this.meta = i;
 function Jn(e) {
 if (e && typeof e === "object" && e.code) {
 if (e.code === "23505")
-throw new xe(e.message, "P2002", {
+throw new Oe(e.message, "P2002", {
 target: e.constraint_name ?? e.constraint
 });
 if (e.code === "23503")
-throw new xe(e.message, "P2003", {
+throw new Oe(e.message, "P2003", {
 field_name: e.constraint_name ?? e.constraint
 });
 }
 throw e;
 }
-function Z(e, t) {
+function ee(e, t) {
 if (t === null || t === void 0)
 return null;
 if (e.type === "Json")
@@ -1162,7 +1165,7 @@ if (e.type === "DateTime")
 return (t instanceof Date ? t : new Date(t)).toISOString();
 return t;
 }
-function Oe(e) {
+function ze(e) {
 switch (e.type) {
 case "Json":
 return "::jsonb";
@@ -1192,7 +1195,7 @@ return t;
 }
 return t;
 }
-function Ue(e, t) {
+function ke(e, t) {
 let i = {};
 for (let [n, r] of Object.entries(e.fields))
 if (r.column in t)
@@ -1200,7 +1203,7 @@ i[n] = Zn(r, t[r.column]);
 return i;
 }
 
-class re {
+class ae {
 values = [];
 add(e, t = "") {
 return this.values.push(e), `$${this.values.length}${t}`;
@@ -1220,66 +1223,66 @@ var Yn = /* @__PURE__ */ new Set([
 "endsWith",
 "mode"
 ]);
-function ki(e, t, i, n) {
-let r = Oe(e);
+function Mi(e, t, i, n) {
+let r = ze(e);
 if (i === null)
 return `${t} IS NULL`;
 if (i === void 0)
 return "TRUE";
-if (!(typeof i === "object" && !(i instanceof Date) && !Array.isArray(i) && Object.keys(i).length > 0 && Object.keys(i).every((l) => Yn.has(l))))
-return `${t} = ${n.add(Z(e, i), r)}`;
-let a = [], s = i.mode === "insensitive", d = s ? "ILIKE" : "LIKE", h = (l) => String(l).replace(/[\\%_]/g, (m) => "\\" + m);
-for (let [l, m] of Object.entries(i)) {
-if (m === void 0 || l === "mode")
+if (!(typeof i === "object" && !(i instanceof Date) && !Array.isArray(i) && Object.keys(i).length > 0 && Object.keys(i).every((m) => Yn.has(m))))
+return `${t} = ${n.add(ee(e, i), r)}`;
+let a = [], s = i.mode === "insensitive", d = s ? "ILIKE" : "LIKE", f = (m) => String(m).replace(/[\\%_]/g, (p) => "\\" + p);
+for (let [m, p] of Object.entries(i)) {
+if (p === void 0 || m === "mode")
 continue;
-switch (l) {
+switch (m) {
 case "equals":
-if (m === null)
+if (p === null)
 a.push(`${t} IS NULL`);
-else if (s && typeof m === "string")
-a.push(`${t} ILIKE ${n.add(h(m))}`);
+else if (s && typeof p === "string")
+a.push(`${t} ILIKE ${n.add(f(p))}`);
 else
-a.push(`${t} = ${n.add(Z(e, m), r)}`);
+a.push(`${t} = ${n.add(ee(e, p), r)}`);
 break;
 case "not":
-if (m === null)
+if (p === null)
 a.push(`${t} IS NOT NULL`);
-else if (typeof m === "object" && !(m instanceof Date))
-a.push(`NOT (${ki(e, t, m, n)})`);
+else if (typeof p === "object" && !(p instanceof Date))
+a.push(`NOT (${Mi(e, t, p, n)})`);
 else
-a.push(`${t} IS DISTINCT FROM ${n.add(Z(e, m), r)}`);
+a.push(`${t} IS DISTINCT FROM ${n.add(ee(e, p), r)}`);
 break;
 case "in":
 case "notIn": {
-let f = m.map((S) => Z(e, S));
-if (f.length === 0) {
-a.push(l === "in" ? "FALSE" : "TRUE");
+let y = p.map((S) => ee(e, S));
+if (y.length === 0) {
+a.push(m === "in" ? "FALSE" : "TRUE");
 break;
 }
-let w = f.map((S) => n.add(S, r)).join(", ");
-a.push(l === "in" ? `${t} IN (${w})` : `${t} NOT IN (${w})`);
+let w = y.map((S) => n.add(S, r)).join(", ");
+a.push(m === "in" ? `${t} IN (${w})` : `${t} NOT IN (${w})`);
 break;
 }
 case "lt":
-a.push(`${t} < ${n.add(Z(e, m), r)}`);
+a.push(`${t} < ${n.add(ee(e, p), r)}`);
 break;
 case "lte":
-a.push(`${t} <= ${n.add(Z(e, m), r)}`);
+a.push(`${t} <= ${n.add(ee(e, p), r)}`);
 break;
 case "gt":
-a.push(`${t} > ${n.add(Z(e, m), r)}`);
+a.push(`${t} > ${n.add(ee(e, p), r)}`);
 break;
 case "gte":
-a.push(`${t} >= ${n.add(Z(e, m), r)}`);
+a.push(`${t} >= ${n.add(ee(e, p), r)}`);
 break;
 case "contains":
-a.push(`${t} ${d} ${n.add("%" + h(m) + "%")}`);
+a.push(`${t} ${d} ${n.add("%" + f(p) + "%")}`);
 break;
 case "startsWith":
-a.push(`${t} ${d} ${n.add(h(m) + "%")}`);
+a.push(`${t} ${d} ${n.add(f(p) + "%")}`);
 break;
 case "endsWith":
-a.push(`${t} ${d} ${n.add("%" + h(m))}`);
+a.push(`${t} ${d} ${n.add("%" + f(p))}`);
 break;
 }
 }
@@ -1289,33 +1292,33 @@ var er = 0;
 function j(e, t, i, n) {
 if (!t)
 return "TRUE";
-let r = G[e], o = [];
+let r = K[e], o = [];
 for (let [a, s] of Object.entries(t)) {
 if (s === void 0)
 continue;
 if (a === "AND") {
-let l = Array.isArray(s) ? s : [s];
-o.push(l.map((m) => `(${j(e, m, i, n)})`).join(" AND ") || "TRUE");
+let m = Array.isArray(s) ? s : [s];
+o.push(m.map((p) => `(${j(e, p, i, n)})`).join(" AND ") || "TRUE");
 continue;
 }
 if (a === "OR") {
-let l = s;
-o.push(l.length ? "(" + l.map((m) => `(${j(e, m, i, n)})`).join(" OR ") + ")" : "FALSE");
+let m = s;
+o.push(m.length ? "(" + m.map((p) => `(${j(e, p, i, n)})`).join(" OR ") + ")" : "FALSE");
 continue;
 }
 if (a === "NOT") {
-let l = Array.isArray(s) ? s : [s];
-o.push(l.map((m) => `NOT (${j(e, m, i, n)})`).join(" AND ") || "TRUE");
+let m = Array.isArray(s) ? s : [s];
+o.push(m.map((p) => `NOT (${j(e, p, i, n)})`).join(" AND ") || "TRUE");
 continue;
 }
 let d = r.fields[a];
 if (d) {
-o.push(ki(d, `${i}.${O(d.column)}`, s, n));
+o.push(Mi(d, `${i}.${x(d.column)}`, s, n));
 continue;
 }
-let h = r.relations[a];
-if (h) {
-o.push(ir(e, h, s, i, n));
+let f = r.relations[a];
+if (f) {
+o.push(ir(e, f, s, i, n));
 continue;
 }
 if (s && typeof s === "object") {
@@ -1327,48 +1330,48 @@ throw Error(`[db] Unknown field ${e}.${a}`);
 return o.length ? o.join(" AND ") : "TRUE";
 }
 function tr(e, t, i, n) {
-let r = G[t], o = G[e.model];
+let r = K[t], o = K[e.model];
 if (e.fields && e.references)
-return e.fields.map((a, s) => `${n}.${O(o.fields[e.references[s]].column)} = ${i}.${O(r.fields[a].column)}`).join(" AND ");
-return e.foreignFields.map((a, s) => `${n}.${O(o.fields[a].column)} = ${i}.${O(r.fields[e.foreignReferences[s]].column)}`).join(" AND ");
+return e.fields.map((a, s) => `${n}.${x(o.fields[e.references[s]].column)} = ${i}.${x(r.fields[a].column)}`).join(" AND ");
+return e.foreignFields.map((a, s) => `${n}.${x(o.fields[a].column)} = ${i}.${x(r.fields[e.foreignReferences[s]].column)}`).join(" AND ");
 }
 function ir(e, t, i, n, r) {
-let o = G[t.model], a = `r${++er}`, s = tr(t, e, n, a), d = `${O(o.table)} ${a}`;
+let o = K[t.model], a = `r${++er}`, s = tr(t, e, n, a), d = `${x(o.table)} ${a}`;
 if (t.list) {
-let l = [];
+let m = [];
 if (i.some !== void 0)
-l.push(`EXISTS (SELECT 1 FROM ${d} WHERE ${s} AND ${j(t.model, i.some, a, r)})`);
+m.push(`EXISTS (SELECT 1 FROM ${d} WHERE ${s} AND ${j(t.model, i.some, a, r)})`);
 if (i.none !== void 0)
-l.push(`NOT EXISTS (SELECT 1 FROM ${d} WHERE ${s} AND ${j(t.model, i.none, a, r)})`);
+m.push(`NOT EXISTS (SELECT 1 FROM ${d} WHERE ${s} AND ${j(t.model, i.none, a, r)})`);
 if (i.every !== void 0)
-l.push(`NOT EXISTS (SELECT 1 FROM ${d} WHERE ${s} AND NOT (${j(t.model, i.every, a, r)}))`);
-return l.join(" AND ") || "TRUE";
+m.push(`NOT EXISTS (SELECT 1 FROM ${d} WHERE ${s} AND NOT (${j(t.model, i.every, a, r)}))`);
+return m.join(" AND ") || "TRUE";
 }
 if (i === null || i?.is === null)
 return `NOT EXISTS (SELECT 1 FROM ${d} WHERE ${s})`;
 if (i?.isNot === null)
 return `EXISTS (SELECT 1 FROM ${d} WHERE ${s})`;
-let h = i?.is ?? i;
-return `EXISTS (SELECT 1 FROM ${d} WHERE ${s} AND ${j(t.model, h, a, r)})`;
+let f = i?.is ?? i;
+return `EXISTS (SELECT 1 FROM ${d} WHERE ${s} AND ${j(t.model, f, a, r)})`;
 }
 function nr(e, t, i) {
 if (!t)
 return "";
-let n = G[e], r = Array.isArray(t) ? t : [t], o = [];
+let n = K[e], r = Array.isArray(t) ? t : [t], o = [];
 for (let a of r)
 for (let [s, d] of Object.entries(a)) {
-let h = n.fields[s];
-if (!h)
+let f = n.fields[s];
+if (!f)
 continue;
-let l = typeof d === "object" ? d.sort : d, m = typeof d === "object" && d.nulls ? ` NULLS ${d.nulls.toUpperCase()}` : "";
-o.push(`${i}.${O(h.column)} ${String(l).toLowerCase() === "desc" ? "DESC" : "ASC"}${m}`);
+let m = typeof d === "object" ? d.sort : d, p = typeof d === "object" && d.nulls ? ` NULLS ${d.nulls.toUpperCase()}` : "";
+o.push(`${i}.${x(f.column)} ${String(m).toLowerCase() === "desc" ? "DESC" : "ASC"}${p}`);
 }
 return o.length ? ` ORDER BY ${o.join(", ")}` : "";
 }
-async function zi(e, t, i, n) {
+async function Li(e, t, i, n) {
 if (!i.length)
 return;
-let r = G[t];
+let r = K[t];
 for (let [o, a] of Object.entries(n)) {
 if (!a)
 continue;
@@ -1379,44 +1382,44 @@ continue;
 let s = r.relations[o];
 if (!s)
 continue;
-let d = a === !0 ? {} : a, h = G[s.model], l, m;
+let d = a === !0 ? {} : a, f = K[s.model], m, p;
 if (s.fields)
-l = s.fields, m = s.references;
+m = s.fields, p = s.references;
 else
-l = s.foreignReferences, m = s.foreignFields;
-let f = l[0], w = m[0], S = [...new Set(i.map((U) => U[f]).filter((U) => U !== null && U !== void 0))];
+m = s.foreignReferences, p = s.foreignFields;
+let y = m[0], w = p[0], S = [...new Set(i.map((R) => R[y]).filter((R) => R !== null && R !== void 0))];
 if (!S.length) {
-for (let U of i)
-U[o] = s.list ? [] : null;
+for (let R of i)
+R[o] = s.list ? [] : null;
 continue;
 }
-let K = { AND: [{ [w]: { in: S } }, ...d.where ? [d.where] : []] }, Y = d.select && !d.select[w], I = await ce(e, s.model, {
-where: K,
+let V = { AND: [{ [w]: { in: S } }, ...d.where ? [d.where] : []] }, G = d.select && !d.select[w], te = await pe(e, s.model, {
+where: V,
 orderBy: d.orderBy,
 include: d.include,
-select: Y ? { ...d.select, [w]: !0 } : d.select
-}), b = /* @__PURE__ */ new Map;
-for (let U of I) {
-let k = U[w];
-if (!b.has(k))
-b.set(k, []);
-b.get(k).push(U);
+select: G ? { ...d.select, [w]: !0 } : d.select
+}), z = /* @__PURE__ */ new Map;
+for (let R of te) {
+let D = R[w];
+if (!z.has(D))
+z.set(D, []);
+z.get(D).push(R);
 }
-for (let U of i) {
-let k = b.get(U[f]) ?? [];
+for (let R of i) {
+let D = z.get(R[y]) ?? [];
 if (s.list && (d.skip || d.take))
-k = k.slice(d.skip ?? 0, (d.skip ?? 0) + (d.take ?? k.length));
-if (Y)
-k = k.map((V) => {
-let { [w]: ee, ...ae } = V;
-return ae;
+D = D.slice(d.skip ?? 0, (d.skip ?? 0) + (d.take ?? D.length));
+if (G)
+D = D.map((ie) => {
+let { [w]: X, ...L } = ie;
+return L;
 });
-U[o] = s.list ? k : k[0] ?? null;
+R[o] = s.list ? D : D[0] ?? null;
 }
 }
 }
 async function rr(e, t, i, n) {
-let r = G[t];
+let r = K[t];
 for (let o of i)
 o._count = o._count ?? {};
 for (let [o, a] of Object.entries(n)) {
@@ -1425,9 +1428,9 @@ continue;
 let s = r.relations[o];
 if (!s || !s.list)
 continue;
-let d = G[s.model], h = d.fields[s.foreignFields[0]].column, l = s.foreignReferences[0], m = i.map((S) => S[l]), f = await H(e, `SELECT ${O(h)} AS k, COUNT(*)::int AS c FROM ${O(d.table)} WHERE ${O(h)}::text = ANY($1::text[]) GROUP BY ${O(h)}`, [m]), w = new Map(f.map((S) => [S.k, S.c]));
+let d = K[s.model], f = d.fields[s.foreignFields[0]].column, m = s.foreignReferences[0], p = i.map((S) => S[m]), y = await H(e, `SELECT ${x(f)} AS k, COUNT(*)::int AS c FROM ${x(d.table)} WHERE ${x(f)}::text = ANY($1::text[]) GROUP BY ${x(f)}`, [p]), w = new Map(y.map((S) => [S.k, S.c]));
 for (let S of i)
-S._count[o] = w.get(S[l]) ?? 0;
+S._count[o] = w.get(S[m]) ?? 0;
 }
 }
 async function H(e, t, i) {
@@ -1437,7 +1440,7 @@ return await e.unsafe(t, i);
 Jn(n);
 }
 }
-function Ci(e, t, i) {
+function Bi(e, t, i) {
 if (!i)
 return t;
 let n = {};
@@ -1446,30 +1449,30 @@ if (o && e.fields[r])
 n[r] = t[r];
 return n;
 }
-async function ce(e, t, i = {}) {
-let n = G[t], r = new re, o = "t", a = `SELECT t.* FROM ${O(n.table)} t WHERE ${j(t, i.where, "t", r)}`;
+async function pe(e, t, i = {}) {
+let n = K[t], r = new ae, o = "t", a = `SELECT t.* FROM ${x(n.table)} t WHERE ${j(t, i.where, "t", r)}`;
 if (a += nr(t, i.orderBy, "t"), i.take !== void 0 && i.take !== null)
 a += ` LIMIT ${Math.max(0, Number(i.take) | 0)}`;
 if (i.skip)
 a += ` OFFSET ${Math.max(0, Number(i.skip) | 0)}`;
-let d = (await H(e, a, r.values)).map((l) => Ue(n, l)), h = {};
+let d = (await H(e, a, r.values)).map((m) => ke(n, m)), f = {};
 if (i.include)
-Object.assign(h, i.include);
+Object.assign(f, i.include);
 if (i.select) {
-for (let [l, m] of Object.entries(i.select))
-if (!n.fields[l] && m)
-h[l] = m;
+for (let [m, p] of Object.entries(i.select))
+if (!n.fields[m] && p)
+f[m] = p;
 }
-if (await zi(e, t, d, h), !i.select)
+if (await Li(e, t, d, f), !i.select)
 return d;
-return d.map((l) => {
-let m = Ci(n, l, i.select);
-for (let f of Object.keys(h))
-m[f] = l[f];
-return m;
+return d.map((m) => {
+let p = Bi(n, m, i.select);
+for (let y of Object.keys(f))
+p[y] = m[y];
+return p;
 });
 }
-function _i(e, t, i) {
+function ki(e, t, i) {
 let n = [], r = [], o = /* @__PURE__ */ new Date;
 for (let [a, s] of Object.entries(e.fields)) {
 let d = t[a];
@@ -1480,14 +1483,14 @@ else if (s.updatedAt || s.defaultNow && s.type === "DateTime")
 d = o;
 else
 continue;
-n.push(O(s.column)), r.push(i.add(Z(s, d), Oe(s)));
+n.push(x(s.column)), r.push(i.add(ee(s, d), ze(s)));
 }
 for (let a of Object.keys(t))
 if (t[a] !== void 0 && !e.fields[a])
 throw Error(`[db] Unsupported create field ${a}`);
 return { cols: n, vals: r };
 }
-function Ui(e, t, i) {
+function Oi(e, t, i) {
 let n = [], r = !1;
 for (let [o, a] of Object.entries(t)) {
 if (a === void 0)
@@ -1495,7 +1498,7 @@ continue;
 let s = e.fields[o];
 if (!s)
 throw Error(`[db] Unsupported update field ${o}`);
-let d = O(s.column);
+let d = x(s.column);
 if (s.updatedAt)
 r = !0;
 if (a && typeof a === "object" && !(a instanceof Date) && s.type !== "Json") {
@@ -1508,113 +1511,113 @@ n.push(`${d} = ${d} * ${i.add(a.multiply)}`);
 else if ("divide" in a)
 n.push(`${d} = ${d} / ${i.add(a.divide)}`);
 else if ("set" in a)
-n.push(`${d} = ${i.add(Z(s, a.set), Oe(s))}`);
+n.push(`${d} = ${i.add(ee(s, a.set), ze(s))}`);
 continue;
 }
-n.push(`${d} = ${i.add(Z(s, a), Oe(s))}`);
+n.push(`${d} = ${i.add(ee(s, a), ze(s))}`);
 }
 if (!r) {
 let o = Object.values(e.fields).find((a) => a.updatedAt);
 if (o)
-n.push(`${O(o.column)} = (now() AT TIME ZONE 'utc')`);
+n.push(`${x(o.column)} = (now() AT TIME ZONE 'utc')`);
 }
 return n.join(", ");
 }
-function _e(e) {
-throw new xe(`An operation failed because it depends on one or more records that were required but not found. (${e})`, "P2025");
+function xe(e) {
+throw new Oe(`An operation failed because it depends on one or more records that were required but not found. (${e})`, "P2025");
 }
-function Mi(e, t) {
-let i = G[t], n = async (r, o) => {
+function qi(e, t) {
+let i = K[t], n = async (r, o) => {
 let a = { ...o.include ?? {} };
 if (o.select) {
-for (let [d, h] of Object.entries(o.select))
-if (!i.fields[d] && h)
-a[d] = h;
+for (let [d, f] of Object.entries(o.select))
+if (!i.fields[d] && f)
+a[d] = f;
 }
-if (await zi(e, t, [r], a), !o.select)
+if (await Li(e, t, [r], a), !o.select)
 return r;
-let s = Ci(i, r, o.select);
+let s = Bi(i, r, o.select);
 for (let d of Object.keys(a))
 s[d] = r[d];
 return s;
 };
 return {
-findMany: (r = {}) => ce(e, t, r),
-findFirst: async (r = {}) => (await ce(e, t, { ...r, take: 1 }))[0] ?? null,
-findUnique: async (r) => (await ce(e, t, { ...r, take: 1 }))[0] ?? null,
-findFirstOrThrow: async (r = {}) => (await ce(e, t, { ...r, take: 1 }))[0] ?? _e(t),
-findUniqueOrThrow: async (r) => (await ce(e, t, { ...r, take: 1 }))[0] ?? _e(t),
+findMany: (r = {}) => pe(e, t, r),
+findFirst: async (r = {}) => (await pe(e, t, { ...r, take: 1 }))[0] ?? null,
+findUnique: async (r) => (await pe(e, t, { ...r, take: 1 }))[0] ?? null,
+findFirstOrThrow: async (r = {}) => (await pe(e, t, { ...r, take: 1 }))[0] ?? xe(t),
+findUniqueOrThrow: async (r) => (await pe(e, t, { ...r, take: 1 }))[0] ?? xe(t),
 count: async (r = {}) => {
-let o = new re;
-return (await H(e, `SELECT COUNT(*)::int AS c FROM ${O(i.table)} t WHERE ${j(t, r.where, "t", o)}`, o.values))[0].c;
+let o = new ae;
+return (await H(e, `SELECT COUNT(*)::int AS c FROM ${x(i.table)} t WHERE ${j(t, r.where, "t", o)}`, o.values))[0].c;
 },
 create: async (r) => {
-let o = new re, { cols: a, vals: s } = _i(i, r.data, o), d = await H(e, `INSERT INTO ${O(i.table)} (${a.join(", ")}) VALUES (${s.join(", ")}) RETURNING *`, o.values);
-return n(Ue(i, d[0]), r);
+let o = new ae, { cols: a, vals: s } = ki(i, r.data, o), d = await H(e, `INSERT INTO ${x(i.table)} (${a.join(", ")}) VALUES (${s.join(", ")}) RETURNING *`, o.values);
+return n(ke(i, d[0]), r);
 },
 createMany: async (r) => {
 let o = Array.isArray(r.data) ? r.data : [r.data], a = 0;
 for (let s of o) {
-let d = new re, { cols: h, vals: l } = _i(i, s, d), m = await H(e, `INSERT INTO ${O(i.table)} (${h.join(", ")}) VALUES (${l.join(", ")})` + (r.skipDuplicates ? " ON CONFLICT DO NOTHING" : "") + " RETURNING 1", d.values);
-a += m.length;
+let d = new ae, { cols: f, vals: m } = ki(i, s, d), p = await H(e, `INSERT INTO ${x(i.table)} (${f.join(", ")}) VALUES (${m.join(", ")})` + (r.skipDuplicates ? " ON CONFLICT DO NOTHING" : "") + " RETURNING 1", d.values);
+a += p.length;
 }
 return { count: a };
 },
 update: async (r) => {
-let o = new re, a = Ui(i, r.data, o), s = await H(e, `UPDATE ${O(i.table)} t SET ${a} WHERE ${j(t, r.where, "t", o)} RETURNING t.*`, o.values);
+let o = new ae, a = Oi(i, r.data, o), s = await H(e, `UPDATE ${x(i.table)} t SET ${a} WHERE ${j(t, r.where, "t", o)} RETURNING t.*`, o.values);
 if (!s.length)
-_e(t);
-return n(Ue(i, s[0]), r);
+xe(t);
+return n(ke(i, s[0]), r);
 },
 updateMany: async (r) => {
-let o = new re, a = Ui(i, r.data, o);
-return { count: (await H(e, `UPDATE ${O(i.table)} t SET ${a} WHERE ${j(t, r.where, "t", o)} RETURNING 1`, o.values)).length };
+let o = new ae, a = Oi(i, r.data, o);
+return { count: (await H(e, `UPDATE ${x(i.table)} t SET ${a} WHERE ${j(t, r.where, "t", o)} RETURNING 1`, o.values)).length };
 },
 upsert: async (r) => {
-let o = (await ce(e, t, { where: r.where, take: 1 }))[0], a = Mi(e, t);
+let o = (await pe(e, t, { where: r.where, take: 1 }))[0], a = qi(e, t);
 if (o)
 return a.update({ where: r.where, data: r.update, include: r.include, select: r.select });
 return a.create({ data: r.create, include: r.include, select: r.select });
 },
 delete: async (r) => {
-let o = new re, a = await H(e, `DELETE FROM ${O(i.table)} t WHERE ${j(t, r.where, "t", o)} RETURNING t.*`, o.values);
+let o = new ae, a = await H(e, `DELETE FROM ${x(i.table)} t WHERE ${j(t, r.where, "t", o)} RETURNING t.*`, o.values);
 if (!a.length)
-_e(t);
-return Ue(i, a[0]);
+xe(t);
+return ke(i, a[0]);
 },
 deleteMany: async (r = {}) => {
-let o = new re;
-return { count: (await H(e, `DELETE FROM ${O(i.table)} t WHERE ${j(t, r.where, "t", o)} RETURNING 1`, o.values)).length };
+let o = new ae;
+return { count: (await H(e, `DELETE FROM ${x(i.table)} t WHERE ${j(t, r.where, "t", o)} RETURNING 1`, o.values)).length };
 }
 };
 }
-function xi(e, t) {
+function zi(e, t) {
 let i = e[0];
 for (let n = 0;n < t.length; n++)
 i += `$${n + 1}` + e[n + 1];
 return [i, t.map((n) => n instanceof Date ? n.toISOString() : n)];
 }
-function Li(e, t) {
+function Fi(e, t) {
 let i = {
 $connect: async () => {},
 $disconnect: async () => {
 if (e === t)
 await t.end({ timeout: 5 });
 },
-$queryRaw: (n, ...r) => H(e, ...xi(n, r)),
-$executeRaw: async (n, ...r) => (await H(e, ...xi(n, r))).length,
+$queryRaw: (n, ...r) => H(e, ...zi(n, r)),
+$executeRaw: async (n, ...r) => (await H(e, ...zi(n, r))).length,
 $queryRawUnsafe: (n, ...r) => H(e, n, r),
 $executeRawUnsafe: async (n, ...r) => (await H(e, n, r)).length,
 $transaction: async (n) => {
 if (Array.isArray(n))
 return Promise.all(n);
 if ("begin" in e)
-return e.begin((r) => n(Li(r, t)));
+return e.begin((r) => n(Fi(r, t)));
 return n(i);
 }
 };
-for (let n of Object.keys(G))
-i[Kn(n)] = Mi(e, n);
+for (let n of Object.keys(K))
+i[Kn(n)] = qi(e, n);
 return i;
 }
 function or() {
@@ -1623,7 +1626,7 @@ if (!n)
 throw Error("[db] DATABASE_URL / SUPABASE_DB_URL is not set");
 return n;
 }
-var Oi = globalThis;
+var Ci = globalThis;
 function ar() {
 let e = Xn(or(), {
 prepare: !1,
@@ -1640,17 +1643,17 @@ parse: (t) => t
 }
 }
 });
-return Li(e, e);
+return Fi(e, e);
 }
-var u = Oi.__radiantDb ?? (Oi.__radiantDb = ar());
+var l = Ci.__radiantDb ?? (Ci.__radiantDb = ar());
 
 // src/controllers/HealthController.ts
-class ke {
+class Ce {
 check = async (e, t) => {
 let i = "healthy", n = 0;
 try {
 let a = Date.now();
-await u.$queryRaw`SELECT 1`, n = Date.now() - a;
+await l.$queryRaw`SELECT 1`, n = Date.now() - a;
 } catch {
 i = "unhealthy";
 }
@@ -1676,7 +1679,7 @@ active: o
 };
 }
 // src/controllers/BoothController.ts
-class ze {
+class Me {
 boothService;
 constructor(e) {
 this.boothService = e;
@@ -1694,7 +1697,7 @@ try {
 let n = await this.boothService.registerParticipant(e.body);
 c(t, n, void 0, 201);
 } catch (n) {
-p.error("[Booth] Registration FAILED", {
+u.error("[Booth] Registration FAILED", {
 name: n?.name,
 message: n?.message,
 code: n?.code,
@@ -1763,7 +1766,7 @@ i(n);
 };
 }
 // src/controllers/EventController.ts
-class Ce {
+class Le {
 eventService;
 constructor(e) {
 this.eventService = e;
@@ -1790,7 +1793,7 @@ await this.eventService.delete(e.params.id, i), c(t, null);
 };
 }
 // src/controllers/BoothMgmtController.ts
-class Me {
+class Be {
 boothService;
 constructor(e) {
 this.boothService = e;
@@ -1817,7 +1820,7 @@ await this.boothService.delete(e.params.id, i), c(t, null);
 };
 }
 // src/controllers/UserController.ts
-function ge(e) {
+function we(e) {
 return {
 userId: e.user.userId,
 role: e.user.role,
@@ -1825,16 +1828,16 @@ ipAddress: e.ip || "",
 userAgent: e.headers["user-agent"] || ""
 };
 }
-var pe = (e) => (t, i, n) => {
+var ue = (e) => (t, i, n) => {
 e(t, i).catch(n);
 };
 
-class Le {
+class qe {
 userService;
 constructor(e) {
 this.userService = e;
 }
-list = pe(async (e, t) => {
+list = ue(async (e, t) => {
 let i = e.query, n = Number(i.page) || 1, r = Number(i.limit) || 20, o = await this.userService.list({
 page: n,
 limit: r,
@@ -1844,27 +1847,27 @@ status: i.status
 });
 B(t, o.data, n, r, o.total);
 });
-getById = pe(async (e, t) => {
+getById = ue(async (e, t) => {
 c(t, await this.userService.getById(e.params.id));
 });
-create = pe(async (e, t) => {
-c(t, await this.userService.create(e.body, ge(e)), void 0, 201);
+create = ue(async (e, t) => {
+c(t, await this.userService.create(e.body, we(e)), void 0, 201);
 });
-update = pe(async (e, t) => {
-c(t, await this.userService.update(e.params.id, e.body, ge(e)));
+update = ue(async (e, t) => {
+c(t, await this.userService.update(e.params.id, e.body, we(e)));
 });
-resetPassword = pe(async (e, t) => {
-c(t, await this.userService.resetPassword(e.params.id, e.body.password, ge(e)));
+resetPassword = ue(async (e, t) => {
+c(t, await this.userService.resetPassword(e.params.id, e.body.password, we(e)));
 });
-remove = pe(async (e, t) => {
-c(t, await this.userService.remove(e.params.id, ge(e)));
+remove = ue(async (e, t) => {
+c(t, await this.userService.remove(e.params.id, we(e)));
 });
-changeOwnPassword = pe(async (e, t) => {
-c(t, await this.userService.changeOwnPassword(e.body, ge(e)));
+changeOwnPassword = ue(async (e, t) => {
+c(t, await this.userService.changeOwnPassword(e.body, we(e)));
 });
 }
 // src/controllers/NameSpinController.ts
-class Be {
+class Fe {
 nameSpinService;
 constructor(e) {
 this.nameSpinService = e;
@@ -1874,7 +1877,7 @@ this.nameSpinService.spin(e.body).then((n) => c(t, n)).catch(i);
 };
 }
 // src/controllers/MonitorController.ts
-class qe {
+class We {
 monitorService;
 constructor(e) {
 this.monitorService = e;
@@ -1887,8 +1890,8 @@ this.monitorService.update(e.body).then((n) => c(t, n)).catch(i);
 };
 }
 // src/services/AuthService.ts
-import mi from "npm:bcryptjs@^2.4.3";
-class Fe {
+import yi from "npm:bcryptjs@^2.4.3";
+class $e {
 userRepository;
 tokenService;
 sessionService;
@@ -1905,11 +1908,11 @@ id: e.id,
 username: e.username,
 email: e.email,
 role: e.role,
-permissions: [...Re[e.role] ?? []]
+permissions: [...ve[e.role] ?? []]
 };
 }
 accessTokenExpiresIn() {
-let e = v.JWT_EXPIRES_IN, t = /^(\d+)([smhd])$/.exec(e);
+let e = I.JWT_EXPIRES_IN, t = /^(\d+)([smhd])$/.exec(e);
 if (!t)
 return 900;
 let i = parseInt(t[1], 10), n = t[2];
@@ -1925,12 +1928,12 @@ entity: "user",
 metadata: { email: e.email },
 ipAddress: t.ipAddress,
 userAgent: t.userAgent
-}), new z("Email/username atau password salah");
+}), new k("Email/username atau password salah");
 if (!i.isActive)
-throw new z("Akun ini dinonaktifkan. Hubungi admin.");
-let n = await mi.compare(e.password, i.password), r = e.password.trim();
+throw new k("Akun ini dinonaktifkan. Hubungi admin.");
+let n = await yi.compare(e.password, i.password), r = e.password.trim();
 if (!n && r !== e.password && r.length > 0)
-n = await mi.compare(r, i.password);
+n = await yi.compare(r, i.password);
 if (!n)
 throw await this.auditService.log({
 userId: i.id,
@@ -1939,7 +1942,7 @@ entity: "user",
 entityId: i.id,
 ipAddress: t.ipAddress,
 userAgent: t.userAgent
-}), new z("Email/username atau password salah");
+}), new k("Email/username atau password salah");
 let { refreshToken: o } = await this.sessionService.createSession({
 userId: i.id,
 userAgent: t.userAgent,
@@ -1964,9 +1967,9 @@ refreshToken: o
 async refresh(e, t) {
 let i = await this.sessionService.validateRefreshToken(e), n = await this.userRepository.findById(i.userId);
 if (!n)
-throw new z("User not found");
+throw new k("User not found");
 if (!n.isActive)
-throw new z("Akun ini dinonaktifkan. Hubungi admin.");
+throw new k("Akun ini dinonaktifkan. Hubungi admin.");
 let r = this.tokenService.signAccessToken(n);
 return await this.auditService.log({
 userId: n.id,
@@ -1995,7 +1998,7 @@ userAgent: t.userAgent
 async me(e) {
 let t = await this.userRepository.findById(e);
 if (!t)
-throw new z("User not found");
+throw new k("User not found");
 return { user: this.toAuthUser(t) };
 }
 async listSessions(e) {
@@ -2003,7 +2006,7 @@ return { sessions: await this.sessionService.listUserSessions(e) };
 }
 async revokeSession(e, t, i) {
 if (!(await this.sessionService.listUserSessions(e)).some((a) => a.id === t))
-throw new z("Session not found");
+throw new k("Session not found");
 let o = await this.sessionService.revokeSession(t, "user_revoked");
 return await this.auditService.log({
 userId: e,
@@ -2019,7 +2022,7 @@ if (await this.userRepository.findByUsername(e.username))
 throw new q("Username already exists");
 if (await this.userRepository.findByEmail(e.email))
 throw new q("Email already exists");
-let n = await mi.hash(e.password, 12), r = await this.userRepository.create({
+let n = await yi.hash(e.password, 12), r = await this.userRepository.create({
 username: e.username,
 email: e.email,
 password: n,
@@ -2039,9 +2042,9 @@ message: "User registered successfully"
 }
 }
 // src/services/TokenService.ts
-import We from "npm:jsonwebtoken@^9.0.2";
+import je from "npm:jsonwebtoken@^9.0.2";
 import { randomBytes as sr, createHash as dr } from "node:crypto";
-class $e {
+class Ve {
 signAccessToken(e) {
 let t = {
 userId: e.id,
@@ -2049,12 +2052,12 @@ username: e.username,
 role: e.role,
 type: "access"
 };
-return We.sign(t, v.JWT_SECRET, {
-expiresIn: v.JWT_EXPIRES_IN
+return je.sign(t, I.JWT_SECRET, {
+expiresIn: I.JWT_EXPIRES_IN
 });
 }
 verifyAccessToken(e) {
-let t = We.verify(e, v.JWT_SECRET);
+let t = je.verify(e, I.JWT_SECRET);
 if (t.type !== "access")
 throw Error("Invalid token type");
 return t;
@@ -2070,12 +2073,12 @@ let t = {
 ...e,
 type: "refresh"
 };
-return We.sign(t, v.JWT_REFRESH_SECRET, {
-expiresIn: v.JWT_REFRESH_EXPIRES_IN
+return je.sign(t, I.JWT_REFRESH_SECRET, {
+expiresIn: I.JWT_REFRESH_EXPIRES_IN
 });
 }
 verifyRefreshToken(e) {
-let t = We.verify(e, v.JWT_REFRESH_SECRET);
+let t = je.verify(e, I.JWT_REFRESH_SECRET);
 if (t.type !== "refresh")
 throw Error("Invalid token type");
 return t;
@@ -2083,7 +2086,7 @@ return t;
 }
 // src/services/SessionService.ts
 import { randomUUID as cr } from "node:crypto";
-class je {
+class Qe {
 sessionRepository;
 tokenService;
 constructor(e, t) {
@@ -2091,7 +2094,7 @@ this.sessionRepository = e;
 this.tokenService = t;
 }
 async createSession(e) {
-let t = this.tokenService.generateRefreshToken(), i = /* @__PURE__ */ new Date, n = new Date(i.getTime() + v.COOKIE_MAX_AGE_MS), r = {
+let t = this.tokenService.generateRefreshToken(), i = /* @__PURE__ */ new Date, n = new Date(i.getTime() + I.COOKIE_MAX_AGE_MS), r = {
 id: cr(),
 userId: e.userId,
 refreshToken: this.tokenService.hashRefreshToken(t),
@@ -2108,11 +2111,11 @@ return await this.sessionRepository.create(r), { session: r, refreshToken: t };
 async validateRefreshToken(e) {
 let t = this.tokenService.hashRefreshToken(e), i = await this.sessionRepository.findByRefreshToken(t);
 if (!i)
-throw new z("Invalid refresh token");
+throw new k("Invalid refresh token");
 if (i.revokedAt)
-throw new z("Session has been revoked");
+throw new k("Session has been revoked");
 if (new Date(i.expiresAt) < /* @__PURE__ */ new Date)
-throw new z("Session has expired");
+throw new k("Session has expired");
 return i.lastUsedAt = (/* @__PURE__ */ new Date()).toISOString(), i;
 }
 async revokeSession(e, t) {
@@ -2131,7 +2134,7 @@ return this.sessionRepository.cleanupExpired();
 // src/services/AuditService.ts
 import { randomUUID as pr } from "node:crypto";
 
-class Ve {
+class He {
 auditLogRepository;
 constructor(e) {
 this.auditLogRepository = e;
@@ -2160,7 +2163,7 @@ return this.auditLogRepository.findByAction(e);
 // src/services/ParticipantService.ts
 var ur = 300;
 
-class Qe {
+class Ge {
 participantRepository;
 settingsRepository;
 queueRepository;
@@ -2182,7 +2185,7 @@ return this.participantRepository.findAll(e);
 async findById(e) {
 let t = await this.participantRepository.findById(e);
 if (!t)
-throw new g("Participant", e);
+throw new h("Participant", e);
 return this.toResponse(t);
 }
 async create(e) {
@@ -2190,7 +2193,7 @@ if (await this.assertEventOpen(), await this.participantRepository.findByPhone(e
 throw new q("This phone number is already registered");
 let i = e.eventId ?? null;
 if (await this.participantRepository.count(i) >= ur)
-throw new R("Registration is full. Maximum participants reached.");
+throw new A("Registration is full. Maximum participants reached.");
 let r = await this.participantRepository.getNextQueueNumber(i), o = await this.participantRepository.create({
 ...e,
 eventId: i,
@@ -2211,44 +2214,44 @@ createdAt: (/* @__PURE__ */ new Date()).toISOString()
 async update(e, t) {
 let i = await this.participantRepository.update(e, t);
 if (!i)
-throw new g("Participant", e);
+throw new h("Participant", e);
 return this.toResponse(i);
 }
 async delete(e, t = !1) {
-p.info("[DeleteParticipant] START", { participantId: e, force: t });
+u.info("[DeleteParticipant] START", { participantId: e, force: t });
 try {
 if (!await this.participantRepository.findById(e))
-throw p.warn("[DeleteParticipant] NOT_FOUND", { participantId: e }), new g("Participant", e);
-p.info("[DeleteParticipant] STEP findById OK", { participantId: e });
+throw u.warn("[DeleteParticipant] NOT_FOUND", { participantId: e }), new h("Participant", e);
+u.info("[DeleteParticipant] STEP findById OK", { participantId: e });
 let n = await this.drawRepository.findActiveByParticipant(e);
-if (p.info("[DeleteParticipant] STEP findActiveByParticipant OK", {
+if (u.info("[DeleteParticipant] STEP findActiveByParticipant OK", {
 participantId: e,
 activeDrawCount: n.length
 }), n.length > 0)
-throw p.warn("[DeleteParticipant] IN_ACTIVE_DRAW", {
+throw u.warn("[DeleteParticipant] IN_ACTIVE_DRAW", {
 participantId: e,
 activeDraws: n.map((o) => o.id)
 }), new q("Cannot delete participant while they are in an active draw. Please wait for the draw to complete.");
 if (!t) {
 let o = await this.winnerRepository.findByParticipant(e);
-if (p.info("[DeleteParticipant] STEP findByParticipant (winner check) OK", {
+if (u.info("[DeleteParticipant] STEP findByParticipant (winner check) OK", {
 participantId: e,
 hasWon: !!o
 }), o)
-throw p.warn("[DeleteParticipant] IS_WINNER_NO_FORCE", { participantId: e }), new Q("This participant has already won a prize. Use force=true to delete anyway.");
+throw u.warn("[DeleteParticipant] IS_WINNER_NO_FORCE", { participantId: e }), new Q("This participant has already won a prize. Use force=true to delete anyway.");
 }
-p.info("[DeleteParticipant] STEP entering deleteCascade", { participantId: e, force: t });
+u.info("[DeleteParticipant] STEP entering deleteCascade", { participantId: e, force: t });
 let r = await this.participantRepository.deleteCascade(e);
-if (p.info("[DeleteParticipant] STEP deleteCascade completed", {
+if (u.info("[DeleteParticipant] STEP deleteCascade completed", {
 participantId: e,
 deleted: !!r
 }), !r)
-throw new g("Participant", e);
-p.info("[DeleteParticipant] SUCCESS", { participantId: e });
+throw new h("Participant", e);
+u.info("[DeleteParticipant] SUCCESS", { participantId: e });
 } catch (i) {
-if (i instanceof g || i instanceof q || i instanceof Q)
+if (i instanceof h || i instanceof q || i instanceof Q)
 throw i;
-throw p.error("[DeleteParticipant] UNEXPECTED ERROR", {
+throw u.error("[DeleteParticipant] UNEXPECTED ERROR", {
 participantId: e,
 errorName: i?.name,
 errorMessage: i?.message,
@@ -2264,7 +2267,7 @@ if (!e)
 return;
 let t = new Date(e.eventDate), i = /* @__PURE__ */ new Date;
 if (t.getTime() < i.getTime())
-throw new R("Registration is closed");
+throw new A("Registration is closed");
 }
 async getEstimatedWait() {
 return (await this.queueRepository.findWaiting()).length * 2;
@@ -2297,7 +2300,7 @@ currentQueue: i
 }
 }
 // src/services/PrizeService.ts
-class He {
+class Xe {
 prizeRepository;
 constructor(e) {
 this.prizeRepository = e;
@@ -2311,7 +2314,7 @@ return this.prizeRepository.findActive();
 async findById(e) {
 let t = await this.prizeRepository.findById(e);
 if (!t)
-throw new g("Prize", e);
+throw new h("Prize", e);
 return this.toResponse(t);
 }
 async create(e) {
@@ -2330,12 +2333,12 @@ return this.toResponse(t);
 async update(e, t) {
 let i = { ...t, updatedAt: (/* @__PURE__ */ new Date()).toISOString() }, n = await this.prizeRepository.update(e, i);
 if (!n)
-throw new g("Prize", e);
+throw new h("Prize", e);
 return this.toResponse(n);
 }
 async delete(e) {
 if (!await this.prizeRepository.delete(e))
-throw new g("Prize", e);
+throw new h("Prize", e);
 }
 toResponse(e) {
 return {
@@ -2357,21 +2360,21 @@ createdAt: e.createdAt
 }
 }
 // src/realtime/RealtimeService.ts
-var Vi = "radiant", oe = {
+var Gi = "radiant", se = {
 CREATED: "queue:created",
 UPDATED: "queue:updated",
 CALLED: "queue:called",
 COMPLETED: "queue:completed",
 SKIPPED: "queue:skipped",
 CANCELLED: "queue:cancelled"
-}, X = {
+}, J = {
 STARTED: "draw:started",
 SPINNING: "draw:spinning",
 WINNER: "draw:winner",
 COMPLETED: "draw:completed"
-}, yi = {
+}, hi = {
 STARTED: "namespin:started"
-}, Bi = 4000, qi = 8000, Fi = 14000, Wi = 19000, lr = 30, $i = () => ({
+}, Wi = 4000, $i = 8000, ji = 14000, Vi = 19000, lr = 30, Qi = () => ({
 state: "IDLE",
 drawId: null,
 participantId: null,
@@ -2386,32 +2389,32 @@ remainingStock: null,
 startedAt: null,
 lastUpdated: (/* @__PURE__ */ new Date()).toISOString()
 });
-function ji(e) {
+function Hi(e) {
 return globalThis.Deno?.env?.get?.(e) ?? (typeof process < "u" ? process.env[e] : void 0);
 }
-var mr = (e) => new Promise((t) => setTimeout(t, e)), Ge = /* @__PURE__ */ new Set;
-function fi(e) {
-let t = e.catch((n) => p.error("[Realtime] broadcast task failed", { error: String(n) }));
-Ge.add(t), t.finally(() => Ge.delete(t));
+var mr = (e) => new Promise((t) => setTimeout(t, e)), Ke = /* @__PURE__ */ new Set;
+function gi(e) {
+let t = e.catch((n) => u.error("[Realtime] broadcast task failed", { error: String(n) }));
+Ke.add(t), t.finally(() => Ke.delete(t));
 let i = globalThis.EdgeRuntime;
 if (i?.waitUntil)
 i.waitUntil(t);
 }
-async function gi(e = 3000) {
-if (Ge.size === 0)
+async function wi(e = 3000) {
+if (Ke.size === 0)
 return;
-await Promise.race([Promise.allSettled([...Ge]), mr(e)]);
+await Promise.race([Promise.allSettled([...Ke]), mr(e)]);
 }
 
-class Xe {
-url = ji("SUPABASE_URL");
-key = ji("SUPABASE_SERVICE_ROLE_KEY");
+class Je {
+url = Hi("SUPABASE_URL");
+key = Hi("SUPABASE_SERVICE_ROLE_KEY");
 isAttached() {
 return !!(this.url && this.key);
 }
 async send(e, t) {
 if (!this.isAttached()) {
-p.warn(`[Realtime] SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY missing, skipping ${e}`);
+u.warn(`[Realtime] SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY missing, skipping ${e}`);
 return;
 }
 try {
@@ -2423,23 +2426,23 @@ apikey: this.key,
 Authorization: `Bearer ${this.key}`
 },
 body: JSON.stringify({
-messages: [{ topic: Vi, event: e, payload: t, private: !1 }]
+messages: [{ topic: Gi, event: e, payload: t, private: !1 }]
 })
 });
 if (!i.ok)
-p.warn(`[Realtime] Broadcast ${e} failed: ${i.status} ${await i.text()}`);
+u.warn(`[Realtime] Broadcast ${e} failed: ${i.status} ${await i.text()}`);
 else
-p.info(`[Realtime] Broadcast: ${e}`);
+u.info(`[Realtime] Broadcast: ${e}`);
 } catch (i) {
-p.warn(`[Realtime] Broadcast ${e} error`, { error: String(i) });
+u.warn(`[Realtime] Broadcast ${e} error`, { error: String(i) });
 }
 }
 broadcastQueueEvent(e) {
-fi(this.send(e.type, e));
+gi(this.send(e.type, e));
 }
 broadcastQueueState(e) {
-fi(this.send(oe.UPDATED, {
-type: oe.UPDATED,
+gi(this.send(se.UPDATED, {
+type: se.UPDATED,
 state: e,
 timestamp: (/* @__PURE__ */ new Date()).toISOString()
 }));
@@ -2448,37 +2451,37 @@ async broadcastNow(e, t) {
 await this.send(e, { type: e, ...t });
 }
 broadcastDrawEvent(e, t) {
-fi(this.send(e, { type: e, ...t, timestamp: (/* @__PURE__ */ new Date()).toISOString() }));
+gi(this.send(e, { type: e, ...t, timestamp: (/* @__PURE__ */ new Date()).toISOString() }));
 }
 async isDrawActive() {
-return !!(await u.$queryRawUnsafe("SELECT (locked_until IS NOT NULL AND locked_until > now()) AS active FROM draw_state WHERE id = 1"))[0]?.active;
+return !!(await l.$queryRawUnsafe("SELECT (locked_until IS NOT NULL AND locked_until > now()) AS active FROM draw_state WHERE id = 1"))[0]?.active;
 }
 async acquireDrawLock() {
-return (await u.$queryRawUnsafe(`UPDATE draw_state
+return (await l.$queryRawUnsafe(`UPDATE draw_state
 SET locked_until = now() + make_interval(secs => $1), updated_at = now()
 WHERE id = 1 AND (locked_until IS NULL OR locked_until <= now())
 RETURNING id`, lr)).length === 1;
 }
 async releaseDrawLock() {
-await u.$queryRawUnsafe("UPDATE draw_state SET locked_until = NULL, updated_at = now() WHERE id = 1");
+await l.$queryRawUnsafe("UPDATE draw_state SET locked_until = NULL, updated_at = now() WHERE id = 1");
 }
 async getDrawState() {
-let t = (await u.$queryRawUnsafe(`SELECT data, started_at, updated_at,
+let t = (await l.$queryRawUnsafe(`SELECT data, started_at, updated_at,
 (EXTRACT(EPOCH FROM (now() - started_at)) * 1000)::bigint AS elapsed_ms
 FROM draw_state WHERE id = 1`))[0];
 if (!t || !t.started_at || !t.data)
-return $i();
+return Qi();
 let i = Number(t.elapsed_ms), n;
-if (i < Bi)
+if (i < Wi)
 n = "COUNTDOWN";
-else if (i < qi)
+else if (i < $i)
 n = "SPINNING";
-else if (i < Fi)
+else if (i < ji)
 n = "REVEALED";
-else if (i < Wi)
+else if (i < Vi)
 n = "COMPLETED";
 else
-return $i();
+return Qi();
 let r = typeof t.data === "string" ? JSON.parse(t.data) : t.data;
 return {
 state: n,
@@ -2497,24 +2500,24 @@ lastUpdated: (/* @__PURE__ */ new Date()).toISOString()
 };
 }
 async startDrawSequence(e) {
-let t = await u.$queryRawUnsafe(`UPDATE draw_state
+let t = await l.$queryRawUnsafe(`UPDATE draw_state
 SET data = $1::jsonb,
 started_at = now(),
 locked_until = now() + make_interval(secs => $2),
 updated_at = now()
 WHERE id = 1
-RETURNING started_at`, JSON.stringify(e), Wi / 1000), i = t[0]?.started_at ? new Date(t[0].started_at).toISOString() : (/* @__PURE__ */ new Date()).toISOString();
-await this.send(X.STARTED, {
-type: X.STARTED,
+RETURNING started_at`, JSON.stringify(e), Vi / 1000), i = t[0]?.started_at ? new Date(t[0].started_at).toISOString() : (/* @__PURE__ */ new Date()).toISOString();
+await this.send(J.STARTED, {
+type: J.STARTED,
 ...e,
 startedAt: i,
-phaseOffsetsMs: { spinning: Bi, winner: qi, completed: Fi },
+phaseOffsetsMs: { spinning: Wi, winner: $i, completed: ji },
 timestamp: i
-}), p.info("[Realtime] Draw sequence started", { drawId: e.drawId });
+}), u.info("[Realtime] Draw sequence started", { drawId: e.drawId });
 }
 }
 // src/services/DrawService.ts
-class Ke {
+class Ze {
 drawRepository;
 prizeRepository;
 participantRepository;
@@ -2534,17 +2537,17 @@ return this.drawRepository.findRecent(e);
 async findById(e) {
 let t = await this.drawRepository.findById(e);
 if (!t)
-throw new g("Draw", e);
+throw new h("Draw", e);
 return this.toResponse(t);
 }
 async create(e) {
 let t = await this.prizeRepository.findById(e.prizeId);
 if (!t)
-throw new g("Prize", e.prizeId);
+throw new h("Prize", e.prizeId);
 for (let r of e.participantIds)
 if (!await this.participantRepository.findById(r))
-throw new g("Participant", r);
-let i = await u.$transaction(async (r) => {
+throw new h("Participant", r);
+let i = await l.$transaction(async (r) => {
 let o = await r.draw.create({
 data: {
 name: e.name,
@@ -2564,37 +2567,37 @@ skipDuplicates: !0
 return o;
 }), n = await this.drawRepository.findById(i.id);
 if (!n)
-throw new g("Draw", i.id);
+throw new h("Draw", i.id);
 return this.toResponse(n);
 }
 async updateStatus(e, t) {
 let i = await this.drawRepository.findById(e);
 if (!i)
-throw new g("Draw", e);
+throw new h("Draw", e);
 let n = { status: t.status };
 if (t.status === "spinning" && !i.startedAt)
 n.startedAt = /* @__PURE__ */ new Date;
 if (t.status === "completed") {
-let o = await u.$transaction(async (a) => {
+let o = await l.$transaction(async (a) => {
 let s = await a.draw.findUnique({
 where: { id: e },
 include: { participants: { include: { participant: !0 } } }
 });
 if (!s)
-throw new g("Draw", e);
+throw new h("Draw", e);
 if (s.status === "completed")
-throw new R("Draw is already completed");
+throw new A("Draw is already completed");
 let d = await this.selectWinnerInTx(a, s);
 if (!d)
-throw new R("Cannot complete draw: no eligible participants or prize stock exhausted");
+throw new A("Cannot complete draw: no eligible participants or prize stock exhausted");
 if ((await a.prize.updateMany({
 where: { id: s.prizeId, remaining: { gt: 0 }, deletedAt: null },
 data: { remaining: { decrement: 1 } }
 })).count === 0)
-throw new R("Prize stock is exhausted");
-let l = await a.prize.findUnique({
+throw new A("Prize stock is exhausted");
+let m = await a.prize.findUnique({
 where: { id: s.prizeId }
-}), m = await a.draw.update({
+}), p = await a.draw.update({
 where: { id: e },
 data: {
 status: "completed",
@@ -2608,22 +2611,22 @@ data: {
 drawId: s.id,
 participantId: d.participantId,
 prizeId: s.prizeId,
-prizeTier: l?.tier ?? "common",
-prizeValue: l?.value ?? 0,
+prizeTier: m?.tier ?? "common",
+prizeValue: m?.value ?? 0,
 announcedAt: /* @__PURE__ */ new Date
 }
-}), { updated: m, winner: d };
+}), { updated: p, winner: d };
 });
 n.winnerId = o.winner.participantId, n.winnerName = o.winner.participantName, n.completedAt = o.updated.completedAt;
 } else {
 let o = await this.drawRepository.update(e, n);
 if (!o)
-throw new g("Draw", e);
+throw new h("Draw", e);
 n.winnerId = o.winnerId, n.winnerName = o.winnerName;
 }
 let r = await this.drawRepository.findById(e);
 if (!r)
-throw new g("Draw", e);
+throw new h("Draw", e);
 return this.broadcastDrawEvent(t.status, i, r), this.toResponse(r);
 }
 async selectWinnerInTx(e, t) {
@@ -2643,7 +2646,7 @@ participantName: o.participant.name
 }
 async delete(e) {
 if (!await this.drawRepository.delete(e))
-throw new g("Draw", e);
+throw new h("Draw", e);
 }
 broadcastDrawEvent(e, t, i) {
 if (!this.realtimeService)
@@ -2658,26 +2661,26 @@ timestamp: n
 };
 switch (e) {
 case "spinning":
-this.realtimeService.broadcastDrawEvent(X.STARTED, {
+this.realtimeService.broadcastDrawEvent(J.STARTED, {
 drawId: t.id,
 participantId: i.winnerId ?? t.winnerId,
 participantName: i.winnerName ?? t.winnerName,
 timestamp: n
-}), this.realtimeService.broadcastDrawEvent(X.SPINNING, {
+}), this.realtimeService.broadcastDrawEvent(J.SPINNING, {
 drawId: t.id,
 participantId: i.winnerId ?? t.winnerId,
 timestamp: n
 });
 break;
 case "revealed":
-this.realtimeService.broadcastDrawEvent(X.WINNER, {
+this.realtimeService.broadcastDrawEvent(J.WINNER, {
 ...r,
 prizeTier: "common",
 probability: 0
 });
 break;
 case "completed":
-this.realtimeService.broadcastDrawEvent(X.COMPLETED, {
+this.realtimeService.broadcastDrawEvent(J.COMPLETED, {
 ...r,
 remainingStock: 0,
 totalWinners: 0,
@@ -2705,7 +2708,7 @@ createdAt: e.createdAt
 }
 }
 // src/services/QueueService.ts
-class Je {
+class Ye {
 queueRepository;
 participantRepository;
 realtimeService;
@@ -2761,7 +2764,7 @@ this.realtimeService.broadcastQueueState(e);
 async addToQueue(e) {
 let t = await this.participantRepository.findById(e);
 if (!t)
-throw new g("Participant", e);
+throw new h("Participant", e);
 let i = await this.queueRepository.create({
 participantId: t.id,
 participantName: t.name,
@@ -2770,7 +2773,7 @@ status: "waiting",
 createdAt: (/* @__PURE__ */ new Date()).toISOString()
 }), n = await this.buildStatePayload();
 this.realtimeService.broadcastQueueEvent({
-type: oe.CREATED,
+type: se.CREATED,
 entry: {
 id: i.id,
 participantId: i.participantId,
@@ -2787,10 +2790,10 @@ timestamp: (/* @__PURE__ */ new Date()).toISOString()
 async callNext() {
 let e = await this.queueRepository.callNextAtomic();
 if (!e)
-throw new R("No participants in queue");
+throw new A("No participants in queue");
 let t = await this.buildStatePayload();
 return this.realtimeService.broadcastQueueEvent({
-type: oe.CALLED,
+type: se.CALLED,
 entry: {
 id: e.id,
 participantId: e.participantId,
@@ -2813,7 +2816,7 @@ message: `Now calling: ${e.participantName} (${e.queueNumber})`
 async completeCurrent(e) {
 let t = await this.queueRepository.findCurrent();
 if (!t)
-throw new R("No active participant");
+throw new A("No active participant");
 await this.queueRepository.update(t.id, {
 status: "completed",
 completedAt: (/* @__PURE__ */ new Date()).toISOString()
@@ -2823,7 +2826,7 @@ completedAt: (/* @__PURE__ */ new Date()).toISOString()
 });
 let i = await this.buildStatePayload();
 this.realtimeService.broadcastQueueEvent({
-type: oe.COMPLETED,
+type: se.COMPLETED,
 entry: {
 id: t.id,
 participantId: t.participantId,
@@ -2842,9 +2845,9 @@ timestamp: (/* @__PURE__ */ new Date()).toISOString()
 async skip(e) {
 let t = await this.findEntryByParticipant(e);
 if (!t)
-throw new g("Queue entry", e);
+throw new h("Queue entry", e);
 if (t.status !== "waiting")
-throw new R("Only waiting participants can be skipped");
+throw new A("Only waiting participants can be skipped");
 await this.queueRepository.update(t.id, {
 status: "skipped",
 completedAt: (/* @__PURE__ */ new Date()).toISOString()
@@ -2854,7 +2857,7 @@ completedAt: (/* @__PURE__ */ new Date()).toISOString()
 });
 let i = await this.buildStatePayload();
 this.realtimeService.broadcastQueueEvent({
-type: oe.SKIPPED,
+type: se.SKIPPED,
 entry: {
 id: t.id,
 participantId: t.participantId,
@@ -2872,9 +2875,9 @@ timestamp: (/* @__PURE__ */ new Date()).toISOString()
 async cancel(e) {
 let t = await this.findEntryByParticipant(e);
 if (!t)
-throw new g("Queue entry", e);
+throw new h("Queue entry", e);
 if (t.status !== "waiting")
-throw new R("Only waiting participants can be cancelled");
+throw new A("Only waiting participants can be cancelled");
 await this.queueRepository.update(t.id, {
 status: "cancelled",
 completedAt: (/* @__PURE__ */ new Date()).toISOString()
@@ -2884,7 +2887,7 @@ completedAt: (/* @__PURE__ */ new Date()).toISOString()
 });
 let i = await this.buildStatePayload();
 this.realtimeService.broadcastQueueEvent({
-type: oe.CANCELLED,
+type: se.CANCELLED,
 entry: {
 id: t.id,
 participantId: t.participantId,
@@ -2905,7 +2908,7 @@ return t[t.length - 1] ?? null;
 }
 }
 // src/services/SettingsService.ts
-class Ze {
+class et {
 settingsRepository;
 constructor(e) {
 this.settingsRepository = e;
@@ -2973,7 +2976,7 @@ let i = new Date(e.getTime() + 25200000);
 return i.setUTCHours(0, 0, 0, 0), new Date(i.getTime() - 25200000);
 }
 
-class Ye {
+class tt {
 drawRepository;
 participantRepository;
 prizeRepository;
@@ -2984,33 +2987,33 @@ this.prizeRepository = i;
 }
 async getDashboardStats() {
 let [e, t, i] = await Promise.all([
-u.participant.count({ where: { status: "registered", deletedAt: null } }),
-u.participant.count({ where: { status: "called", deletedAt: null } }),
-u.participant.count({ where: { status: "completed", deletedAt: null } })
-]), n = e + t, r = fr(), o = await u.draw.count({
+l.participant.count({ where: { status: "registered", deletedAt: null } }),
+l.participant.count({ where: { status: "called", deletedAt: null } }),
+l.participant.count({ where: { status: "completed", deletedAt: null } })
+]), n = e + t, r = fr(), o = await l.draw.count({
 where: { status: "completed", completedAt: { gte: r }, deletedAt: null }
-}), a = await u.winner.count({ where: { deletedAt: null } }), s = this.getActiveConnections(), [
+}), a = await l.winner.count({ where: { deletedAt: null } }), s = this.getActiveConnections(), [
 d,
-h,
-l,
-m,
 f,
+m,
+p,
+y,
 w,
 S,
-K
+V
 ] = await Promise.all([
-u.participant.count({ where: { deletedAt: null } }),
-u.participant.count({ where: { deletedAt: null, registeredAt: { gte: r } } }),
-u.prize.findMany({
+l.participant.count({ where: { deletedAt: null } }),
+l.participant.count({ where: { deletedAt: null, registeredAt: { gte: r } } }),
+l.prize.findMany({
 where: { deletedAt: null },
 select: { quantity: !0, remaining: !0 }
 }),
-u.queueEntry.count({ where: { status: "waiting", deletedAt: null } }),
-u.queueEntry.count({ where: { status: "called", deletedAt: null } }),
-u.queueEntry.count({ where: { status: "completed", deletedAt: null } }),
-u.winner.count({ where: { deletedAt: null, announcedAt: { gte: r } } }),
-u.winner.count({ where: { deletedAt: null, claimStatus: "claimed" } })
-]), Y = l.reduce((b, U) => b + (U.quantity || 0), 0), I = l.reduce((b, U) => b + (U.remaining || 0), 0);
+l.queueEntry.count({ where: { status: "waiting", deletedAt: null } }),
+l.queueEntry.count({ where: { status: "called", deletedAt: null } }),
+l.queueEntry.count({ where: { status: "completed", deletedAt: null } }),
+l.winner.count({ where: { deletedAt: null, announcedAt: { gte: r } } }),
+l.winner.count({ where: { deletedAt: null, claimStatus: "claimed" } })
+]), G = m.reduce((z, R) => z + (R.quantity || 0), 0), te = m.reduce((z, R) => z + (R.remaining || 0), 0);
 return {
 activeParticipants: e + t + i,
 queueLength: n,
@@ -3022,21 +3025,21 @@ activeConnections: s,
 breakdown: {
 participants: {
 total: d,
-registeredToday: h,
+registeredToday: f,
 active: n
 },
-prizes: { total: Y, available: I, claimed: Math.max(0, Y - I) },
-queue: { waiting: m, ready: f, served: w },
+prizes: { total: G, available: te, claimed: Math.max(0, G - te) },
+queue: { waiting: p, ready: y, served: w },
 winners: {
 today: S,
-claimed: K,
-pending: Math.max(0, a - K)
+claimed: V,
+pending: Math.max(0, a - V)
 }
 }
 };
 }
 async getDrawAnalytics() {
-let e = await this.drawRepository.findAll(), t = e.filter((w) => w.status === "completed"), i = await this.prizeRepository.findAll(), n = await u.winner.findMany({ where: { deletedAt: null } }), r = n.reduce((w, S) => w + (S.prizeValue || 0), 0), o = /* @__PURE__ */ new Map;
+let e = await this.drawRepository.findAll(), t = e.filter((w) => w.status === "completed"), i = await this.prizeRepository.findAll(), n = await l.winner.findMany({ where: { deletedAt: null } }), r = n.reduce((w, S) => w + (S.prizeValue || 0), 0), o = /* @__PURE__ */ new Map;
 for (let w of n)
 o.set(w.prizeId, (o.get(w.prizeId) || 0) + 1);
 let a = i.map((w) => ({
@@ -3044,20 +3047,20 @@ name: w.name,
 count: o.get(w.id) || 0,
 value: w.value
 })).sort((w, S) => S.count - w.count || S.value - w.value).slice(0, 5), s = t.filter((w) => w.startedAt && w.completedAt).map((w) => {
-let S = new Date(w.startedAt).getTime(), K = new Date(w.completedAt).getTime();
-return Math.max(0, (K - S) / 1000);
-}), d = s.length > 0 ? s.reduce((w, S) => w + S, 0) / s.length : 0, h = await u.participant.findMany({
+let S = new Date(w.startedAt).getTime(), V = new Date(w.completedAt).getTime();
+return Math.max(0, (V - S) / 1000);
+}), d = s.length > 0 ? s.reduce((w, S) => w + S, 0) / s.length : 0, f = await l.participant.findMany({
 where: { deletedAt: null },
 select: { registeredAt: !0 }
-}), l = /* @__PURE__ */ new Map;
-for (let w of h) {
+}), m = /* @__PURE__ */ new Map;
+for (let w of f) {
 let S = new Date(w.registeredAt).getHours();
-l.set(S, (l.get(S) || 0) + 1);
+m.set(S, (m.get(S) || 0) + 1);
 }
-let m = Array.from({ length: 24 }, (w, S) => ({
+let p = Array.from({ length: 24 }, (w, S) => ({
 hour: S,
-count: l.get(S) || 0
-})), f = e.length > 0 ? t.length / e.length : 0;
+count: m.get(S) || 0
+})), y = e.length > 0 ? t.length / e.length : 0;
 return {
 totalDraws: e.length,
 totalParticipants: e.reduce((w, S) => w + S.participantIds.length, 0),
@@ -3065,8 +3068,8 @@ totalPrizesAwarded: t.length,
 totalPrizeValue: r,
 averageDrawTime: d,
 topPrizes: a,
-participationByHour: m,
-completionRate: f
+participationByHour: p,
+completionRate: y
 };
 }
 getActiveConnections() {
@@ -3081,7 +3084,7 @@ return 0;
 }
 }
 // src/services/BoothService.ts
-class et {
+class it {
 participantRepository;
 prizeRepository;
 settingsRepository;
@@ -3109,19 +3112,19 @@ stack: s?.stack ?? void 0
 try {
 return await this.settingsRepository.getSettings();
 } catch (o) {
-return p.error("BoothService.getBoothConfig: settingsRepository.getSettings() FAILED", t(o, "getSettings")), null;
+return u.error("BoothService.getBoothConfig: settingsRepository.getSettings() FAILED", t(o, "getSettings")), null;
 }
 }, n = async () => {
 try {
 return await this.prizeRepository.findActive(e);
 } catch (o) {
-return p.error("BoothService.getBoothConfig: prizeRepository.findActive() FAILED", t(o, "findActive")), [];
+return u.error("BoothService.getBoothConfig: prizeRepository.findActive() FAILED", t(o, "findActive")), [];
 }
 }, r = async () => {
 try {
 return await this.participantRepository.count(e);
 } catch (o) {
-return p.error("BoothService.getBoothConfig: participantRepository.count() FAILED", t(o, "count")), 0;
+return u.error("BoothService.getBoothConfig: participantRepository.count() FAILED", t(o, "count")), 0;
 }
 };
 try {
@@ -3146,7 +3149,7 @@ tier: d.tier
 })) : []
 };
 } catch (o) {
-return p.error("BoothService.getBoothConfig: top-level UNEXPECTED FAILURE", t(o, "getBoothConfig")), {
+return u.error("BoothService.getBoothConfig: top-level UNEXPECTED FAILURE", t(o, "getBoothConfig")), {
 eventName: "Lucky Draw",
 eventDate: void 0,
 theme: "dark",
@@ -3158,7 +3161,7 @@ prizes: []
 }
 }
 async registerParticipant(e) {
-let t = e.whatsapp ? fe(e.whatsapp) : null;
+let t = e.whatsapp ? ge(e.whatsapp) : null;
 if (t) {
 if (await this.participantRepository.findByPhone(t))
 throw new q("Nomor WhatsApp sudah terdaftar");
@@ -3176,7 +3179,7 @@ status: "registered",
 claimStatus: "unclaimed",
 registeredAt: (/* @__PURE__ */ new Date()).toISOString()
 });
-return p.info("[Booth] Participant registered", {
+return u.info("[Booth] Participant registered", {
 participantId: r.id,
 name: r.name,
 queueNumber: r.queueNumber
@@ -3188,21 +3191,21 @@ throw r;
 }
 }
 async uploadPhoto(e) {
-if (p.info("[Booth] Photo upload request", {
+if (u.info("[Booth] Photo upload request", {
 participantId: e.participantId,
 photoSize: e.photo?.length
 }), !await this.participantRepository.findById(e.participantId))
-throw p.error("[Booth] Photo upload FAILED: participant not found", {
+throw u.error("[Booth] Photo upload FAILED: participant not found", {
 participantId: e.participantId
-}), new g("Participant", e.participantId);
+}), new h("Participant", e.participantId);
 let i = await this.participantRepository.update(e.participantId, {
 photoUrl: e.photo
 });
 if (!i)
-throw p.error("[Booth] Photo upload FAILED: update returned null", {
+throw u.error("[Booth] Photo upload FAILED: update returned null", {
 participantId: e.participantId
-}), new g("Participant", e.participantId);
-return p.info("[Booth] Photo uploaded successfully", { participantId: e.participantId }), {
+}), new h("Participant", e.participantId);
+return u.info("[Booth] Photo uploaded successfully", { participantId: e.participantId }), {
 id: i.id,
 photoUrl: i.photoUrl ?? ""
 };
@@ -3210,17 +3213,17 @@ photoUrl: i.photoUrl ?? ""
 async spin(e) {
 let t = await this.participantRepository.findById(e.participantId);
 if (!t)
-throw new g("Participant", e.participantId);
+throw new h("Participant", e.participantId);
 if (!t.photoUrl)
-throw new R("Foto wajah wajib diambil sebelum memulai undian");
+throw new A("Foto wajah wajib diambil sebelum memulai undian");
 if (t.prizeId)
-throw new R("Peserta sudah pernah mengikuti undian");
+throw new A("Peserta sudah pernah mengikuti undian");
 if (this.realtimeService) {
 if (!await this.realtimeService.acquireDrawLock())
-throw new R("Undian sedang berlangsung, silakan tunggu");
+throw new A("Undian sedang berlangsung, silakan tunggu");
 }
 try {
-let i = await u.$transaction(async (n) => {
+let i = await l.$transaction(async (n) => {
 let r = await n.prize.findMany({
 where: {
 isActive: !0,
@@ -3230,18 +3233,18 @@ eventId: t.eventId ?? null
 }
 });
 if (r.length === 0)
-throw new R("Tidak ada hadiah yang tersedia");
+throw new A("Tidak ada hadiah yang tersedia");
 let o = this.selectWeightedPrize(r);
 if (!o)
-throw new R("Tidak ada hadiah yang tersedia");
+throw new A("Tidak ada hadiah yang tersedia");
 if ((await n.prize.updateMany({
 where: { id: o.id, remaining: { gt: 0 }, deletedAt: null },
 data: { remaining: { decrement: 1 } }
 })).count === 0)
-throw new R("Stok hadiah habis");
+throw new A("Stok hadiah habis");
 let s = await n.prize.findUnique({ where: { id: o.id } });
 if (!s)
-throw new g("Prize", o.id);
+throw new h("Prize", o.id);
 let d = await n.draw.create({
 data: {
 name: `Booth Draw - ${t.name}`,
@@ -3329,11 +3332,11 @@ total: n.total
 async updateClaimStatus(e, t, i) {
 let n = await this.winnerRepository.updateClaimStatus(e, t, i);
 if (!n)
-throw new g("Winner", e);
+throw new h("Winner", e);
 if (await this.participantRepository.update(n.participantId, { claimStatus: t }), this.realtimeService) {
 let o = (await this.winnerRepository.findWithDetails(1, 1)).data.find((a) => a.id === e);
 if (o)
-return this.realtimeService.broadcastDrawEvent(X.WINNER, {
+return this.realtimeService.broadcastDrawEvent(J.WINNER, {
 drawId: o.drawId,
 participantId: o.participantId,
 participantName: o.participantName,
@@ -3395,7 +3398,7 @@ broadcastWinner(e, t, i) {
 if (!this.realtimeService)
 return;
 let n = (/* @__PURE__ */ new Date()).toISOString();
-this.realtimeService.broadcastDrawEvent(X.WINNER, {
+this.realtimeService.broadcastDrawEvent(J.WINNER, {
 drawId: e.id,
 participantId: i.id,
 participantName: i.name,
@@ -3404,7 +3407,7 @@ prizeName: t.name,
 prizeTier: t.tier,
 probability: t.probability ?? 0,
 timestamp: n
-}), this.realtimeService.broadcastDrawEvent(X.COMPLETED, {
+}), this.realtimeService.broadcastDrawEvent(J.COMPLETED, {
 drawId: e.id,
 participantId: i.id,
 prizeId: t.id,
@@ -3473,7 +3476,7 @@ lastUpdated: (/* @__PURE__ */ new Date()).toISOString()
 }
 }
 // src/services/EventService.ts
-class tt {
+class nt {
 eventRepository;
 auditService;
 constructor(e, t) {
@@ -3486,7 +3489,7 @@ return this.eventRepository.findWithCounts(e, t);
 async getById(e) {
 let t = await this.eventRepository.findById(e);
 if (!t)
-throw new g("Event", e);
+throw new h("Event", e);
 return this.toResponse(t);
 }
 async create(e, t) {
@@ -3506,10 +3509,10 @@ userId: t ?? null
 }
 async update(e, t, i) {
 if (!await this.eventRepository.findById(e))
-throw new g("Event", e);
+throw new h("Event", e);
 let r = await this.eventRepository.update(e, t);
 if (!r)
-throw new g("Event", e);
+throw new h("Event", e);
 return await this.auditService?.log({
 action: "UPDATE",
 entity: "event",
@@ -3519,7 +3522,7 @@ userId: i ?? null
 }
 async delete(e, t) {
 if (!await this.eventRepository.findById(e))
-throw new g("Event", e);
+throw new h("Event", e);
 await this.eventRepository.softDelete(e), await this.auditService?.log({
 action: "DELETE",
 entity: "event",
@@ -3546,7 +3549,7 @@ updatedAt: e.updatedAt
 }
 }
 // src/services/BoothMgmtService.ts
-class it {
+class rt {
 boothRepository;
 auditService;
 constructor(e, t) {
@@ -3559,12 +3562,12 @@ return (await this.boothRepository.findByEvent(e)).map((i) => this.toResponse(i)
 async getById(e) {
 let t = await this.boothRepository.findById(e);
 if (!t)
-throw new g("Booth", e);
+throw new h("Booth", e);
 return this.toResponse(t);
 }
 async create(e, t) {
 if (await this.boothRepository.findByCode(e.code))
-throw new R("Booth code already exists");
+throw new A("Booth code already exists");
 let n = (/* @__PURE__ */ new Date()).toISOString(), r = await this.boothRepository.create({
 ...e,
 status: "active",
@@ -3580,10 +3583,10 @@ userId: t ?? null
 }
 async update(e, t, i) {
 if (!await this.boothRepository.findById(e))
-throw new g("Booth", e);
+throw new h("Booth", e);
 let r = await this.boothRepository.update(e, t);
 if (!r)
-throw new g("Booth", e);
+throw new h("Booth", e);
 return await this.auditService?.log({
 action: "UPDATE",
 entity: "booth",
@@ -3593,7 +3596,7 @@ userId: i ?? null
 }
 async delete(e, t) {
 if (!await this.boothRepository.findById(e))
-throw new g("Booth", e);
+throw new h("Booth", e);
 await this.boothRepository.softDelete(e), await this.auditService?.log({
 action: "DELETE",
 entity: "booth",
@@ -3618,10 +3621,10 @@ updatedAt: e.updatedAt
 }
 }
 // src/services/UserService.ts
-import nt from "npm:bcryptjs@^2.4.3";
-var hi = 12;
+import ot from "npm:bcryptjs@^2.4.3";
+var Si = 12;
 
-class rt {
+class at {
 userRepository;
 sessionService;
 auditService;
@@ -3636,7 +3639,7 @@ id: e.id,
 username: e.username,
 email: e.email,
 role: e.role,
-roleLabel: It[e.role] ?? e.role,
+roleLabel: bt[e.role] ?? e.role,
 isActive: e.isActive,
 lastLoginAt: e.lastLoginAt,
 createdAt: e.createdAt,
@@ -3661,7 +3664,7 @@ this.assertCanAssignRole(t, e.role), await this.assertUnique(e.username, e.email
 let i = (/* @__PURE__ */ new Date()).toISOString(), n = await this.userRepository.create({
 username: e.username,
 email: e.email,
-password: await nt.hash(e.password, hi),
+password: await ot.hash(e.password, Si),
 role: e.role,
 isActive: e.isActive ?? !0,
 lastLoginAt: null,
@@ -3694,7 +3697,7 @@ role: t.role,
 isActive: t.isActive
 });
 if (!o)
-throw new g("User", e);
+throw new h("User", e);
 if (t.isActive === !1 && n.isActive)
 await this.sessionService.revokeAllUserSessions(e, "user_deactivated"), await this.audit(i, "USER_DEACTIVATED", e, { username: n.username });
 else if (t.isActive === !0 && !n.isActive)
@@ -3710,7 +3713,7 @@ async resetPassword(e, t, i) {
 let n = await this.require(e);
 if (n.id !== i.userId)
 this.assertCanManage(i, n);
-return await this.userRepository.update(e, { password: await nt.hash(t, hi) }), await this.sessionService.revokeAllUserSessions(e, "password_reset"), await this.audit(i, "PASSWORD_RESET", e, { username: n.username }), { message: "Password berhasil direset. Pengguna harus login ulang." };
+return await this.userRepository.update(e, { password: await ot.hash(t, Si) }), await this.sessionService.revokeAllUserSessions(e, "password_reset"), await this.audit(i, "PASSWORD_RESET", e, { username: n.username }), { message: "Password berhasil direset. Pengguna harus login ulang." };
 }
 async remove(e, t) {
 let i = await this.require(e);
@@ -3726,33 +3729,33 @@ email: `${i.email}${n}`.slice(0, 255)
 }
 async changeOwnPassword(e, t) {
 let i = await this.require(t.userId);
-if (!await nt.compare(e.currentPassword, i.password))
-throw new z("Password lama salah");
+if (!await ot.compare(e.currentPassword, i.password))
+throw new k("Password lama salah");
 if (e.currentPassword === e.newPassword)
-throw new R("Password baru harus berbeda dari password lama");
+throw new A("Password baru harus berbeda dari password lama");
 return await this.userRepository.update(i.id, {
-password: await nt.hash(e.newPassword, hi)
+password: await ot.hash(e.newPassword, Si)
 }), await this.sessionService.revokeAllUserSessions(i.id, "password_changed"), await this.audit(t, "PASSWORD_CHANGED", i.id, {}), { message: "Password berhasil diganti. Silakan login ulang." };
 }
 async require(e) {
 let t = await this.userRepository.findById(e);
 if (!t)
-throw new g("User", e);
+throw new h("User", e);
 return t;
 }
 assertCanAssignRole(e, t) {
-if (t === P.SUPER_ADMIN && e.role !== P.SUPER_ADMIN)
+if (t === b.SUPER_ADMIN && e.role !== b.SUPER_ADMIN)
 throw new Q("Hanya Super Admin yang bisa memberikan role Super Admin");
 }
 assertCanManage(e, t) {
-if (t.role === P.SUPER_ADMIN && e.role !== P.SUPER_ADMIN)
+if (t.role === b.SUPER_ADMIN && e.role !== b.SUPER_ADMIN)
 throw new Q("Hanya Super Admin yang bisa mengelola akun Super Admin");
 }
 async assertNotLastSuperAdmin(e, t) {
-if (e.role !== P.SUPER_ADMIN || !e.isActive)
+if (e.role !== b.SUPER_ADMIN || !e.isActive)
 return;
-if (await this.userRepository.countActiveByRole(P.SUPER_ADMIN) <= 1)
-throw new R(`Tidak bisa ${t} Super Admin aktif terakhir`);
+if (await this.userRepository.countActiveByRole(b.SUPER_ADMIN) <= 1)
+throw new A(`Tidak bisa ${t} Super Admin aktif terakhir`);
 }
 async assertUnique(e, t, i) {
 if (e) {
@@ -3779,10 +3782,10 @@ userAgent: e.userAgent
 }
 }
 // src/services/NameSpinService.ts
-import { randomInt as se, randomUUID as Qi } from "node:crypto";
+import { randomInt as de, randomUUID as Xi } from "node:crypto";
 
 // src/utils/names.ts
-function ue(e) {
+function me(e) {
 let t = /* @__PURE__ */ new Set, i = [];
 for (let n of e) {
 let r = String(n ?? "").replace(/\s+/g, " ").trim();
@@ -3795,7 +3798,7 @@ t.add(o), i.push(r);
 }
 return i;
 }
-function ot(e, t = 60) {
+function st(e, t = 60) {
 if (e.length <= t)
 return [...e];
 let i = e.length / t;
@@ -3803,23 +3806,23 @@ return Array.from({ length: t }, (n, r) => e[Math.floor(r * i)]);
 }
 
 // src/services/NameSpinService.ts
-var de = {
+var ce = {
 platinum: "\uD83C\uDFC6",
 gold: "\uD83E\uDD47",
 silver: "\uD83E\uDD48",
 bronze: "\uD83E\uDD49",
 default: "\uD83C\uDF81"
-}, yr = 9000, gr = 12000, wi = 60;
-function Hi(e) {
+}, yr = 9000, gr = 12000, Ai = 60;
+function Ki(e) {
 let t = [], i = /* @__PURE__ */ new Map;
 for (let n of e) {
-let r = Math.min(n.remaining, wi);
+let r = Math.min(n.remaining, Ai);
 for (let o = 0;o < r; o++) {
 let a = `${n.id}:${o}`;
 t.push({
 id: a,
 name: n.name,
-icon: de[n.tier] || de.default
+icon: ce[n.tier] || ce.default
 }), i.set(a, {
 id: n.id,
 name: n.name,
@@ -3830,14 +3833,14 @@ tier: n.tier
 }
 return { segments: t, prizeMap: i, totalUnits: t.length };
 }
-function Gi(e, t = wi) {
+function Ri(e, t = Ai) {
 if (e.length <= t)
 return [...e];
 let i = e.length / t;
 return Array.from({ length: t }, (n, r) => e[Math.floor(r * i)]);
 }
 
-class at {
+class dt {
 prizeRepository;
 winnerRepository;
 participantRepository;
@@ -3849,112 +3852,127 @@ this.participantRepository = i;
 this.realtimeService = n;
 }
 async spin(e) {
-let t = ue(e.names);
-if (t.length < 2)
-throw new R("Masukkan minimal 2 nama yang berbeda");
-let i = null, n = null, r = null, o = null, a = null, s, d, h, l = e.displayMode === "dual";
+let t = me(e.names ?? []), i = e.displayMode === "prize", r = e.displayMode === "dual" || i;
+if (!i && t.length < 2)
+throw new A("Masukkan minimal 2 nama yang berbeda");
+let o = null, a = null, s = null, d = null, f = null, m, p, y;
 if (e.randomPrize)
 if (e.prizeList && e.prizeList.length > 0) {
-let I = ue(e.prizeList);
-if (I.length === 0)
-throw new R("Daftar hadiah tidak boleh kosong untuk mode acak");
-let b = se(I.length);
-if (i = I[b], l) {
-if (s = I.map((k, V) => ({
-id: `prize-${V}`,
-name: k,
-icon: de.default
-})), d = s.findIndex((k) => k.name === i), d < 0)
-d = se(s.length), s[d] = { id: `prize-${d}`, name: i, icon: de.default };
-h = I.length;
+let R = me(e.prizeList);
+if (R.length === 0)
+throw new A("Daftar hadiah tidak boleh kosong untuk mode acak");
+let D = de(R.length);
+if (o = R[D], r) {
+let ie = R.map((L, Z) => ({
+id: `prize-${Z}`,
+name: L,
+icon: ce.default
+})), X = Ri(ie);
+if (m = X, p = X.findIndex((L) => L.name === o), p < 0 && X.length > 0)
+p = de(X.length), X[p] = {
+id: `prize-${p}`,
+name: o,
+icon: ce.default
+};
+y = R.length;
 }
 } else {
-let I = await this.prizeRepository.findActive(e.eventId ?? null);
-if (I.length === 0) {
-if (l)
-throw new R("Tidak ada stok hadiah tersisa untuk mode dual");
-} else if (l) {
-let b = I.flatMap((ae) => Array.from({ length: Math.min(ae.remaining, wi) }, () => ae));
-if (b.length === 0)
-throw new R("Tidak ada stok hadiah tersisa untuk mode dual");
-let U = se(b.length);
-a = b[U], o = a.id, i = a.name, n = a.imageUrl ?? null, r = a.tier ?? null;
-let { segments: k, totalUnits: V } = Hi(I), ee = Gi(k);
-if (s = ee, d = ee.findIndex((ae) => ae.id === `${a.id}:0`), d < 0 && ee.length > 0)
-d = se(ee.length), ee[d] = { id: `${a.id}:0`, name: a.name, icon: de[a.tier] || de.default };
-h = V;
+let R = await this.prizeRepository.findActive(e.eventId ?? null);
+if (R.length === 0) {
+if (r)
+throw new A("Tidak ada stok hadiah tersisa untuk mode hadiah");
+} else if (r) {
+let D = R.flatMap((le) => Array.from({ length: Math.min(le.remaining, Ai) }, () => le));
+if (D.length === 0)
+throw new A("Tidak ada stok hadiah tersisa untuk mode hadiah");
+let ie = de(D.length);
+f = D[ie], d = f.id, o = f.name, a = f.imageUrl ?? null, s = f.tier ?? null;
+let { segments: X, totalUnits: L } = Ki(R), Z = Ri(X);
+if (m = Z, p = Z.findIndex((le) => le.id === `${f.id}:0`), p < 0 && Z.length > 0)
+p = de(Z.length), Z[p] = {
+id: `${f.id}:0`,
+name: f.name,
+icon: ce[f.tier] || ce.default
+};
+y = L;
 } else {
-let b = se(I.length);
-a = I[b], o = a.id, i = a.name, n = a.imageUrl ?? null, r = a.tier ?? null;
+let D = de(R.length);
+f = R[D], d = f.id, o = f.name, a = f.imageUrl ?? null, s = f.tier ?? null;
 }
 }
 else if (e.prizeId) {
-let I = await this.prizeRepository.findById(e.prizeId);
-if (!I)
-throw new g("Prize", e.prizeId);
-if (o = I.id, i = I.name, n = I.imageUrl ?? null, r = I.tier ?? null, a = I, l) {
-let b = await this.prizeRepository.findActive(e.eventId ?? null), { segments: U, totalUnits: k } = Hi(b), V = Gi(U);
-if (s = V, d = V.findIndex((ee) => ee.id === `${I.id}:0`), d < 0 && V.length > 0)
-d = se(V.length), V[d] = { id: `${I.id}:0`, name: I.name, icon: de[I.tier] || de.default };
-h = k;
+let R = await this.prizeRepository.findById(e.prizeId);
+if (!R)
+throw new h("Prize", e.prizeId);
+if (d = R.id, o = R.name, a = R.imageUrl ?? null, s = R.tier ?? null, f = R, r) {
+let D = await this.prizeRepository.findActive(e.eventId ?? null), { segments: ie, totalUnits: X } = Ki(D), L = Ri(ie);
+if (m = L, p = L.findIndex((Z) => Z.id === `${R.id}:0`), p < 0 && L.length > 0)
+p = de(L.length), L[p] = {
+id: `${R.id}:0`,
+name: R.name,
+icon: ce[R.tier] || ce.default
+};
+y = X;
 }
 }
-let m = se(t.length), f = t[m], w = ot(t), S = w.indexOf(f);
-if (S < 0)
-S = se(w.length), w[S] = f;
-let K = null;
-if (o) {
-if (!await this.prizeRepository.decrementRemaining(o))
-throw new R("Stok hadiah sudah habis, silakan pilih hadiah lain");
-K = (await u.winner.create({
+if (i && (!m || m.length === 0))
+throw new A("Tidak ada hadiah untuk diputar");
+let w = i ? -1 : de(t.length), S = i ? "" : t[w] ?? "", V = i ? [] : st(t), G = i ? p ?? 0 : V.indexOf(S);
+if (!i && G < 0)
+G = de(V.length), V[G] = S;
+let te = null;
+if (d) {
+if (!await this.prizeRepository.decrementRemaining(d))
+throw new A("Stok hadiah sudah habis, silakan pilih hadiah lain");
+te = (await l.winner.create({
 data: {
-id: Qi(),
+id: Xi(),
 eventId: e.eventId ?? null,
 drawId: null,
 participantId: null,
-prizeId: o,
-prizeTier: r ?? "standard",
-prizeValue: a?.value ?? 0,
+prizeId: d,
+prizeTier: s ?? "standard",
+prizeValue: f?.value ?? 0,
 claimStatus: "unclaimed",
 announcedAt: /* @__PURE__ */ new Date
 }
 })).id;
 }
-let Y = {
-spinId: Qi(),
-winnerName: f,
-winnerIndex: m,
+let z = {
+spinId: Xi(),
+winnerName: S,
+winnerIndex: w,
 totalNames: t.length,
-prizeName: i,
-prizeImageUrl: n,
-prizeTier: r,
-prizeId: o,
+prizeName: o,
+prizeImageUrl: a,
+prizeTier: s,
+prizeId: d,
 title: e.title?.trim() || null,
-winnerId: K,
-segments: w,
-winnerSegment: S,
-prizeSegments: s,
-prizeSegment: d,
-totalPrizes: h,
+winnerId: te,
+segments: V,
+winnerSegment: G,
+prizeSegments: m,
+prizeSegment: p,
+totalPrizes: y,
 displayMode: e.displayMode || "single",
 durationMs: yr,
 revealHoldMs: gr,
 startedAt: (/* @__PURE__ */ new Date()).toISOString()
 };
-return await this.realtimeService.broadcastNow(yi.STARTED, { ...Y }), Y;
+return await this.realtimeService.broadcastNow(hi.STARTED, { ...z }), z;
 }
 static cleanNames(e) {
-return ue(e);
+return me(e);
 }
 }
 // src/services/MonitorService.ts
-var Xi = {
+var Ji = {
 logoUrl: null,
 eventLabel: null,
 spinSoundUrl: null,
 winSoundUrl: null,
 soundEnabled: !0
-}, Ki = {
+}, Zi = {
 names: [],
 totalNames: 0,
 title: null,
@@ -3965,7 +3983,7 @@ totalPrizes: 0,
 displayMode: "single"
 };
 
-class st {
+class ct {
 prizeRepository;
 realtimeService;
 constructor(e, t) {
@@ -3973,19 +3991,19 @@ this.prizeRepository = e;
 this.realtimeService = t;
 }
 async get() {
-let t = (await u.$queryRawUnsafe("SELECT mode, data, updated_at FROM monitor_state WHERE id = 1"))[0];
+let t = (await l.$queryRawUnsafe("SELECT mode, data, updated_at FROM monitor_state WHERE id = 1"))[0];
 if (!t)
 return {
 mode: "event",
-wheel: Ki,
-theme: Xi,
+wheel: Zi,
+theme: Ji,
 updatedAt: (/* @__PURE__ */ new Date()).toISOString()
 };
 let i = typeof t.data === "string" ? JSON.parse(t.data) : t.data ?? {};
 return {
 mode: t.mode === "namespin" ? "namespin" : "event",
-wheel: { ...Ki, ...i.wheel ?? {} },
-theme: { ...Xi, ...i.theme ?? {} },
+wheel: { ...Zi, ...i.wheel ?? {} },
+theme: { ...Ji, ...i.theme ?? {} },
 updatedAt: new Date(t.updated_at).toISOString()
 };
 }
@@ -3994,8 +4012,8 @@ console.log("[MonitorService] Update request received:", e), console.log("[Monit
 let t = await this.get(), i = { ...t.wheel };
 if (e.wheel) {
 if (e.wheel.names !== void 0) {
-let a = ue(e.wheel.names);
-i.names = ot(a), i.totalNames = a.length;
+let a = me(e.wheel.names);
+i.names = st(a), i.totalNames = a.length;
 }
 if (e.wheel.title !== void 0)
 i.title = e.wheel.title?.trim() || null;
@@ -4007,10 +4025,12 @@ if (e.wheel.totalPrizes !== void 0)
 i.totalPrizes = e.wheel.totalPrizes;
 if (i.displayMode === "single")
 i.prizeSegments = [], i.totalPrizes = 0;
+if (i.displayMode === "prize")
+i.names = [], i.totalNames = 0;
 if (e.wheel.prizeId) {
 let a = await this.prizeRepository.findById(e.wheel.prizeId);
 if (!a)
-throw new g("Prize", e.wheel.prizeId);
+throw new h("Prize", e.wheel.prizeId);
 i.prizeName = a.name, i.prizeImageUrl = a.imageUrl ?? null;
 } else if (e.wheel.prizeId === null || e.wheel.prizeName !== void 0)
 i.prizeName = e.wheel.prizeName?.trim() || null, i.prizeImageUrl = null;
@@ -4030,7 +4050,7 @@ if (a.soundEnabled !== void 0)
 n.soundEnabled = !!a.soundEnabled;
 }
 let r = e.mode ?? t.mode;
-await u.$queryRawUnsafe("UPDATE monitor_state SET mode = $1, data = $2::jsonb, updated_at = now() WHERE id = 1", r, JSON.stringify({ wheel: i, theme: n }));
+await l.$queryRawUnsafe("UPDATE monitor_state SET mode = $1, data = $2::jsonb, updated_at = now() WHERE id = 1", r, JSON.stringify({ wheel: i, theme: n }));
 let o = await this.get();
 return await this.realtimeService.broadcastNow("monitor:state", { ...o }), o;
 }
@@ -4099,9 +4119,9 @@ total: r
 }
 }
 // src/repositories/UserRepository.ts
-class le extends _ {
+class fe extends _ {
 get model() {
-return u.user;
+return l.user;
 }
 toEntity(e) {
 return {
@@ -4180,9 +4200,9 @@ return this.model.count({ where: { role: e, isActive: !0, deletedAt: null } });
 }
 }
 // src/repositories/ParticipantRepository.ts
-class dt extends _ {
+class pt extends _ {
 get model() {
-return u.participant;
+return l.participant;
 }
 toEntity(e) {
 return {
@@ -4245,7 +4265,7 @@ orderBy: { createdAt: "desc" }
 })).map((i) => this.toEntity(i));
 }
 async findByPhone(e) {
-let t = fe(e);
+let t = ge(e);
 if (!t)
 return null;
 let i = await this.model.findFirst({
@@ -4276,35 +4296,35 @@ this.model.count({ where: r })
 return { data: o.map((s) => this.toEntity(s)), total: a };
 }
 async deleteCascade(e) {
-return p.info("[DeleteCascade] START", { participantId: e }), u.$transaction(async (t) => {
-p.info("[DeleteCascade] TX findUnique", { participantId: e });
+return u.info("[DeleteCascade] START", { participantId: e }), l.$transaction(async (t) => {
+u.info("[DeleteCascade] TX findUnique", { participantId: e });
 let i = await t.participant.findUnique({ where: { id: e } });
 if (!i || i.deletedAt)
-return p.warn("[DeleteCascade] TX participant not found or already deleted", {
+return u.warn("[DeleteCascade] TX participant not found or already deleted", {
 participantId: e,
 found: !!i
 }), null;
-p.info("[DeleteCascade] TX participant found", {
+u.info("[DeleteCascade] TX participant found", {
 participantId: e,
 status: i.status
 });
 let n;
 try {
-n = this.toEntity(i), p.info("[DeleteCascade] TX toEntity OK", { participantId: e });
+n = this.toEntity(i), u.info("[DeleteCascade] TX toEntity OK", { participantId: e });
 } catch (r) {
-throw p.error("[DeleteCascade] TX toEntity FAILED", {
+throw u.error("[DeleteCascade] TX toEntity FAILED", {
 participantId: e,
 error: r?.message
 }), r;
 }
 try {
 let r = await t.queueEntry.deleteMany({ where: { participantId: e } });
-p.info("[DeleteCascade] TX queueEntry.deleteMany OK", {
+u.info("[DeleteCascade] TX queueEntry.deleteMany OK", {
 participantId: e,
 count: r.count
 });
 } catch (r) {
-throw p.error("[DeleteCascade] TX queueEntry.deleteMany FAILED", {
+throw u.error("[DeleteCascade] TX queueEntry.deleteMany FAILED", {
 participantId: e,
 errorName: r?.name,
 errorMessage: r?.message,
@@ -4313,12 +4333,12 @@ errorCode: r?.code
 }
 try {
 let r = await t.drawParticipant.deleteMany({ where: { participantId: e } });
-p.info("[DeleteCascade] TX drawParticipant.deleteMany OK", {
+u.info("[DeleteCascade] TX drawParticipant.deleteMany OK", {
 participantId: e,
 count: r.count
 });
 } catch (r) {
-throw p.error("[DeleteCascade] TX drawParticipant.deleteMany FAILED", {
+throw u.error("[DeleteCascade] TX drawParticipant.deleteMany FAILED", {
 participantId: e,
 errorName: r?.name,
 errorMessage: r?.message,
@@ -4327,12 +4347,12 @@ errorCode: r?.code
 }
 try {
 let r = await t.winner.deleteMany({ where: { participantId: e } });
-p.info("[DeleteCascade] TX winner.deleteMany OK", {
+u.info("[DeleteCascade] TX winner.deleteMany OK", {
 participantId: e,
 count: r.count
 });
 } catch (r) {
-throw p.error("[DeleteCascade] TX winner.deleteMany FAILED", {
+throw u.error("[DeleteCascade] TX winner.deleteMany FAILED", {
 participantId: e,
 errorName: r?.name,
 errorMessage: r?.message,
@@ -4343,20 +4363,20 @@ try {
 await t.participant.update({
 where: { id: e },
 data: { deletedAt: /* @__PURE__ */ new Date }
-}), p.info("[DeleteCascade] TX participant.update (soft-delete) OK", {
+}), u.info("[DeleteCascade] TX participant.update (soft-delete) OK", {
 participantId: e
 });
 } catch (r) {
-throw p.error("[DeleteCascade] TX participant.update FAILED", {
+throw u.error("[DeleteCascade] TX participant.update FAILED", {
 participantId: e,
 errorName: r?.name,
 errorMessage: r?.message,
 errorCode: r?.code
 }), r;
 }
-return p.info("[DeleteCascade] SUCCESS", { participantId: e }), n;
+return u.info("[DeleteCascade] SUCCESS", { participantId: e }), n;
 }).catch((t) => {
-throw p.error("[DeleteCascade] TRANSACTION FAILED", {
+throw u.error("[DeleteCascade] TRANSACTION FAILED", {
 participantId: e,
 errorName: t?.name,
 errorMessage: t?.message,
@@ -4378,9 +4398,9 @@ return String(i + 1).padStart(3, "0");
 }
 }
 // src/repositories/PrizeRepository.ts
-class ct extends _ {
+class ut extends _ {
 get model() {
-return u.prize;
+return l.prize;
 }
 toEntity(e) {
 let t = (i) => {
@@ -4459,9 +4479,9 @@ return i ? this.toEntity(i) : null;
 }
 }
 // src/repositories/DrawRepository.ts
-class pt extends _ {
+class lt extends _ {
 get model() {
-return u.draw;
+return l.draw;
 }
 toEntity(e) {
 return {
@@ -4558,9 +4578,9 @@ total: r
 }
 }
 // src/repositories/WinnerRepository.ts
-class ut extends _ {
+class mt extends _ {
 get model() {
-return u.winner;
+return l.winner;
 }
 toEntity(e) {
 return {
@@ -4663,9 +4683,9 @@ return this.toEntity(o);
 }
 }
 // src/repositories/QueueRepository.ts
-class lt extends _ {
+class ft extends _ {
 get model() {
-return u.queueEntry;
+return l.queueEntry;
 }
 toEntity(e) {
 return {
@@ -4715,7 +4735,7 @@ async getEstimatedWait(e = 2) {
 return (await this.findWaiting()).length * e;
 }
 async callNextAtomic() {
-return u.$transaction(async (e) => {
+return l.$transaction(async (e) => {
 let t = await e.$queryRawUnsafe(`SELECT id, participant_id, participant_name, queue_number, status,
 called_at, completed_at, draw_id, created_at
 FROM queue_entries
@@ -4747,9 +4767,9 @@ createdAt: i.created_at.toISOString()
 }
 }
 // src/repositories/SettingsRepository.ts
-class mt extends _ {
+class yt extends _ {
 get model() {
-return u.settings;
+return l.settings;
 }
 toEntity(e) {
 let t = (i) => {
@@ -4859,9 +4879,9 @@ return this.toEntity(i);
 }
 }
 // src/repositories/SessionRepository.ts
-class ft extends _ {
+class gt extends _ {
 get model() {
-return u.session;
+return l.session;
 }
 toEntity(e) {
 return {
@@ -4943,9 +4963,9 @@ where: { expiresAt: { lt: /* @__PURE__ */ new Date } }
 }
 }
 // src/repositories/AuditLogRepository.ts
-class yt extends _ {
+class ht extends _ {
 get model() {
-return u.auditLog;
+return l.auditLog;
 }
 toEntity(e) {
 return {
@@ -4992,9 +5012,9 @@ orderBy: { createdAt: "desc" }
 }
 }
 // src/repositories/EventRepository.ts
-class gt extends _ {
+class wt extends _ {
 get model() {
-return u.event;
+return l.event;
 }
 toEntity(e) {
 return {
@@ -5065,9 +5085,9 @@ orderBy: { createdAt: "desc" }
 }
 }
 // src/repositories/BoothRepository.ts
-class ht extends _ {
+class St extends _ {
 get model() {
-return u.booth;
+return l.booth;
 }
 toEntity(e) {
 return {
@@ -5114,36 +5134,36 @@ return this.model.findFirst({ where: { code: e, deletedAt: null } });
 }
 // src/routes/auditLog.routes.ts
 import { Router as hr } from "npm:express@^4.21.0";
-function Ji(e) {
+function Yi(e) {
 let t = hr();
-return t.use(E(e)), t.get("/", F(y.AUDIT_READ), async (i, n, r) => {
+return t.use(E(e)), t.get("/", F(g.AUDIT_READ), async (i, n, r) => {
 try {
 let o = i.query, a = Math.max(1, Number(o.page) || 1), s = Math.min(200, Math.max(1, Number(o.limit) || 50)), d = {};
 if (o.action)
 d.action = String(o.action);
 if (o.entity)
 d.entity = String(o.entity);
-let [h, l] = await Promise.all([
-u.auditLog.findMany({
+let [f, m] = await Promise.all([
+l.auditLog.findMany({
 where: d,
 orderBy: { createdAt: "desc" },
 skip: (a - 1) * s,
 take: s,
 include: { user: { select: { id: !0, username: !0, email: !0, role: !0 } } }
 }),
-u.auditLog.count({ where: d })
-]), m = h.map((f) => ({
-id: f.id,
-action: f.action,
-entity: f.entity,
-entityId: f.entityId ?? null,
-metadata: f.metadata ?? null,
-ipAddress: f.ipAddress ?? "",
-userAgent: f.userAgent ?? "",
-createdAt: f.createdAt instanceof Date ? f.createdAt.toISOString() : f.createdAt,
-user: f.user ? { id: f.user.id, username: f.user.username, email: f.user.email, role: f.user.role } : null
+l.auditLog.count({ where: d })
+]), p = f.map((y) => ({
+id: y.id,
+action: y.action,
+entity: y.entity,
+entityId: y.entityId ?? null,
+metadata: y.metadata ?? null,
+ipAddress: y.ipAddress ?? "",
+userAgent: y.userAgent ?? "",
+createdAt: y.createdAt instanceof Date ? y.createdAt.toISOString() : y.createdAt,
+user: y.user ? { id: y.user.id, username: y.user.username, email: y.user.email, role: y.user.role } : null
 }));
-B(n, m, a, s, l);
+B(n, p, a, s, m);
 } catch (o) {
 r(o);
 }
@@ -5151,27 +5171,27 @@ r(o);
 }
 
 // src/app.ts
-function Yi() {
-let e = Si(), t = new le, i = new ft, n = new yt, r = new dt, o = new ct, a = new pt, s = new lt, d = new mt, h = new ut, l = new gt, m = new ht, f = new $e, w = new je(i, f), S = new Ve(n), K = new Fe(t, f, w, S), Y = new Qe(r, d, s, a, h), I = new He(o), b = new Xe, U = new Ke(a, o, r, b), k = new Je(s, r, b), V = new Ze(d), ee = new Ye(a, r, o), ae = new et(r, o, d, h, b), rn = new tt(l, S), on = new it(m, S), an = new Ie(K), sn = new Ee(Y), dn = new be(I), cn = new Pe(U), pn = new De(k), un = new Ne(V), ln = new Te(ee), mn = new ke, fn = new ze(ae), yn = new Ce(rn), gn = new Me(on), hn = new rt(t, w, S), wn = new Le(hn), Sn = new Be(new at(o, h, r, b)), Rn = new qe(new st(o, b));
-e.use(Sr({ contentSecurityPolicy: v.isProduction ? void 0 : !1 })), e.set("trust proxy", !0);
-let An = v.CORS_ORIGIN.split(",").flatMap((me) => {
-let te = me.trim().replace(/\/+$/, ""), Rt = te.startsWith("https://") ? te.includes("://www.") ? te.replace("://www.", "://") : te.replace("://", "://www.") : null;
-return Rt && Rt !== te ? [te, Rt] : [te];
+function tn() {
+let e = vi(), t = new fe, i = new gt, n = new ht, r = new pt, o = new ut, a = new lt, s = new ft, d = new yt, f = new mt, m = new wt, p = new St, y = new Ve, w = new Qe(i, y), S = new He(n), V = new $e(t, y, w, S), G = new Ge(r, d, s, a, f), te = new Xe(o), z = new Je, R = new Ze(a, o, r, z), D = new Ye(s, r, z), ie = new et(d), X = new tt(a, r, o), L = new it(r, o, d, f, z), Z = new nt(m, S), le = new rt(p, S), an = new be(V), sn = new Pe(G), dn = new De(te), cn = new Ne(R), pn = new Te(D), un = new _e(ie), ln = new Ue(X), mn = new Ce, fn = new Me(L), yn = new Le(Z), gn = new Be(le), hn = new at(t, w, S), wn = new qe(hn), Sn = new Fe(new dt(o, f, r, z)), Rn = new We(new ct(o, z));
+e.use(Sr({ contentSecurityPolicy: I.isProduction ? void 0 : !1 })), e.set("trust proxy", !0);
+let An = I.CORS_ORIGIN.split(",").flatMap((ye) => {
+let ne = ye.trim().replace(/\/+$/, ""), vt = ne.startsWith("https://") ? ne.includes("://www.") ? ne.replace("://www.", "://") : ne.replace("://", "://www.") : null;
+return vt && vt !== ne ? [ne, vt] : [ne];
 });
-e.use(wr({ origin: An, credentials: !0 })), e.use(Si.json({ limit: "10mb" })), e.use(Si.urlencoded({ extended: !0 })), e.use(Rr()), e.use(vt);
-let vn = Zi({
-windowMs: v.RATE_LIMIT_WINDOW_MS,
-max: v.RATE_LIMIT_MAX,
+e.use(wr({ origin: An, credentials: !0 })), e.use(vi.json({ limit: "10mb" })), e.use(vi.urlencoded({ extended: !0 })), e.use(Rr()), e.use(Et);
+let vn = en({
+windowMs: I.RATE_LIMIT_WINDOW_MS,
+max: I.RATE_LIMIT_MAX,
 standardHeaders: !0,
 legacyHeaders: !1,
 validate: !1,
-skip: (me) => me.method === "GET" && /\/(draw-state|health|monitor\/state)/.test(me.originalUrl),
+skip: (ye) => ye.method === "GET" && /\/(draw-state|health|monitor\/state)/.test(ye.originalUrl),
 message: { success: !1, error: { code: "RATE_LIMIT", message: "Too many requests" } }
 });
 e.use("/api/", vn);
-let Ri = Zi({
-windowMs: v.REGISTRATION_RATE_LIMIT_WINDOW_MS,
-max: v.REGISTRATION_RATE_LIMIT_MAX,
+let Ii = en({
+windowMs: I.REGISTRATION_RATE_LIMIT_WINDOW_MS,
+max: I.REGISTRATION_RATE_LIMIT_MAX,
 standardHeaders: !0,
 legacyHeaders: !1,
 validate: !1,
@@ -5180,49 +5200,49 @@ success: !1,
 error: { code: "RATE_LIMIT", message: "Too many registration attempts" }
 }
 });
-return e.use("/api/participants/register", Ri), e.use("/api/participants", Ri), e.use("/api/health", oi(mn)), e.use("/api/auth", Zt(an, f)), e.use("/api/participants", Yt(sn, f)), e.use("/api/prizes", ei(dn, f)), e.use("/api/draws", ti(cn, f)), e.use("/api/queue", ii(pn, f)), e.use("/api/settings", ni(un, f)), e.use("/api/analytics", ri(ln, f)), e.use("/api/booth", ai(fn, f)), e.use("/api/events", si(yn, f)), e.use("/api/booths", di(gn, f)), e.use("/api/users", ci(wn, f)), e.use("/api/name-spin", pi(Sn, f)), e.use("/api/monitor", li(Rn, f)), e.use("/api/audit-logs", Ji(f)), e.get("/", (me, te) => {
-te.json({
+return e.use("/api/participants/register", Ii), e.use("/api/participants", Ii), e.use("/api/health", si(mn)), e.use("/api/auth", ei(an, y)), e.use("/api/participants", ti(sn, y)), e.use("/api/prizes", ii(dn, y)), e.use("/api/draws", ni(cn, y)), e.use("/api/queue", ri(pn, y)), e.use("/api/settings", oi(un, y)), e.use("/api/analytics", ai(ln, y)), e.use("/api/booth", di(fn, y)), e.use("/api/events", ci(yn, y)), e.use("/api/booths", pi(gn, y)), e.use("/api/users", ui(wn, y)), e.use("/api/name-spin", li(Sn, y)), e.use("/api/monitor", fi(Rn, y)), e.use("/api/audit-logs", Yi(y)), e.get("/", (ye, ne) => {
+ne.json({
 success: !0,
 service: "Radiant Lucky Draw API",
 version: "1.0.0",
 health: "/api/health"
 });
-}), e.use(Pt), { app: e, realtimeService: b };
+}), e.use(Nt), { app: e, realtimeService: z };
 }
 
 // src/bootstrap.ts
 import Ar from "npm:bcryptjs@^2.4.3";
-var en = "admin@radiantgroup.com", vr = "admin", Ir = "Admin123!", Er = P.SUPER_ADMIN;
-async function tn() {
-let e = new le;
+var nn = "admin@radiantgroup.com", vr = "admin", Ir = "Admin123!", Er = b.SUPER_ADMIN;
+async function rn() {
+let e = new fe;
 try {
-if (await e.findByEmail(en)) {
-p.info("[Bootstrap] Admin user already exists");
+if (await e.findByEmail(nn)) {
+u.info("[Bootstrap] Admin user already exists");
 return;
 }
 let i = await Ar.hash(Ir, 12);
 await e.create({
 username: vr,
-email: en,
+email: nn,
 password: i,
 role: Er,
 isActive: !0,
 lastLoginAt: null,
 createdAt: (/* @__PURE__ */ new Date()).toISOString(),
 updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-}), p.info("[Bootstrap] Admin user created");
+}), u.info("[Bootstrap] Admin user created");
 } catch (t) {
-p.error("[Bootstrap] Admin user FAILED", { error: String(t) });
+u.error("[Bootstrap] Admin user FAILED", { error: String(t) });
 }
 }
-async function nn() {
+async function on() {
 try {
-let e = await u.settings.count({ where: { deletedAt: null } });
+let e = await l.settings.count({ where: { deletedAt: null } });
 if (e > 0) {
-p.info("[Bootstrap] Settings exist", { count: e });
+u.info("[Bootstrap] Settings exist", { count: e });
 return;
 }
-await u.settings.create({
+await l.settings.create({
 data: {
 eventName: "Radiant Lucky Draw",
 eventDate: null,
@@ -5238,29 +5258,29 @@ autoAdvance: !1,
 primaryColor: "#3b82f6",
 secondaryColor: "#8b5cf6"
 }
-}), p.info("[Bootstrap] Default Settings created");
+}), u.info("[Bootstrap] Default Settings created");
 } catch (e) {
-p.error("[Bootstrap] Settings FAILED", { error: String(e) });
+u.error("[Bootstrap] Settings FAILED", { error: String(e) });
 }
 }
 
 // src/edge.ts
-var { app: Pr } = Yi(), wt = null;
+var { app: Pr } = tn(), Rt = null;
 function Dr() {
-if (!wt)
-wt = (async () => {
-await tn(), await nn();
+if (!Rt)
+Rt = (async () => {
+await rn(), await on();
 })().catch((e) => {
-p.error("[Edge] Bootstrap failed", { error: String(e) }), wt = null;
+u.error("[Edge] Bootstrap failed", { error: String(e) }), Rt = null;
 });
-return wt ?? Promise.resolve();
+return Rt ?? Promise.resolve();
 }
-var St = br();
-St.disable("x-powered-by");
-St.use(async (e, t, i) => {
+var At = br();
+At.disable("x-powered-by");
+At.use(async (e, t, i) => {
 await Dr();
 let n = t.send.bind(t);
-t.send = (r) => (gi().finally(() => n(r)), t), i();
+t.send = (r) => (wi().finally(() => n(r)), t), i();
 });
-St.use(Pr);
-St.listen(8000, () => p.info("[Edge] Radiant Lucky Draw API ready"));
+At.use(Pr);
+At.listen(8000, () => u.info("[Edge] Radiant Lucky Draw API ready"));

@@ -78,6 +78,7 @@ jobs:
         working-directory: ./server
         # railway up reads railway.json (Dockerfile builder) and deploys.
         run: |
+          set -o pipefail
           railway up 2>&1 | tee /tmp/railway-deploy.log
 
           # Try to extract the deployed URL from railway output.

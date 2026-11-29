@@ -36,15 +36,19 @@ let code = (await result.outputs[0].text()).replace(/^[ \t]+/gm, '');
 
 // 3. bare specifiers → npm:/node: specifiers
 const used = new Set<string>();
-code = code.replace(/(from\s*|import\s*\(\s*|import\s*)(["'])([^"'./][^"']*)\2/g, (m, pre, quote, spec) => {
-  if (spec.startsWith('npm:') || spec.startsWith('node:') || spec.startsWith('jsr:')) return m;
-  if (['crypto', 'path', 'fs', 'http'].includes(spec)) return `${pre}${quote}node:${spec}${quote}`;
-  const name = spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0];
-  const version = deps[name];
-  if (!version) throw new Error(`Unlisted dependency in bundle: ${spec}`);
-  used.add(name);
-  return `${pre}${quote}npm:${name}@${version}${spec.slice(name.length)}${quote}`;
-});
+code = code.replace(
+  /(from\s*|import\s*\(\s*|import\s*)(["'])([^"'./][^"']*)\2/g,
+  (m, pre, quote, spec) => {
+    if (spec.startsWith('npm:') || spec.startsWith('node:') || spec.startsWith('jsr:')) return m;
+    if (['crypto', 'path', 'fs', 'http'].includes(spec))
+      return `${pre}${quote}node:${spec}${quote}`;
+    const name = spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0];
+    const version = deps[name];
+    if (!version) throw new Error(`Unlisted dependency in bundle: ${spec}`);
+    used.add(name);
+    return `${pre}${quote}npm:${name}@${version}${spec.slice(name.length)}${quote}`;
+  },
+);
 
 mkdirSync(outDir, { recursive: true });
 writeFileSync(
@@ -55,5 +59,10 @@ writeFileSync(
   join(outDir, 'index.ts'),
   `// Supabase Edge Function \`api\` — the Express backend (server/src), bundled by server/scripts/build-edge.ts\nimport './app.bundle.js';\n`,
 );
-writeFileSync(join(outDir, 'deno.json'), JSON.stringify({ compilerOptions: { lib: ['deno.ns', 'dom'] } }, null, 2) + '\n');
-console.log(`edge bundle: ${(code.length / 1024).toFixed(1)} KB, npm deps: ${[...used].sort().join(', ')}`);
+writeFileSync(
+  join(outDir, 'deno.json'),
+  JSON.stringify({ compilerOptions: { lib: ['deno.ns', 'dom'] } }, null, 2) + '\n',
+);
+console.log(
+  `edge bundle: ${(code.length / 1024).toFixed(1)} KB, npm deps: ${[...used].sort().join(', ')}`,
+);

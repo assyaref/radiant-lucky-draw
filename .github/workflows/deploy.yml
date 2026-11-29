@@ -25,153 +25,6 @@ permissions:
   contents: read
 
 jobs:
-  # ─── Deploy to Railway (Backend) ──────────────────────────
-  # Backend deploys FIRST to prevent API / schema version
-  # mismatches. Frontend-only pushes can safely skip this job.
-  deploy-backend:
-    name: Deploy Backend to Railway
-    if: >-
-      ${{
-        github.event_name == 'workflow_dispatch' ||
-        contains(toJSON(github.event.commits), 'server/')
-      }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    environment:
-      name: ${{ github.event.inputs.environment || 'production' }}
-    outputs:
-      backend_url: ${{ steps.health-check.outputs.backend_url }}
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: "npm"
-          cache-dependency-path: server/package-lock.json
-
-      - name: Install backend dependencies
-        working-directory: ./server
-        run: npm ci
-
-      - name: Generate Prisma client
-        working-directory: ./server
-        # Explicit generation so the pipeline never relies on
-        # postinstall alone (--ignore-scripts, NODE_ENV, etc.).
-        run: npx prisma generate
-        env:
-          DATABASE_URL: postgresql://user:pass@localhost:5432/db
-
-      - name: Build backend
-        working-directory: ./server
-        run: npm run build
-
-      - name: Install Railway CLI
-        # Official Railway CLI — only supported deployment method.
-        run: npm install -g @railway/cli
-
-      - name: Deploy to Railway
-        id: railway-deploy
-        working-directory: ./server
-        # railway up reads railway.json (Dockerfile builder) and deploys.
-        run: |
-          set -o pipefail
-          railway up 2>&1 | tee /tmp/railway-deploy.log
-
-          # Try to extract the deployed URL from railway output.
-          BACKEND_URL=$(grep -oP 'https://[^\s]*\.up\.railway\.app' /tmp/railway-deploy.log | head -1)
-
-          # Fallback 1: ask the Railway CLI for the service domain.
-          if [ -z "$BACKEND_URL" ]; then
-            BACKEND_URL=$(railway domain 2>/dev/null | grep -oP 'https://[^\s]+' | head -1) || true
-          fi
-
-          # Fallback 2: known production domain (matches env.ts fallback).
-          if [ -z "$BACKEND_URL" ]; then
-            BACKEND_URL="https://radiant-lucky-draw-production.up.railway.app"
-          fi
-
-          echo "backend_url=${BACKEND_URL}" >> "$GITHUB_OUTPUT"
-          echo "Backend URL: ${BACKEND_URL}"
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          RAILWAY_SERVICE_ID: ${{ secrets.RAILWAY_SERVICE_ID }}
-
-      - name: Run database migrations
-        working-directory: ./server
-        # prisma migrate deploy is NON-destructive: it only applies
-        # pending migrations and errors on drift (never resets data).
-        # Runs AFTER deployment so it targets the live database.
-        # NOTE: May fail if GitHub Actions IP is blocked by Railway DB.
-        # Migration is also run at Docker startup as a safety net.
-        continue-on-error: true
-        run: railway run npx prisma migrate deploy
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          RAILWAY_SERVICE_ID: ${{ secrets.RAILWAY_SERVICE_ID }}
-
-      - name: Seed database
-        working-directory: ./server
-        # Idempotent seed — safe to run on every deploy.
-        # Also runs via railway run which may fail if DB is unreachable.
-        # The Docker startup bootstrap handles seeding as fallback.
-        continue-on-error: true
-        run: railway run npx prisma db seed
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          RAILWAY_SERVICE_ID: ${{ secrets.RAILWAY_SERVICE_ID }}
-
-      - name: Health check (API)
-        id: health-check
-        # Two-level health check:
-        #   1. /api/health    — server + DB connectivity
-        #   2. /api/booth/config — real data (Settings + Prizes exist)
-        # Both must return HTTP 200 before frontend deploys.
-        run: |
-          BACKEND_URL="${{ steps.railway-deploy.outputs.backend_url }}"
-          echo "Checking health at ${BACKEND_URL}/api/health …"
-          SUCCESS=0
-          for i in $(seq 1 60); do
-            if curl -fsS "${BACKEND_URL}/api/health" 2>/dev/null; then
-              echo ""
-              echo "✅ Backend healthy after $i attempt(s)"
-              SUCCESS=1
-              break
-            fi
-            if [ $((i % 6)) -eq 0 ]; then
-              echo "⏳ Attempt $i/60 — still waiting ($(($i * 10))s elapsed) …"
-            fi
-            sleep 10
-          done
-          if [ "$SUCCESS" -ne 1 ]; then
-            echo "❌ Backend health check FAILED after 60 attempts (10 min)"
-            echo "   URL checked: ${BACKEND_URL}/api/health"
-            echo "   Debug: curl exit code from last attempt:"
-            curl -v "${BACKEND_URL}/api/health" 2>&1 | tail -20 || true
-            exit 1
-          fi
-
-          echo ""
-          echo "Checking booth config at ${BACKEND_URL}/api/booth/config …"
-          BOOTH_SUCCESS=0
-          for i in $(seq 1 10); do
-            if curl -fsS "${BACKEND_URL}/api/booth/config" 2>/dev/null; then
-              echo ""
-              echo "✅ Booth config healthy after $i attempt(s)"
-              BOOTH_SUCCESS=1
-              break
-            fi
-            sleep 3
-          done
-          if [ "$BOOTH_SUCCESS" -ne 1 ]; then
-            echo "❌ Booth config check FAILED after 10 attempts"
-            exit 1
-          fi
-          echo "backend_url=${BACKEND_URL}" >> "$GITHUB_OUTPUT"
-
   # ─── Deploy Supabase Edge Function (Shared API backend) ────
   # The SPA rewrites /api/* to the Supabase `api` edge function, NOT
   # Railway. The committed supabase/functions/api/app.bundle.js is a
@@ -181,12 +34,6 @@ jobs:
   # Monitor renders a single wheel. Always rebuild + redeploy it here.
   deploy-edge:
     name: Build & Deploy Supabase Edge Function
-    if: >-
-      ${{
-        github.event_name == 'workflow_dispatch' ||
-        contains(toJSON(github.event.commits), 'server/') ||
-        contains(toJSON(github.event.commits), 'supabase/')
-      }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -214,19 +61,13 @@ jobs:
             --project-ref emwmnghbxsoudfxxltna --yes
 
   # ─── Deploy to Vercel (Frontend) ──────────────────────────
-  # Frontend deploys AFTER the backend is healthy so the SPA
+  # Frontend deploys AFTER the Supabase Edge Function so the SPA
   # never references an API or schema that does not exist yet.
   deploy-frontend:
     name: Deploy Frontend to Vercel
-    if: >-
-      ${{
-        always() &&
-        (needs.deploy-backend.result == 'success' || needs.deploy-backend.result == 'skipped') &&
-        (needs.deploy-edge.result == 'success' || needs.deploy-edge.result == 'skipped')
-      }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [deploy-backend, deploy-edge]
+    needs: [deploy-edge]
     environment:
       name: ${{ github.event.inputs.environment || 'production' }}
       url: ${{ steps.vercel-deploy.outputs.deployment_url }}

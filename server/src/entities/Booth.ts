@@ -1,4 +1,4 @@
-﻿export interface Booth {
+export interface Booth {
   id: string;
   name: string;
   code: string;

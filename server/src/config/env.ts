@@ -13,7 +13,8 @@ const isEdge = typeof (globalThis as any).EdgeRuntime !== 'undefined' || !!(glob
 
 function read(key: string): string | undefined {
   const g = globalThis as any;
-  const v = g.Deno?.env?.get?.(key) ?? (typeof process !== 'undefined' ? process.env[key] : undefined);
+  const v =
+    g.Deno?.env?.get?.(key) ?? (typeof process !== 'undefined' ? process.env[key] : undefined);
   return v === '' ? undefined : v;
 }
 

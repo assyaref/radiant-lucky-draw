@@ -104,7 +104,9 @@ const navItems: NavItem[] = [
 
 function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const { hasPermission } = useAuth();
-  const visibleItems = navItems.filter((item) => !item.permission || hasPermission(item.permission));
+  const visibleItems = navItems.filter(
+    (item) => !item.permission || hasPermission(item.permission),
+  );
   return (
     <aside
       className={`
@@ -386,7 +388,6 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
                 {connectionStatus}
               </span>
             </div>
-
           </div>
 
           {/* Right */}

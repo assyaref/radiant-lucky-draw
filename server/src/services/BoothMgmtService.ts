@@ -1,4 +1,4 @@
-﻿import { BoothRepository } from '../repositories';
+import { BoothRepository } from '../repositories';
 import { AuditService } from './AuditService';
 import type { CreateBoothRequest, UpdateBoothRequest, BoothResponse } from '../dto';
 import { NotFoundError, ValidationError } from '../utils';

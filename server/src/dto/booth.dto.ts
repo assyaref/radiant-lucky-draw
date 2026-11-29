@@ -1,4 +1,4 @@
-﻿export interface CreateBoothRequest {
+export interface CreateBoothRequest {
   name: string;
   code: string;
   location?: string;

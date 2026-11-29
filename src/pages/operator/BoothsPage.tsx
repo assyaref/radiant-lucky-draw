@@ -1,4 +1,4 @@
-﻿// Booths Management Page
+// Booths Management Page
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {

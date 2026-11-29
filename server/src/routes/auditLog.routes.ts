@@ -48,7 +48,9 @@ export function createAuditLogRoutes(tokenService: TokenService): Router {
           ipAddress: r.ipAddress ?? '',
           userAgent: r.userAgent ?? '',
           createdAt: r.createdAt instanceof Date ? r.createdAt.toISOString() : r.createdAt,
-          user: r.user ? { id: r.user.id, username: r.user.username, email: r.user.email, role: r.user.role } : null,
+          user: r.user
+            ? { id: r.user.id, username: r.user.username, email: r.user.email, role: r.user.role }
+            : null,
         }));
         sendPaginated(res, data, page, limit, total);
       } catch (err) {

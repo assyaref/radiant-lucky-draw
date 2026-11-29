@@ -12,7 +12,10 @@ export type AssetKind = 'logo' | 'sound';
 
 const BUCKET = 'branding';
 
-const ALLOWED: Record<AssetKind, { types: Record<string, string>; maxBytes: number; label: string }> = {
+const ALLOWED: Record<
+  AssetKind,
+  { types: Record<string, string>; maxBytes: number; label: string }
+> = {
   logo: {
     types: {
       'image/png': 'png',
@@ -43,7 +46,9 @@ const ALLOWED: Record<AssetKind, { types: Record<string, string>; maxBytes: numb
 
 function envVar(name: string): string | undefined {
   const g = globalThis as any;
-  return g.Deno?.env?.get?.(name) ?? (typeof process !== 'undefined' ? process.env[name] : undefined);
+  return (
+    g.Deno?.env?.get?.(name) ?? (typeof process !== 'undefined' ? process.env[name] : undefined)
+  );
 }
 
 function decodeBase64(b64: string): Uint8Array {
@@ -56,7 +61,10 @@ function decodeBase64(b64: string): Uint8Array {
 }
 
 export class AssetStorageService {
-  async upload(kind: AssetKind, dataUrl: string): Promise<{ url: string; contentType: string; size: number }> {
+  async upload(
+    kind: AssetKind,
+    dataUrl: string,
+  ): Promise<{ url: string; contentType: string; size: number }> {
     const rule = ALLOWED[kind];
     const m = /^data:([\w.+-]+\/[\w.+-]+);base64,(.*)$/s.exec(dataUrl);
     if (!m) throw new ValidationError('Format file tidak valid');
@@ -65,7 +73,8 @@ export class AssetStorageService {
     if (!ext) throw new ValidationError(`Jenis file tidak didukung. ${rule.label}`);
     const bytes = decodeBase64(m[2]);
     if (bytes.length === 0) throw new ValidationError('File kosong');
-    if (bytes.length > rule.maxBytes) throw new ValidationError(`File terlalu besar. ${rule.label}`);
+    if (bytes.length > rule.maxBytes)
+      throw new ValidationError(`File terlalu besar. ${rule.label}`);
 
     const base = envVar('SUPABASE_URL');
     const key = envVar('SUPABASE_SERVICE_ROLE_KEY');

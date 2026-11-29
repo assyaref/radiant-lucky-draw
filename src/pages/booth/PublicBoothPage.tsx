@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 // Public Booth Page - Production Ready
 // Digital Lucky Draw Booth Enterprise
 // Flow: Landing -> Registration -> Camera -> Preview -> Ready -> Spin -> Result -> Reset

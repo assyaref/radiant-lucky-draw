@@ -1,4 +1,4 @@
-﻿// Events Management Page
+// Events Management Page
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {

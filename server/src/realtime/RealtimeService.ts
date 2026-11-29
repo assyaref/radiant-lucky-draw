@@ -180,7 +180,9 @@ const IDLE_STATE = (): ActiveDrawState => ({
 
 function envVar(name: string): string | undefined {
   const g = globalThis as any;
-  return g.Deno?.env?.get?.(name) ?? (typeof process !== 'undefined' ? process.env[name] : undefined);
+  return (
+    g.Deno?.env?.get?.(name) ?? (typeof process !== 'undefined' ? process.env[name] : undefined)
+  );
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -193,7 +195,9 @@ const pending = new Set<Promise<unknown>>();
  * delivered even though the isolate may be suspended once the response is out.
  */
 function runInBackground(p: Promise<unknown>): void {
-  const guarded = p.catch((e) => logger.error('[Realtime] broadcast task failed', { error: String(e) }));
+  const guarded = p.catch((e) =>
+    logger.error('[Realtime] broadcast task failed', { error: String(e) }),
+  );
   pending.add(guarded);
   guarded.finally(() => pending.delete(guarded));
   const er = (globalThis as any).EdgeRuntime;
@@ -359,7 +363,9 @@ export class RealtimeService {
       JSON.stringify(winnerData),
       T_IDLE / 1000,
     );
-    const startedAt = rows[0]?.started_at ? new Date(rows[0].started_at).toISOString() : new Date().toISOString();
+    const startedAt = rows[0]?.started_at
+      ? new Date(rows[0].started_at).toISOString()
+      : new Date().toISOString();
 
     await this.send(DRAW_EVENTS.STARTED, {
       type: DRAW_EVENTS.STARTED,

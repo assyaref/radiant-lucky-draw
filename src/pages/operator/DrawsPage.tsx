@@ -124,7 +124,10 @@ export default function DrawsPage() {
             <tbody className="divide-y divide-dark-border/50">
               {paginated.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-sm text-dark-text-tertiary">
+                  <td
+                    colSpan={6}
+                    className="px-4 py-10 text-center text-sm text-dark-text-tertiary"
+                  >
                     {loading ? 'Memuat riwayat undian…' : 'Belum ada undian.'}
                   </td>
                 </tr>
@@ -146,8 +149,12 @@ export default function DrawsPage() {
                       {d.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-sm text-dark-text-secondary">{d.participantIds?.length ?? 0}</td>
-                  <td className="px-4 py-3 text-sm text-dark-text-secondary">{d.winnerName ?? '–'}</td>
+                  <td className="px-4 py-3 text-sm text-dark-text-secondary">
+                    {d.participantIds?.length ?? 0}
+                  </td>
+                  <td className="px-4 py-3 text-sm text-dark-text-secondary">
+                    {d.winnerName ?? '–'}
+                  </td>
                   <td className="px-4 py-3 text-sm text-dark-text-tertiary">
                     {new Date(d.completedAt ?? d.createdAt).toLocaleString('id-ID')}
                   </td>

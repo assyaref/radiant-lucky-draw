@@ -23,7 +23,13 @@ import type {
   UpdateUserRequest,
   ChangePasswordRequest,
 } from '../dto';
-import { ConflictError, ForbiddenError, NotFoundError, UnauthorizedError, ValidationError } from '../utils';
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  UnauthorizedError,
+  ValidationError,
+} from '../utils';
 
 export interface Actor {
   userId: string;
@@ -152,7 +158,8 @@ export class UserService {
 
   async remove(id: string, actor: Actor): Promise<{ message: string }> {
     const user = await this.require(id);
-    if (user.id === actor.userId) throw new ForbiddenError('Anda tidak bisa menghapus akun sendiri');
+    if (user.id === actor.userId)
+      throw new ForbiddenError('Anda tidak bisa menghapus akun sendiri');
     this.assertCanManage(actor, user);
     await this.assertNotLastSuperAdmin(user, 'menghapus');
 
@@ -229,7 +236,15 @@ export class UserService {
 
   private async audit(
     actor: Actor,
-    action: 'USER_CREATED' | 'USER_UPDATED' | 'USER_DELETED' | 'ROLE_CHANGED' | 'USER_ACTIVATED' | 'USER_DEACTIVATED' | 'PASSWORD_RESET' | 'PASSWORD_CHANGED',
+    action:
+      | 'USER_CREATED'
+      | 'USER_UPDATED'
+      | 'USER_DELETED'
+      | 'ROLE_CHANGED'
+      | 'USER_ACTIVATED'
+      | 'USER_DEACTIVATED'
+      | 'PASSWORD_RESET'
+      | 'PASSWORD_CHANGED',
     entityId: string,
     metadata: Record<string, unknown>,
   ): Promise<void> {

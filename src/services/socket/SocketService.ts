@@ -119,7 +119,10 @@ export class SocketService {
 
   /** Connect to Supabase Realtime and join the broadcast channel */
   connect(): void {
-    if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
+    if (
+      this.ws &&
+      (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)
+    ) {
       this.log('[Socket] Already connected');
       return;
     }
@@ -208,7 +211,13 @@ export class SocketService {
       const ws = this.ws;
       this.ws = null;
       try {
-        if (this.joined) this.sendRawOn(ws, { topic: TOPIC, event: 'phx_leave', payload: {}, ref: this.nextRef() });
+        if (this.joined)
+          this.sendRawOn(ws, {
+            topic: TOPIC,
+            event: 'phx_leave',
+            payload: {},
+            ref: this.nextRef(),
+          });
         ws.close();
       } catch {
         /* ignore */
@@ -550,7 +559,9 @@ export class SocketService {
             this.startHeartbeat();
             this.flushMessageQueue();
           } else {
-            this.emitError(new Error(`Realtime join failed: ${JSON.stringify(msg.payload?.response ?? {})}`));
+            this.emitError(
+              new Error(`Realtime join failed: ${JSON.stringify(msg.payload?.response ?? {})}`),
+            );
             this.setStatus('error');
             this.ws?.close();
           }
@@ -592,7 +603,8 @@ export class SocketService {
    */
   private scheduleDrawPhases(raw: unknown): void {
     const d = raw as Record<string, any> | null;
-    const offsets = d?.phaseOffsetsMs as { spinning: number; winner: number; completed: number } | undefined;
+    const offsets = d?.phaseOffsetsMs as
+      { spinning: number; winner: number; completed: number } | undefined;
     if (!d || !offsets) return;
     this.clearPhaseTimers();
     const startedAt = d.startedAt ? Date.parse(d.startedAt) : NaN;
@@ -602,7 +614,12 @@ export class SocketService {
     const at = (ms: number, event: string, payload: Record<string, unknown>) =>
       this.phaseTimers.push(
         setTimeout(
-          () => this.dispatch(event as SocketEventName, { type: event, ...payload, timestamp: new Date().toISOString() }),
+          () =>
+            this.dispatch(event as SocketEventName, {
+              type: event,
+              ...payload,
+              timestamp: new Date().toISOString(),
+            }),
           Math.max(0, ms - shift),
         ),
       );

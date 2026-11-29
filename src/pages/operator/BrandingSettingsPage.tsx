@@ -1,4 +1,4 @@
-﻿// Branding Event Page
+// Branding Event Page
 import { useState } from 'react';
 import { HiOutlinePhoto, HiOutlinePaintBrush, HiOutlineBuildingOffice } from 'react-icons/hi2';
 

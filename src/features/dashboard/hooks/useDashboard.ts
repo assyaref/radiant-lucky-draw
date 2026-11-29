@@ -198,7 +198,10 @@ function build(
   const byHour = (draws?.participationByHour ?? []).filter((h) => h.count > 0);
   const hours = byHour.length
     ? Array.from(
-        { length: Math.max(...byHour.map((h) => h.hour)) - Math.min(...byHour.map((h) => h.hour)) + 1 },
+        {
+          length:
+            Math.max(...byHour.map((h) => h.hour)) - Math.min(...byHour.map((h) => h.hour)) + 1,
+        },
         (_, i) => Math.min(...byHour.map((h) => h.hour)) + i,
       )
     : [];

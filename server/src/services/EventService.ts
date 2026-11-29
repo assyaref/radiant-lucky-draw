@@ -1,4 +1,4 @@
-﻿import { EventRepository } from '../repositories';
+import { EventRepository } from '../repositories';
 import { AuditService } from './AuditService';
 import type { CreateEventRequest, UpdateEventRequest, EventResponse } from '../dto';
 import { NotFoundError } from '../utils';

@@ -109,7 +109,10 @@ export default function AuditLogsPage() {
             <tbody className="divide-y divide-dark-border/50">
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-sm text-dark-text-tertiary">
+                  <td
+                    colSpan={5}
+                    className="px-4 py-10 text-center text-sm text-dark-text-tertiary"
+                  >
                     {loading ? 'Memuat audit log…' : 'Belum ada catatan.'}
                   </td>
                 </tr>

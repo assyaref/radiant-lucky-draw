@@ -59,7 +59,8 @@ export async function parsePrizesFromExcel(file: File): Promise<PrizeImportResul
   if (!sheetName) return { rows: [], errors: ['File kosong atau format tidak dikenali.'] };
   const sheet = wb.Sheets[sheetName];
   const aoa = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: '' });
-  if (aoa.length < 2) return { rows: [], errors: ['Tidak ada baris data (baris pertama = header).'] };
+  if (aoa.length < 2)
+    return { rows: [], errors: ['Tidak ada baris data (baris pertama = header).'] };
 
   const headerRow = (aoa[0] as unknown[]).map(norm);
   const col = (aliases: string[]): number =>
@@ -77,7 +78,10 @@ export async function parsePrizesFromExcel(file: File): Promise<PrizeImportResul
   };
 
   if (idx.name < 0) {
-    return { rows: [], errors: ['Kolom "Nama" tidak ditemukan. Gunakan template yang disediakan.'] };
+    return {
+      rows: [],
+      errors: ['Kolom "Nama" tidak ditemukan. Gunakan template yang disediakan.'],
+    };
   }
 
   const rows: CreatePrizePayload[] = [];
@@ -92,7 +96,9 @@ export async function parsePrizesFromExcel(file: File): Promise<PrizeImportResul
     const tierRaw = idx.tier >= 0 ? norm(cells[idx.tier]).toLowerCase() : '';
     const tier = (tierRaw || 'doorprize') as PrizeTier;
     if (!(PRIZE_TIERS as readonly string[]).includes(tier)) {
-      errors.push(`Baris ${line}: tier "${tierRaw}" tidak valid (pilihan: ${PRIZE_TIERS.join(', ')}).`);
+      errors.push(
+        `Baris ${line}: tier "${tierRaw}" tidak valid (pilihan: ${PRIZE_TIERS.join(', ')}).`,
+      );
       continue;
     }
 
@@ -132,7 +138,16 @@ export async function parsePrizesFromExcel(file: File): Promise<PrizeImportResul
 export function downloadPrizeTemplate(): void {
   const exampleRows: string[][] = [
     HEADERS as unknown as string[],
-    ['Kulkas 2 Pintu', 'grand', '1', '5000000', 'IDR', 'https://contoh.com/gambar.jpg', 'Radiant', 'H hadiah utama'],
+    [
+      'Kulkas 2 Pintu',
+      'grand',
+      '1',
+      '5000000',
+      'IDR',
+      'https://contoh.com/gambar.jpg',
+      'Radiant',
+      'H hadiah utama',
+    ],
     ['Voucher Belanja', 'silver', '10', '250000', 'IDR', '', '', 'Voucher 250rb'],
   ];
   const ws = XLSX.utils.aoa_to_sheet(exampleRows);

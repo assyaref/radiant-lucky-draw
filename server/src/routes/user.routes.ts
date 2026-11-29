@@ -20,7 +20,10 @@ import {
   changePasswordSchema,
 } from '../validators';
 
-export function createUserRoutes(userController: UserController, tokenService: TokenService): Router {
+export function createUserRoutes(
+  userController: UserController,
+  tokenService: TokenService,
+): Router {
   const router = Router();
   router.use(createAuthenticate(tokenService));
 
@@ -39,7 +42,13 @@ export function createUserRoutes(userController: UserController, tokenService: T
   router.get('/', read, validate({ query: listUsersSchema.shape.query }), userController.list);
   router.get('/:id', read, idParam, userController.getById);
   router.post('/', write, validate({ body: createUserSchema.shape.body }), userController.create);
-  router.put('/:id', write, idParam, validate({ body: updateUserSchema.shape.body }), userController.update);
+  router.put(
+    '/:id',
+    write,
+    idParam,
+    validate({ body: updateUserSchema.shape.body }),
+    userController.update,
+  );
   router.post(
     '/:id/reset-password',
     write,

@@ -185,7 +185,9 @@ function CredentialsModal({ creds, onClose }: { creds: Credentials; onClose: () 
   const row = (label: string, value: string, mono = false) => (
     <div className="flex items-center justify-between gap-3 py-2 border-b border-dark-border/60 last:border-0">
       <span className="text-xs text-dark-text-tertiary shrink-0">{label}</span>
-      <span className={`text-sm text-white select-all break-all text-right ${mono ? 'font-mono' : ''}`}>
+      <span
+        className={`text-sm text-white select-all break-all text-right ${mono ? 'font-mono' : ''}`}
+      >
         {value}
       </span>
     </div>
@@ -206,8 +208,8 @@ function CredentialsModal({ creds, onClose }: { creds: Credentials; onClose: () 
           {row('Password', creds.password, true)}
         </div>
         <p className="text-xs text-dark-text-tertiary">
-          Bisa login dengan email atau username. Setelah masuk, pengguna sebaiknya mengganti password
-          lewat menu profil → Ganti Password.
+          Bisa login dengan email atau username. Setelah masuk, pengguna sebaiknya mengganti
+          password lewat menu profil → Ganti Password.
         </p>
         <div className="flex justify-end gap-2 pt-1">
           <button
@@ -254,7 +256,9 @@ function UserFormModal({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const roles = ROLE_OPTIONS.filter((r) => canAssignSuperAdmin || r !== ROLES.SUPER_ADMIN || role === r);
+  const roles = ROLE_OPTIONS.filter(
+    (r) => canAssignSuperAdmin || r !== ROLES.SUPER_ADMIN || role === r,
+  );
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -273,7 +277,12 @@ function UserFormModal({
         });
         onSaved(`Pengguna ${username} diperbarui`);
       } else {
-        const res = await userApi.create({ username: username.trim(), email: email.trim(), password, role });
+        const res = await userApi.create({
+          username: username.trim(),
+          email: email.trim(),
+          password,
+          role,
+        });
         onSaved(`Pengguna ${res.data.username} dibuat`, {
           title: 'Pengguna berhasil dibuat',
           username: res.data.username,
@@ -337,7 +346,9 @@ function UserFormModal({
             ))}
           </select>
           {isSelf && (
-            <span className="text-xs text-dark-text-tertiary">Role akun sendiri tidak bisa diubah.</span>
+            <span className="text-xs text-dark-text-tertiary">
+              Role akun sendiri tidak bisa diubah.
+            </span>
           )}
         </label>
         {!isEdit && (
@@ -373,7 +384,11 @@ function UserFormModal({
           </label>
         )}
         <FormError message={error} />
-        <ModalActions onCancel={onClose} submitLabel={isEdit ? 'Simpan' : 'Buat Pengguna'} busy={busy} />
+        <ModalActions
+          onCancel={onClose}
+          submitLabel={isEdit ? 'Simpan' : 'Buat Pengguna'}
+          busy={busy}
+        />
       </form>
     </Modal>
   );
@@ -703,13 +718,17 @@ export default function UsersPage() {
                         </div>
                         <span className="text-sm text-white font-medium">
                           {u.username}
-                          {isSelf && <span className="ml-2 text-xs text-dark-text-tertiary">(Anda)</span>}
+                          {isSelf && (
+                            <span className="ml-2 text-xs text-dark-text-tertiary">(Anda)</span>
+                          )}
                         </span>
                       </div>
                     </td>
                     <td className="px-4 py-3 text-sm text-dark-text-secondary">{u.email}</td>
                     <td className="px-4 py-3">
-                      <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${roleColors[u.role]}`}>
+                      <span
+                        className={`px-2 py-0.5 text-xs font-medium rounded-full ${roleColors[u.role]}`}
+                      >
                         {ROLE_LABELS[u.role] ?? u.roleLabel}
                       </span>
                     </td>
@@ -724,11 +743,16 @@ export default function UsersPage() {
                         {u.isActive ? 'Aktif' : 'Nonaktif'}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-sm text-dark-text-tertiary">{formatDate(u.lastLoginAt)}</td>
+                    <td className="px-4 py-3 text-sm text-dark-text-tertiary">
+                      {formatDate(u.lastLoginAt)}
+                    </td>
                     <td className="px-4 py-3">
                       {(manage || (isSelf && canWrite)) && (
                         <div className="flex justify-end gap-1">
-                          <IconButton label="Edit" onClick={() => setDialog({ kind: 'edit', user: u })}>
+                          <IconButton
+                            label="Edit"
+                            onClick={() => setDialog({ kind: 'edit', user: u })}
+                          >
                             <HiOutlinePencilSquare className="w-4 h-4" />
                           </IconButton>
                           <IconButton

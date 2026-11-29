@@ -1,4 +1,4 @@
-﻿import { Request, Response } from 'express';
+import { Request, Response } from 'express';
 import { EventService } from '../services';
 import { sendSuccess, sendPaginated } from '../utils';
 

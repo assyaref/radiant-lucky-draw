@@ -1,4 +1,4 @@
-﻿export interface CreateEventRequest {
+export interface CreateEventRequest {
   name: string;
   description?: string;
   location?: string;

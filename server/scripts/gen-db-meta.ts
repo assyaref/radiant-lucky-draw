@@ -12,7 +12,16 @@ import { join } from 'path';
 const root = join(import.meta.dir, '..');
 const schema = readFileSync(join(root, 'prisma/schema.prisma'), 'utf8');
 
-const SCALARS = new Set(['String', 'Int', 'Float', 'Boolean', 'DateTime', 'Json', 'BigInt', 'Decimal']);
+const SCALARS = new Set([
+  'String',
+  'Int',
+  'Float',
+  'Boolean',
+  'DateTime',
+  'Json',
+  'BigInt',
+  'Decimal',
+]);
 
 interface FieldMeta {
   column: string;

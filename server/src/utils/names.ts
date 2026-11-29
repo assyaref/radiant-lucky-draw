@@ -10,7 +10,9 @@ export function cleanNames(input: string[]): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const raw of input) {
-    const name = String(raw ?? '').replace(/\s+/g, ' ').trim();
+    const name = String(raw ?? '')
+      .replace(/\s+/g, ' ')
+      .trim();
     if (!name) continue;
     const key = name.toLocaleLowerCase('id-ID');
     if (seen.has(key)) continue;

@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 // Winner Wall Page - Gallery of all winners with search & filter
 // Live data from /api/booth/winners-public; refreshes on new winners
 // ============================================================

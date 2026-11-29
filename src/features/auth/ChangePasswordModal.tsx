@@ -38,7 +38,9 @@ export function ChangePasswordModal({
       await userApi.changeOwnPassword(current, next);
       onChanged();
     } catch (err) {
-      setError(err instanceof ApiClientError || err instanceof Error ? err.message : 'Terjadi kesalahan');
+      setError(
+        err instanceof ApiClientError || err instanceof Error ? err.message : 'Terjadi kesalahan',
+      );
       setBusy(false);
     }
   };

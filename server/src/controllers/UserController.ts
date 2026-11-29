@@ -53,7 +53,10 @@ export class UserController {
   });
 
   resetPassword = wrap(async (req, res) => {
-    sendSuccess(res, await this.userService.resetPassword(req.params.id, req.body.password, actorOf(req)));
+    sendSuccess(
+      res,
+      await this.userService.resetPassword(req.params.id, req.body.password, actorOf(req)),
+    );
   });
 
   remove = wrap(async (req, res) => {

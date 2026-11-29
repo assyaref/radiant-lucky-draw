@@ -73,7 +73,7 @@ export function downscaleImage(src: string, size: number): Promise<string> {
 }
 
 function useDownscaled(src: string | null | undefined, size?: number): string | null {
-  const key = src && size ? `${size}:${src.length}:${src.slice(-64)}` : src ?? null;
+  const key = src && size ? `${size}:${src.length}:${src.slice(-64)}` : (src ?? null);
   const [out, setOut] = useState<string | null>(() => {
     if (!src) return null;
     if (!size || !src.startsWith('data:image/')) return src;

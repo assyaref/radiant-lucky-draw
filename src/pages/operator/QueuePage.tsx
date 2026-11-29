@@ -37,7 +37,9 @@ export default function QueuePage() {
       const res = await queueApi.getOperatorState();
       const state = res.data;
       // Newest first so the table shows the live end of the queue.
-      setEntries([...(state?.entries ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+      setEntries(
+        [...(state?.entries ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+      );
       setEstimatedWait(state?.estimatedWait ?? 0);
       setError(null);
     } catch (e) {
@@ -67,7 +69,8 @@ export default function QueuePage() {
 
   const term = search.toLowerCase();
   const filtered = entries.filter(
-    (e) => e.participantName.toLowerCase().includes(term) || e.queueNumber.toLowerCase().includes(term),
+    (e) =>
+      e.participantName.toLowerCase().includes(term) || e.queueNumber.toLowerCase().includes(term),
   );
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
@@ -135,7 +138,10 @@ export default function QueuePage() {
             <tbody className="divide-y divide-dark-border/50">
               {paginated.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-4 py-10 text-center text-sm text-dark-text-tertiary">
+                  <td
+                    colSpan={4}
+                    className="px-4 py-10 text-center text-sm text-dark-text-tertiary"
+                  >
                     {loading ? 'Memuat antrean…' : 'Belum ada antrean.'}
                   </td>
                 </tr>
@@ -148,7 +154,9 @@ export default function QueuePage() {
                   transition={{ delay: i * 0.03 }}
                   className="hover:bg-dark-surface-tertiary/50 transition-colors"
                 >
-                  <td className="px-4 py-3 text-sm text-dark-text-secondary font-mono">{q.queueNumber}</td>
+                  <td className="px-4 py-3 text-sm text-dark-text-secondary font-mono">
+                    {q.queueNumber}
+                  </td>
                   <td className="px-4 py-3 text-sm text-white font-medium">{q.participantName}</td>
                   <td className="px-4 py-3">
                     <span

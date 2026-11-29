@@ -13,7 +13,6 @@ import rateLimit from 'express-rate-limit';
 
 import { env } from './config';
 
-
 import { requestIdMiddleware } from './utils';
 import { errorHandler } from './middlewares';
 import {
@@ -202,7 +201,8 @@ export function createApp(): AppInstance {
     legacyHeaders: false,
     validate: false,
     // Monitors poll these continuously; never rate-limit them.
-    skip: (req) => req.method === 'GET' && /\/(draw-state|health|monitor\/state)/.test(req.originalUrl),
+    skip: (req) =>
+      req.method === 'GET' && /\/(draw-state|health|monitor\/state)/.test(req.originalUrl),
     message: { success: false, error: { code: 'RATE_LIMIT', message: 'Too many requests' } },
   });
   app.use('/api/', limiter);

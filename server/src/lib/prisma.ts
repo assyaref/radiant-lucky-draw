@@ -108,7 +108,9 @@ function fromDb(field: FieldMeta, value: any): any {
   if (field.type === 'DateTime') {
     if (value instanceof Date) return value;
     // timestamp without time zone — stored as UTC by convention
-    return new Date(String(value).replace(' ', 'T') + (String(value).match(/Z|[+-]\d\d:?\d\d$/) ? '' : 'Z'));
+    return new Date(
+      String(value).replace(' ', 'T') + (String(value).match(/Z|[+-]\d\d:?\d\d$/) ? '' : 'Z'),
+    );
   }
   if (field.type === 'Int') return typeof value === 'number' ? value : parseInt(value, 10);
   if (field.type === 'Float') return typeof value === 'number' ? value : parseFloat(value);
@@ -141,8 +143,18 @@ class Params {
 }
 
 const SCALAR_OPS = new Set([
-  'equals', 'in', 'notIn', 'lt', 'lte', 'gt', 'gte', 'not',
-  'contains', 'startsWith', 'endsWith', 'mode',
+  'equals',
+  'in',
+  'notIn',
+  'lt',
+  'lte',
+  'gt',
+  'gte',
+  'not',
+  'contains',
+  'startsWith',
+  'endsWith',
+  'mode',
 ]);
 
 function compileScalar(field: FieldMeta, col: string, cond: any, p: Params): string {
@@ -227,12 +239,18 @@ function compileWhere(model: string, where: AnyObj | undefined, alias: string, p
     }
     if (key === 'OR') {
       const arr = val as AnyObj[];
-      parts.push(arr.length ? '(' + arr.map((w) => `(${compileWhere(model, w, alias, p)})`).join(' OR ') + ')' : 'FALSE');
+      parts.push(
+        arr.length
+          ? '(' + arr.map((w) => `(${compileWhere(model, w, alias, p)})`).join(' OR ') + ')'
+          : 'FALSE',
+      );
       continue;
     }
     if (key === 'NOT') {
       const arr = Array.isArray(val) ? val : [val];
-      parts.push(arr.map((w) => `NOT (${compileWhere(model, w, alias, p)})`).join(' AND ') || 'TRUE');
+      parts.push(
+        arr.map((w) => `NOT (${compileWhere(model, w, alias, p)})`).join(' AND ') || 'TRUE',
+      );
       continue;
     }
     const field = meta.fields[key];
@@ -255,21 +273,38 @@ function compileWhere(model: string, where: AnyObj | undefined, alias: string, p
   return parts.length ? parts.join(' AND ') : 'TRUE';
 }
 
-function joinCondition(rel: RelationMeta, parentModel: string, parentAlias: string, childAlias: string): string {
+function joinCondition(
+  rel: RelationMeta,
+  parentModel: string,
+  parentAlias: string,
+  childAlias: string,
+): string {
   const parent = META[parentModel];
   const child = META[rel.model];
   if (rel.fields && rel.references) {
     // parent holds FK
     return rel.fields
-      .map((f, i) => `${childAlias}.${q(child.fields[rel.references![i]].column)} = ${parentAlias}.${q(parent.fields[f].column)}`)
+      .map(
+        (f, i) =>
+          `${childAlias}.${q(child.fields[rel.references![i]].column)} = ${parentAlias}.${q(parent.fields[f].column)}`,
+      )
       .join(' AND ');
   }
-  return rel.foreignFields!
-    .map((f, i) => `${childAlias}.${q(child.fields[f].column)} = ${parentAlias}.${q(parent.fields[rel.foreignReferences![i]].column)}`)
+  return rel
+    .foreignFields!.map(
+      (f, i) =>
+        `${childAlias}.${q(child.fields[f].column)} = ${parentAlias}.${q(parent.fields[rel.foreignReferences![i]].column)}`,
+    )
     .join(' AND ');
 }
 
-function compileRelationFilter(model: string, rel: RelationMeta, val: any, alias: string, p: Params): string {
+function compileRelationFilter(
+  model: string,
+  rel: RelationMeta,
+  val: any,
+  alias: string,
+  p: Params,
+): string {
   const child = META[rel.model];
   const a = `r${++aliasCounter}`;
   const join = joinCondition(rel, model, alias, a);
@@ -277,11 +312,17 @@ function compileRelationFilter(model: string, rel: RelationMeta, val: any, alias
   if (rel.list) {
     const out: string[] = [];
     if (val.some !== undefined)
-      out.push(`EXISTS (SELECT 1 FROM ${from} WHERE ${join} AND ${compileWhere(rel.model, val.some, a, p)})`);
+      out.push(
+        `EXISTS (SELECT 1 FROM ${from} WHERE ${join} AND ${compileWhere(rel.model, val.some, a, p)})`,
+      );
     if (val.none !== undefined)
-      out.push(`NOT EXISTS (SELECT 1 FROM ${from} WHERE ${join} AND ${compileWhere(rel.model, val.none, a, p)})`);
+      out.push(
+        `NOT EXISTS (SELECT 1 FROM ${from} WHERE ${join} AND ${compileWhere(rel.model, val.none, a, p)})`,
+      );
     if (val.every !== undefined)
-      out.push(`NOT EXISTS (SELECT 1 FROM ${from} WHERE ${join} AND NOT (${compileWhere(rel.model, val.every, a, p)}))`);
+      out.push(
+        `NOT EXISTS (SELECT 1 FROM ${from} WHERE ${join} AND NOT (${compileWhere(rel.model, val.every, a, p)}))`,
+      );
     return out.join(' AND ') || 'TRUE';
   }
   if (val === null || val?.is === null) return `NOT EXISTS (SELECT 1 FROM ${from} WHERE ${join})`;
@@ -300,8 +341,13 @@ function compileOrderBy(model: string, orderBy: any, alias: string): string {
       const f = meta.fields[k];
       if (!f) continue;
       const d = typeof dir === 'object' ? (dir as any).sort : dir;
-      const nulls = typeof dir === 'object' && (dir as any).nulls ? ` NULLS ${(dir as any).nulls.toUpperCase()}` : '';
-      parts.push(`${alias}.${q(f.column)} ${String(d).toLowerCase() === 'desc' ? 'DESC' : 'ASC'}${nulls}`);
+      const nulls =
+        typeof dir === 'object' && (dir as any).nulls
+          ? ` NULLS ${(dir as any).nulls.toUpperCase()}`
+          : '';
+      parts.push(
+        `${alias}.${q(f.column)} ${String(d).toLowerCase() === 'desc' ? 'DESC' : 'ASC'}${nulls}`,
+      );
     }
   }
   return parts.length ? ` ORDER BY ${parts.join(', ')}` : '';
@@ -309,7 +355,12 @@ function compileOrderBy(model: string, orderBy: any, alias: string): string {
 
 // ─── Relation loading (include / select) ────────────────────────────────
 
-async function loadRelations(sql: Sql, model: string, records: AnyObj[], spec: AnyObj): Promise<void> {
+async function loadRelations(
+  sql: Sql,
+  model: string,
+  records: AnyObj[],
+  spec: AnyObj,
+): Promise<void> {
   if (!records.length) return;
   const meta = META[model];
   for (const [key, opt] of Object.entries(spec)) {
@@ -334,7 +385,9 @@ async function loadRelations(sql: Sql, model: string, records: AnyObj[], spec: A
     // single-column keys only (all relations in this schema are single-column)
     const lk = localKeys[0];
     const rk = remoteKeys[0];
-    const ids = [...new Set(records.map((r) => r[lk]).filter((v) => v !== null && v !== undefined))];
+    const ids = [
+      ...new Set(records.map((r) => r[lk]).filter((v) => v !== null && v !== undefined)),
+    ];
     if (!ids.length) {
       for (const r of records) r[key] = rel.list ? [] : null;
       continue;
@@ -355,18 +408,26 @@ async function loadRelations(sql: Sql, model: string, records: AnyObj[], spec: A
     }
     for (const r of records) {
       let g = groups.get(r[lk]) ?? [];
-      if (rel.list && (sub.skip || sub.take)) g = g.slice(sub.skip ?? 0, (sub.skip ?? 0) + (sub.take ?? g.length));
-      if (needKey) g = g.map((c) => {
-        const { [rk]: _drop, ...rest } = c;
-        return rest;
-      });
-      r[key] = rel.list ? g : g[0] ?? null;
+      if (rel.list && (sub.skip || sub.take))
+        g = g.slice(sub.skip ?? 0, (sub.skip ?? 0) + (sub.take ?? g.length));
+      if (needKey)
+        g = g.map((c) => {
+          const rest = { ...c };
+          delete rest[rk];
+          return rest;
+        });
+      r[key] = rel.list ? g : (g[0] ?? null);
     }
     void child;
   }
 }
 
-async function loadCounts(sql: Sql, model: string, records: AnyObj[], select: AnyObj): Promise<void> {
+async function loadCounts(
+  sql: Sql,
+  model: string,
+  records: AnyObj[],
+  select: AnyObj,
+): Promise<void> {
   const meta = META[model];
   for (const r of records) r._count = r._count ?? {};
   for (const [key, on] of Object.entries(select)) {
@@ -412,7 +473,8 @@ async function findManyImpl(sql: Sql, model: string, args: AnyObj = {}): Promise
   const alias = 't';
   let text = `SELECT ${alias}.* FROM ${q(meta.table)} ${alias} WHERE ${compileWhere(model, args.where, alias, p)}`;
   text += compileOrderBy(model, args.orderBy, alias);
-  if (args.take !== undefined && args.take !== null) text += ` LIMIT ${Math.max(0, Number(args.take) | 0)}`;
+  if (args.take !== undefined && args.take !== null)
+    text += ` LIMIT ${Math.max(0, Number(args.take) | 0)}`;
   if (args.skip) text += ` OFFSET ${Math.max(0, Number(args.skip) | 0)}`;
   const rows = await run(sql, text, p.values);
   const full = rows.map((r) => rowToRecord(meta, r));
@@ -448,7 +510,8 @@ function buildInsert(meta: ModelMeta, data: AnyObj, p: Params): { cols: string[]
     vals.push(p.add(toDb(f, v), castFor(f)));
   }
   for (const k of Object.keys(data)) {
-    if (data[k] !== undefined && !meta.fields[k]) throw new Error(`[db] Unsupported create field ${k}`);
+    if (data[k] !== undefined && !meta.fields[k])
+      throw new Error(`[db] Unsupported create field ${k}`);
   }
   return { cols, vals };
 }
@@ -490,7 +553,8 @@ function makeDelegate(sql: Sql, model: string) {
   const meta = META[model];
   const finish = async (rec: AnyObj, args: AnyObj) => {
     const relSpec: AnyObj = { ...(args.include ?? {}) };
-    if (args.select) for (const [k, v] of Object.entries(args.select)) if (!meta.fields[k] && v) relSpec[k] = v;
+    if (args.select)
+      for (const [k, v] of Object.entries(args.select)) if (!meta.fields[k] && v) relSpec[k] = v;
     await loadRelations(sql, model, [rec], relSpec);
     if (!args.select) return rec;
     const out = applySelect(meta, rec, args.select);
@@ -500,8 +564,10 @@ function makeDelegate(sql: Sql, model: string) {
 
   return {
     findMany: (args: AnyObj = {}) => findManyImpl(sql, model, args),
-    findFirst: async (args: AnyObj = {}) => (await findManyImpl(sql, model, { ...args, take: 1 }))[0] ?? null,
-    findUnique: async (args: AnyObj) => (await findManyImpl(sql, model, { ...args, take: 1 }))[0] ?? null,
+    findFirst: async (args: AnyObj = {}) =>
+      (await findManyImpl(sql, model, { ...args, take: 1 }))[0] ?? null,
+    findUnique: async (args: AnyObj) =>
+      (await findManyImpl(sql, model, { ...args, take: 1 }))[0] ?? null,
     findFirstOrThrow: async (args: AnyObj = {}) =>
       (await findManyImpl(sql, model, { ...args, take: 1 }))[0] ?? notFound(model),
     findUniqueOrThrow: async (args: AnyObj) =>
@@ -572,7 +638,13 @@ function makeDelegate(sql: Sql, model: string) {
     upsert: async (args: AnyObj) => {
       const existing = (await findManyImpl(sql, model, { where: args.where, take: 1 }))[0];
       const d = makeDelegate(sql, model);
-      if (existing) return d.update({ where: args.where, data: args.update, include: args.include, select: args.select });
+      if (existing)
+        return d.update({
+          where: args.where,
+          data: args.update,
+          include: args.include,
+          select: args.select,
+        });
       return d.create({ data: args.create, include: args.include, select: args.select });
     },
 
@@ -615,14 +687,17 @@ function makeClient(sql: Sql, root: postgres.Sql<any>): any {
     $disconnect: async () => {
       if (sql === root) await root.end({ timeout: 5 });
     },
-    $queryRaw: (strings: TemplateStringsArray, ...values: any[]) => run(sql, ...rawFromTemplate(strings, values)),
+    $queryRaw: (strings: TemplateStringsArray, ...values: any[]) =>
+      run(sql, ...rawFromTemplate(strings, values)),
     $executeRaw: async (strings: TemplateStringsArray, ...values: any[]) =>
       (await run(sql, ...rawFromTemplate(strings, values))).length,
     $queryRawUnsafe: (text: string, ...params: any[]) => run(sql, text, params),
-    $executeRawUnsafe: async (text: string, ...params: any[]) => (await run(sql, text, params)).length,
+    $executeRawUnsafe: async (text: string, ...params: any[]) =>
+      (await run(sql, text, params)).length,
     $transaction: async (arg: any) => {
       if (Array.isArray(arg)) return Promise.all(arg);
-      if ('begin' in sql) return (sql as postgres.Sql<any>).begin((tx) => arg(makeClient(tx, root)));
+      if ('begin' in sql)
+        return (sql as postgres.Sql<any>).begin((tx) => arg(makeClient(tx, root)));
       // already inside a transaction
       return arg(client);
     },
@@ -634,7 +709,10 @@ function makeClient(sql: Sql, root: postgres.Sql<any>): any {
 function databaseUrl(): string {
   const g = globalThis as any;
   const fromDeno = g.Deno?.env?.get?.('SUPABASE_DB_URL') || g.Deno?.env?.get?.('DATABASE_URL');
-  const fromNode = typeof process !== 'undefined' ? process.env.SUPABASE_DB_URL || process.env.DATABASE_URL : undefined;
+  const fromNode =
+    typeof process !== 'undefined'
+      ? process.env.SUPABASE_DB_URL || process.env.DATABASE_URL
+      : undefined;
   const url = fromDeno || fromNode;
   if (!url) throw new Error('[db] DATABASE_URL / SUPABASE_DB_URL is not set');
   return url;

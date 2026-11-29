@@ -1,4 +1,4 @@
-﻿import { PrismaRepository } from './BaseRepository';
+import { PrismaRepository } from './BaseRepository';
 import { prisma } from '../lib/prisma';
 import type { Event } from '../entities';
 

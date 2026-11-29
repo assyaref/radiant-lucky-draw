@@ -41,7 +41,7 @@ export class DrawService {
     }
 
     // Create draw with participants in a transaction
-    const draw = await prisma.$transaction(async (tx) => {
+    const draw = await prisma.$transaction(async (tx: any) => {
       const created = await tx.draw.create({
         data: {
           name: data.name,
@@ -92,7 +92,7 @@ export class DrawService {
     // race conditions where two concurrent completions could select the same
     // winner or double-decrement prize stock.
     if (data.status === 'completed') {
-      const completed = await prisma.$transaction(async (tx) => {
+      const completed = await prisma.$transaction(async (tx: any) => {
         // 1. Re-read the draw inside the transaction with participants.
         const drawRecord = await tx.draw.findUnique({
           where: { id },

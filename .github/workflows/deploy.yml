@@ -62,6 +62,8 @@ jobs:
         # Explicit generation so the pipeline never relies on
         # postinstall alone (--ignore-scripts, NODE_ENV, etc.).
         run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://user:pass@localhost:5432/db
 
       - name: Build backend
         working-directory: ./server

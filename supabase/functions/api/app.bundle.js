@@ -3028,7 +3028,11 @@ total: d,
 registeredToday: f,
 active: n
 },
-prizes: { total: G, available: te, claimed: Math.max(0, G - te) },
+prizes: {
+total: G,
+available: te,
+claimed: Math.max(0, G - te)
+},
 queue: { waiting: p, ready: y, served: w },
 winners: {
 today: S,

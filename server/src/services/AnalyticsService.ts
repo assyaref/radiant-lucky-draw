@@ -87,7 +87,11 @@ export class AnalyticsService {
           registeredToday,
           active: queueLength,
         },
-        prizes: { total: prizeTotal, available: prizeAvailable, claimed: Math.max(0, prizeTotal - prizeAvailable) },
+        prizes: {
+          total: prizeTotal,
+          available: prizeAvailable,
+          claimed: Math.max(0, prizeTotal - prizeAvailable),
+        },
         queue: { waiting: queueWaiting, ready: queueReady, served: queueServed },
         winners: {
           today: winnersToday,
@@ -105,7 +109,7 @@ export class AnalyticsService {
 
     // Real total prize value from winner records (sum of awarded prize values).
     const winners = await prisma.winner.findMany({ where: { deletedAt: null } });
-    const totalPrizeValue = winners.reduce((sum, w) => sum + (w.prizeValue || 0), 0);
+    const totalPrizeValue = winners.reduce((sum: number, w: any) => sum + (w.prizeValue || 0), 0);
 
     // Real top prizes by number of awards.
     const awardCountByPrize = new Map<string, number>();

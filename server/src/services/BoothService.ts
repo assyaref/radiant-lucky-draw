@@ -261,7 +261,7 @@ export class BoothService {
     }
 
     try {
-      const result = await prisma.$transaction(async (tx) => {
+      const result = await prisma.$transaction(async (tx: any) => {
         // 1. Fetch all eligible prizes (active, in stock) inside the transaction.
         const eligiblePrizes = await tx.prize.findMany({
           where: {

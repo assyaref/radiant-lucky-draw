@@ -128,7 +128,7 @@ export class ParticipantRepository extends PrismaRepository<Participant> {
     logger.info('[DeleteCascade] START', { participantId: id });
 
     return prisma
-      .$transaction(async (tx) => {
+      .$transaction(async (tx: any) => {
         logger.info('[DeleteCascade] TX findUnique', { participantId: id });
         const participant = await tx.participant.findUnique({ where: { id } });
         if (!participant || participant.deletedAt) {

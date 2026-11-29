@@ -76,22 +76,10 @@ export class QueueRepository extends PrismaRepository<QueueEntry> {
    * Returns the claimed entry (with its participant) or null if the queue is empty.
    */
   async callNextAtomic(): Promise<QueueEntry | null> {
-    return prisma.$transaction(async (tx) => {
+    return prisma.$transaction(async (tx: any) => {
       // Lock the oldest waiting entry, skipping rows already locked by other
       // concurrent transactions. This is the core concurrency guard.
-      const next = await tx.$queryRawUnsafe<
-        Array<{
-          id: string;
-          participant_id: string;
-          participant_name: string;
-          queue_number: string;
-          status: string;
-          called_at: Date | null;
-          completed_at: Date | null;
-          draw_id: string | null;
-          created_at: Date;
-        }>
-      >(
+      const next = (await tx.$queryRawUnsafe(
         `SELECT id, participant_id, participant_name, queue_number, status,
                 called_at, completed_at, draw_id, created_at
          FROM queue_entries
@@ -99,7 +87,17 @@ export class QueueRepository extends PrismaRepository<QueueEntry> {
          ORDER BY created_at ASC
          FOR UPDATE SKIP LOCKED
          LIMIT 1`,
-      );
+      )) as Array<{
+        id: string;
+        participant_id: string;
+        participant_name: string;
+        queue_number: string;
+        status: string;
+        called_at: Date | null;
+        completed_at: Date | null;
+        draw_id: string | null;
+        created_at: Date;
+      }>;
 
       if (!next || next.length === 0) return null;
 

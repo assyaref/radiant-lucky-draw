@@ -56,6 +56,15 @@ export class PrizeRepository extends PrismaRepository<Prize> {
     return prismaData;
   }
 
+  async deleteMany(ids: string[]): Promise<number> {
+    if (ids.length === 0) return 0;
+    const result = await this.model.updateMany({
+      where: { id: { in: ids }, deletedAt: null },
+      data: { deletedAt: new Date() },
+    });
+    return result.count;
+  }
+
   async findActive(eventId?: string | null): Promise<Prize[]> {
     const where: any = { isActive: true, remaining: { gt: 0 }, deletedAt: null };
     if (eventId !== undefined) where.eventId = eventId ?? null;

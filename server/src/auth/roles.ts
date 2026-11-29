@@ -45,6 +45,7 @@ export const PERMISSIONS = {
   // Prizes
   PRIZE_READ: 'prize:read',
   PRIZE_WRITE: 'prize:write',
+  PRIZE_DELETE: 'prize:delete',
 
   // Participants
   PARTICIPANT_READ: 'participant:read',

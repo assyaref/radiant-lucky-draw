@@ -108,7 +108,7 @@ interface PrizeFormData {
 const DEFAULT_PRIZE_FORM: PrizeFormData = {
   name: '',
   description: '',
-  value: 0,
+  value: 1,
   currency: 'IDR',
   quantity: 1,
   imageUrl: '',
@@ -761,11 +761,11 @@ export default function NameSpinPage() {
                         <span className="text-xs text-dark-text-tertiary">Nilai</span>
                         <input
                           type="number"
-                          min="0"
+                          min="1"
                           className={inputCls}
                           value={prizeForm.value}
                           onChange={(e) =>
-                            setPrizeForm({ ...prizeForm, value: parseInt(e.target.value) || 0 })
+                            setPrizeForm({ ...prizeForm, value: parseInt(e.target.value, 10) || 1 })
                           }
                         />
                       </label>

@@ -4,7 +4,13 @@
 
 import { PrizeRepository } from '../repositories';
 import { NotFoundError } from '../utils';
-import type { CreatePrizeRequest, UpdatePrizeRequest, PrizeResponse } from '../dto';
+import type { Prize } from '../entities';
+import type {
+  CreatePrizeRequest,
+  UpdatePrizeRequest,
+  PrizeResponse,
+  BulkDeletePrizesResponse,
+} from '../dto';
 
 export class PrizeService {
   constructor(private prizeRepository: PrizeRepository) {}
@@ -38,7 +44,14 @@ export class PrizeService {
   }
 
   async update(id: string, data: UpdatePrizeRequest): Promise<PrizeResponse> {
-    const updateData = { ...data, updatedAt: new Date().toISOString() };
+    const updateData: Partial<Prize> = { ...data, updatedAt: new Date().toISOString() };
+    if (data.quantity !== undefined) {
+      const current = await this.prizeRepository.findById(id);
+      if (current) {
+        const claimed = Math.max(0, current.quantity - current.remaining);
+        updateData.remaining = Math.max(0, data.quantity - claimed);
+      }
+    }
     const prize = await this.prizeRepository.update(id, updateData);
     if (!prize) throw new NotFoundError('Prize', id);
     return this.toResponse(prize);
@@ -47,6 +60,12 @@ export class PrizeService {
   async delete(id: string): Promise<void> {
     const deleted = await this.prizeRepository.delete(id);
     if (!deleted) throw new NotFoundError('Prize', id);
+  }
+
+  async deleteMany(ids: string[]): Promise<BulkDeletePrizesResponse> {
+    const uniqueIds = [...new Set(ids)];
+    const deleted = await this.prizeRepository.deleteMany(uniqueIds);
+    return { deleted, skipped: uniqueIds.length - deleted };
   }
 
   private toResponse(p: any): PrizeResponse {

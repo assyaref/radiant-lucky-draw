@@ -34,3 +34,12 @@ export const updatePrizeSchema = z.object({
     isActive: z.boolean().optional(),
   }),
 });
+
+export const bulkDeletePrizesSchema = z.object({
+  body: z.object({
+    ids: z
+      .array(z.string().uuid('ID hadiah tidak valid'))
+      .min(1, 'Pilih minimal satu hadiah')
+      .max(100, 'Maksimal 100 hadiah sekali hapus'),
+  }),
+});

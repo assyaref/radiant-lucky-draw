@@ -6,6 +6,7 @@
 //   - Add prize
 //   - Edit prize
 //   - Delete prize
+//   - Delete selected prizes in bulk (Super Admin only)
 //   - Upload prize photo
 //   - Set stock (quantity)
 //   - Set probability
@@ -27,6 +28,7 @@ import {
 } from 'react-icons/hi2';
 
 import { prizeApi, type Prize } from '@/api/prize';
+import { useAuth, ROLES } from '@features/auth';
 import { normalizeImageUrl, parsePrizesFromExcel, downloadPrizeTemplate } from '@/utils';
 
 const tierColors: Record<string, string> = {
@@ -72,6 +74,9 @@ const emptyForm: PrizeFormState = {
 };
 
 export default function PrizesPage() {
+  const { user: me } = useAuth();
+  const isSuperAdmin = me?.role === ROLES.SUPER_ADMIN;
+
   const [prizes, setPrizes] = useState<Prize[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -87,6 +92,9 @@ export default function PrizesPage() {
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Prize | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importNote, setImportNote] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -245,7 +253,49 @@ export default function PrizesPage() {
     }
   }, [deleteTarget, load]);
 
+  const toggleSelected = useCallback((id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((selected) => selected !== id) : [...prev, id],
+    );
+  }, []);
+
+  const toggleAllVisible = useCallback(() => {
+    setSelectedIds((prev) => {
+      const visibleIds = prizes.map((p) => p.id);
+      const allSelected = visibleIds.length > 0 && visibleIds.every((id) => prev.includes(id));
+      return allSelected
+        ? prev.filter((id) => !visibleIds.includes(id))
+        : [...new Set([...prev, ...visibleIds])];
+    });
+  }, [prizes]);
+
+  const handleBulkDelete = useCallback(async () => {
+    if (selectedIds.length === 0) return;
+    setBulkDeleting(true);
+    setError('');
+    try {
+      const res = await prizeApi.bulkRemove(selectedIds);
+      const deleted = res.data?.deleted ?? selectedIds.length;
+      const skipped = res.data?.skipped ?? 0;
+      setSelectedIds([]);
+      setBulkDeleteOpen(false);
+      setImportNote(
+        skipped > 0
+          ? `Berhasil menghapus ${deleted} hadiah, ${skipped} dilewati (sudah dihapus).`
+          : `Berhasil menghapus ${deleted} hadiah.`,
+      );
+      await load();
+    } catch (err: any) {
+      setError(err?.message ?? 'Gagal menghapus hadiah terpilih');
+    } finally {
+      setBulkDeleting(false);
+    }
+  }, [selectedIds, load]);
+
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const colSpan = isSuperAdmin ? 8 : 7;
+  const allVisibleSelected = prizes.length > 0 && prizes.every((p) => selectedIds.includes(p.id));
+  const selectedNames = prizes.filter((p) => selectedIds.includes(p.id)).map((p) => p.name);
 
   return (
     <div className="space-y-6">
@@ -305,6 +355,7 @@ export default function PrizesPage() {
           onChange={(e) => {
             setSearch(e.target.value);
             setPage(1);
+            setSelectedIds([]);
           }}
           placeholder="Cari nama hadiah..."
           className="w-full pl-10 pr-4 py-2 rounded-lg bg-dark-surface-secondary border border-dark-border text-white placeholder-dark-text-tertiary outline-none focus:border-primary-500/50 transition-colors text-sm"
@@ -323,12 +374,45 @@ export default function PrizesPage() {
         </div>
       )}
 
+      {isSuperAdmin && selectedIds.length > 0 && (
+        <div className="flex items-center justify-between px-4 py-3 rounded-xl border border-primary-500/30 bg-primary-500/10">
+          <p className="text-sm text-primary-300">{selectedIds.length} hadiah dipilih</p>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setSelectedIds([])}
+              className="px-3 py-1.5 rounded-lg text-sm text-dark-text-secondary hover:text-white hover:bg-dark-surface-tertiary transition-colors"
+            >
+              Batalkan pilihan
+            </button>
+            <button
+              onClick={() => setBulkDeleteOpen(true)}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-danger-500/20 text-danger-300 hover:bg-danger-500/30 transition-colors text-sm font-medium"
+            >
+              <HiOutlineTrash className="w-4 h-4" />
+              Hapus Terpilih
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Table */}
       <div className="rounded-xl border border-dark-border bg-dark-surface-secondary overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr className="border-b border-dark-border">
+                {isSuperAdmin && (
+                  <th className="text-left px-4 py-3 text-xs font-medium text-dark-text-tertiary uppercase tracking-wider">
+                    <input
+                      type="checkbox"
+                      checked={allVisibleSelected}
+                      onChange={toggleAllVisible}
+                      disabled={prizes.length === 0}
+                      aria-label="Pilih semua hadiah di halaman ini"
+                      className="w-4 h-4 accent-primary-500 cursor-pointer disabled:opacity-40"
+                    />
+                  </th>
+                )}
                 <th className="text-left px-4 py-3 text-xs font-medium text-dark-text-tertiary uppercase tracking-wider">
                   Foto
                 </th>
@@ -356,7 +440,7 @@ export default function PrizesPage() {
               {loading ? (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={colSpan}
                     className="px-4 py-10 text-center text-dark-text-tertiary text-sm"
                   >
                     Memuat data...
@@ -365,7 +449,7 @@ export default function PrizesPage() {
               ) : prizes.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={colSpan}
                     className="px-4 py-10 text-center text-dark-text-tertiary text-sm"
                   >
                     Belum ada hadiah. Klik "Tambah Hadiah" untuk menambahkan.
@@ -380,6 +464,17 @@ export default function PrizesPage() {
                     transition={{ delay: i * 0.03 }}
                     className="hover:bg-dark-surface-tertiary/50 transition-colors"
                   >
+                    {isSuperAdmin && (
+                      <td className="px-4 py-3">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(p.id)}
+                          onChange={() => toggleSelected(p.id)}
+                          aria-label={`Pilih hadiah ${p.name}`}
+                          className="w-4 h-4 accent-primary-500 cursor-pointer"
+                        />
+                      </td>
+                    )}
                     <td className="px-4 py-3">
                       {p.imageUrl ? (
                         <img
@@ -452,14 +547,20 @@ export default function PrizesPage() {
           </p>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setPage(Math.max(1, page - 1))}
+              onClick={() => {
+                setPage(Math.max(1, page - 1));
+                setSelectedIds([]);
+              }}
               disabled={page === 1}
               className="p-1.5 rounded-lg text-dark-text-tertiary hover:text-white hover:bg-dark-surface-tertiary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
               <HiOutlineChevronLeft className="w-4 h-4" />
             </button>
             <button
-              onClick={() => setPage(Math.min(totalPages, page + 1))}
+              onClick={() => {
+                setPage(Math.min(totalPages, page + 1));
+                setSelectedIds([]);
+              }}
               disabled={page === totalPages}
               className="p-1.5 rounded-lg text-dark-text-tertiary hover:text-white hover:bg-dark-surface-tertiary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
@@ -673,6 +774,61 @@ export default function PrizesPage() {
                   className="px-6 py-2 rounded-lg bg-danger-500 text-white hover:bg-danger-400 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {deleting ? 'Menghapus...' : 'Hapus'}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Bulk Delete Confirmation Modal (Super Admin) */}
+      <AnimatePresence>
+        {bulkDeleteOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+            onClick={() => setBulkDeleteOpen(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="w-full max-w-md rounded-2xl border border-dark-border bg-dark-surface-secondary p-6 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h2 className="text-lg font-semibold text-white mb-2">
+                Hapus {selectedIds.length} Hadiah
+              </h2>
+              <p className="text-sm text-dark-text-secondary mb-3">
+                Hadiah berikut akan dihapus. Tindakan ini tidak dapat dibatalkan.
+              </p>
+              {selectedNames.length > 0 && (
+                <ul className="mb-6 max-h-40 overflow-y-auto space-y-1 rounded-lg bg-dark-surface-tertiary p-3 text-sm text-dark-text-secondary">
+                  {selectedNames.slice(0, 5).map((name, index) => (
+                    <li key={`${name}-${index}`}>• {name}</li>
+                  ))}
+                  {selectedNames.length > 5 && (
+                    <li className="text-dark-text-tertiary">
+                      • dan {selectedNames.length - 5} hadiah lainnya
+                    </li>
+                  )}
+                </ul>
+              )}
+              <div className="flex justify-end gap-3">
+                <button
+                  onClick={() => setBulkDeleteOpen(false)}
+                  className="px-4 py-2 rounded-lg bg-dark-surface-tertiary text-dark-text-secondary hover:text-white transition-colors text-sm"
+                >
+                  Batal
+                </button>
+                <button
+                  onClick={handleBulkDelete}
+                  disabled={bulkDeleting}
+                  className="px-6 py-2 rounded-lg bg-danger-500 text-white hover:bg-danger-400 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {bulkDeleting ? 'Menghapus...' : `Hapus ${selectedIds.length} Hadiah`}
                 </button>
               </div>
             </motion.div>

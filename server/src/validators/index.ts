@@ -5,7 +5,7 @@
 export { loginSchema, registerSchema, refreshSchema, revokeSessionSchema } from './auth.validator';
 
 export { createParticipantSchema, updateParticipantSchema } from './participant.validator';
-export { createPrizeSchema, updatePrizeSchema } from './prize.validator';
+export { createPrizeSchema, updatePrizeSchema, bulkDeletePrizesSchema } from './prize.validator';
 export { createDrawSchema, updateDrawStatusSchema } from './draw.validator';
 export { updateSettingsSchema } from './settings.validator';
 export {

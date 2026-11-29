@@ -347,7 +347,7 @@ export class BoothService {
           prizeName: result.prizeRecord.name,
           prizeImageUrl: result.prizeRecord.imageUrl ?? undefined,
           prizeTier: result.prizeRecord.tier,
-          remainingStock: result.prizeRecord.remaining - 1,
+          remainingStock: result.prizeRecord.remaining,
         });
       }
 
@@ -359,7 +359,7 @@ export class BoothService {
         prizeName: result.prizeRecord.name,
         prizeImageUrl: result.prizeRecord.imageUrl ?? undefined,
         prizeTier: result.prizeRecord.tier,
-        remainingStock: result.prizeRecord.remaining - 1,
+        remainingStock: result.prizeRecord.remaining,
         timestamp: new Date().toISOString(),
       };
     } catch (error) {

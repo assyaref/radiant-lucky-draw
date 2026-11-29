@@ -4,9 +4,10 @@
 
 import { Router } from 'express';
 import { PrizeController } from '../controllers';
-import { createAuthenticate, validate } from '../middlewares';
+import { createAuthenticate, requirePermission, validate } from '../middlewares';
 import { TokenService } from '../services';
-import { createPrizeSchema, updatePrizeSchema } from '../validators';
+import { PERMISSIONS } from '../auth';
+import { createPrizeSchema, updatePrizeSchema, bulkDeletePrizesSchema } from '../validators';
 
 export function createPrizeRoutes(
   prizeController: PrizeController,
@@ -22,6 +23,12 @@ export function createPrizeRoutes(
   router.get('/:id', prizeController.findById);
   router.post('/', validate({ body: createPrizeSchema.shape.body }), prizeController.create);
   router.put('/:id', validate({ body: updatePrizeSchema.shape.body }), prizeController.update);
+  router.delete(
+    '/bulk',
+    requirePermission(PERMISSIONS.PRIZE_DELETE),
+    validate({ body: bulkDeletePrizesSchema.shape.body }),
+    prizeController.deleteMany,
+  );
   router.delete('/:id', prizeController.delete);
 
   return router;

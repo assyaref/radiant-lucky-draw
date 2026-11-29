@@ -87,6 +87,12 @@ export const prizeApi = {
 
   /** Delete a prize */
   remove: (id: string) => api.delete<ApiEnvelope<{ id: string }>>(`/prizes/${id}`),
+
+  /** Delete multiple selected prizes (Super Admin only) */
+  bulkRemove: (ids: string[]) =>
+    api.delete<ApiEnvelope<{ deleted: number; skipped: number; message: string }>>('/prizes/bulk', {
+      ids,
+    }),
 };
 
 export default prizeApi;

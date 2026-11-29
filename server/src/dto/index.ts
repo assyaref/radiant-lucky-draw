@@ -21,7 +21,13 @@ export type {
   ParticipantResponse,
 } from './participant.dto';
 
-export type { CreatePrizeRequest, UpdatePrizeRequest, PrizeResponse } from './prize.dto';
+export type {
+  CreatePrizeRequest,
+  UpdatePrizeRequest,
+  PrizeResponse,
+  BulkDeletePrizesRequest,
+  BulkDeletePrizesResponse,
+} from './prize.dto';
 
 export type { CreateDrawRequest, UpdateDrawStatusRequest, DrawResponse } from './draw.dto';
 

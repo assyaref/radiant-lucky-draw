@@ -64,4 +64,13 @@ export class PrizeController {
       next(error);
     }
   };
+
+  deleteMany = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const result = await this.prizeService.deleteMany(req.body.ids);
+      sendSuccess(res, { ...result, message: 'Selected prizes deleted successfully' });
+    } catch (error) {
+      next(error);
+    }
+  };
 }

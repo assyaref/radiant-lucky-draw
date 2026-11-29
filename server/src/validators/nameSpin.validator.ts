@@ -13,9 +13,14 @@ export const nameSpinSchema = z.object({
       randomPrize: z.boolean().optional(),
       prizeList: z.array(z.string().max(200, 'Nama hadiah maksimal 200 karakter')).optional(),
       displayMode: z.enum(['single', 'dual', 'prize']).optional(),
+      eventId: z.string().uuid('ID event tidak valid').optional(),
     })
-    .refine((b) => b.displayMode === 'prize' || b.names.length >= 2, {
-      message: 'Masukkan minimal 2 nama',
-      path: ['names'],
-    }),
+    .refine(
+      (b) =>
+        b.displayMode === 'prize' || b.names.filter((name) => name.trim().length > 0).length >= 2,
+      {
+        message: 'Masukkan minimal 2 nama',
+        path: ['names'],
+      },
+    ),
 });

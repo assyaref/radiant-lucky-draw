@@ -35,6 +35,7 @@ export const PERMISSIONS = {
   DRAW_EXECUTE: 'draw:execute',
   PRIZE_READ: 'prize:read',
   PRIZE_WRITE: 'prize:write',
+  PRIZE_DELETE: 'prize:delete',
   PARTICIPANT_READ: 'participant:read',
   PARTICIPANT_WRITE: 'participant:write',
   QUEUE_READ: 'queue:read',

@@ -29,6 +29,15 @@ export interface UpdatePrizeRequest {
   isActive?: boolean;
 }
 
+export interface BulkDeletePrizesRequest {
+  ids: string[];
+}
+
+export interface BulkDeletePrizesResponse {
+  deleted: number;
+  skipped: number;
+}
+
 export interface PrizeResponse {
   id: string;
   eventId?: string | null;

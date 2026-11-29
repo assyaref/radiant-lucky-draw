@@ -72,20 +72,34 @@ async function fetchParticipants(): Promise<Participant[]> {
 }
 
 export function useSpin() {
-  const spinStore = useSpinStore();
-
   // Local participants state
   const [participants, setParticipants] = useState<Participant[]>([]);
 
-  // Derived state from spinStore
-  const { mode, segments, isSpinning, result, history, error, config } = spinStore;
+  const mode = useSpinStore((s) => s.mode);
+  const segments = useSpinStore((s) => s.segments);
+  const isSpinning = useSpinStore((s) => s.isSpinning);
+  const result = useSpinStore((s) => s.result);
+  const history = useSpinStore((s) => s.history);
+  const error = useSpinStore((s) => s.error);
+  const config = useSpinStore((s) => s.config);
+  const setSegments = useSpinStore((s) => s.setSegments);
+  const setError = useSpinStore((s) => s.setError);
+  const spin = useSpinStore((s) => s.spin);
+  const reset = useSpinStore((s) => s.reset);
+  const clearResultAction = useSpinStore((s) => s.clearResult);
+  const setMode = useSpinStore((s) => s.setMode);
+  const addSegment = useSpinStore((s) => s.addSegment);
+  const removeSegment = useSpinStore((s) => s.removeSegment);
+  const clearSegments = useSpinStore((s) => s.clearSegments);
 
   // Load participants for name mode
   useEffect(() => {
     if (mode === 'name' && participants.length === 0) {
+      let cancelled = false;
       fetchParticipants().then((ps) => {
+        if (cancelled) return;
         setParticipants(ps);
-        spinStore.setSegments(
+        setSegments(
           ps.map((p) => ({
             id: p.id,
             label: p.fullName,
@@ -95,13 +109,16 @@ export function useSpin() {
           })),
         );
       });
+      return () => {
+        cancelled = true;
+      };
     }
-  }, [mode, participants.length, spinStore]);
+  }, [mode, participants.length, setSegments]);
 
   // Sync segments when mode changes
   useEffect(() => {
     if (mode === 'name' && participants.length > 0) {
-      spinStore.setSegments(
+      setSegments(
         participants.map((p) => ({
           id: p.id,
           label: p.fullName,
@@ -111,7 +128,7 @@ export function useSpin() {
         })),
       );
     }
-  }, [mode, participants, spinStore]);
+  }, [mode, participants, setSegments]);
 
   /**
    * Spin the prize wheel.
@@ -119,15 +136,14 @@ export function useSpin() {
    */
   const spinPrize = useCallback(
     (seed?: number) => {
-      const currentSegments = spinStore.segments;
-      if (currentSegments.length === 0) {
-        spinStore.setError('No prizes available for spinning');
+      if (segments.length === 0) {
+        setError('No prizes available for spinning');
         return null;
       }
       useSpinStore.setState({ isSpinning: true, error: null });
-      return spinStore.spin(seed);
+      return spin(seed);
     },
-    [spinStore],
+    [segments, setError, spin],
   );
 
   /**
@@ -136,39 +152,38 @@ export function useSpin() {
    */
   const spinName = useCallback(
     (seed?: number) => {
-      const currentSegments = spinStore.segments;
-      if (currentSegments.length === 0) {
-        spinStore.setError('No participants available for spinning');
+      if (segments.length === 0) {
+        setError('No participants available for spinning');
         return null;
       }
       useSpinStore.setState({ isSpinning: true, error: null });
-      return spinStore.spin(seed);
+      return spin(seed);
     },
-    [spinStore],
+    [segments, setError, spin],
   );
 
   /**
    * Reset the spin state.
    */
   const resetSpin = useCallback(() => {
-    spinStore.reset();
-  }, [spinStore]);
+    reset();
+  }, [reset]);
 
   /**
    * Clear the current result.
    */
   const clearResult = useCallback(() => {
-    spinStore.clearResult();
-  }, [spinStore]);
+    clearResultAction();
+  }, [clearResultAction]);
 
   /**
    * Set the spin mode.
    */
   const setSpinMode = useCallback(
     (mode: 'prize' | 'name') => {
-      spinStore.setMode(mode);
+      setMode(mode);
     },
-    [spinStore],
+    [setMode],
   );
 
   // Memoized result with typed fields
@@ -206,9 +221,9 @@ export function useSpin() {
     resetSpin,
     clearResult,
     setSpinMode,
-    setSegments: spinStore.setSegments,
-    addSegment: spinStore.addSegment,
-    removeSegment: spinStore.removeSegment,
-    clearSegments: spinStore.clearSegments,
+    setSegments,
+    addSegment,
+    removeSegment,
+    clearSegments,
   };
 }

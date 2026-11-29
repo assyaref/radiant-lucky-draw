@@ -740,7 +740,7 @@ export function NameSpinWheel({
     const innerTo = isDualSpin
       ? planTarget(
           innerFrom,
-          spin.prizeWinnerSegment ?? 0,
+          spin.prizeSegment ?? spin.prizeWinnerSegment ?? 0,
           prizeSegRef.current.length,
           spin.spinId,
           spin.durationMs,

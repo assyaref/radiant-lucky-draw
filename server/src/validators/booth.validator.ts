@@ -30,6 +30,7 @@ export const createBoothParticipantSchema = z.object({
         ]),
       )
       .optional(),
+    eventId: z.string().uuid('ID event tidak valid').optional(),
   }),
 });
 

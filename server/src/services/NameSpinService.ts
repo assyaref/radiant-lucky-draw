@@ -258,29 +258,32 @@ export class NameSpinService {
       segments[winnerSegment] = winnerName;
     }
 
-    let winnerId: string | null = null;
+    const { winnerId } = await prisma.$transaction(async (tx: any) => {
+      if (!prizeId) return { winnerId: null as string | null };
 
-    if (prizeId) {
-      const updatedPrize = await this.prizeRepository.decrementRemaining(prizeId);
-      if (!updatedPrize) {
+      const stockUpdate = await tx.prize.updateMany({
+        where: { id: prizeId, remaining: { gt: 0 }, deletedAt: null },
+        data: { remaining: { decrement: 1 } },
+      });
+      if (stockUpdate.count === 0) {
         throw new ValidationError('Stok hadiah sudah habis, silakan pilih hadiah lain');
       }
 
-      const winnerRecord = await prisma.winner.create({
+      const winnerRecord = await tx.winner.create({
         data: {
           id: randomUUID(),
           eventId: data.eventId ?? null,
           drawId: null,
           participantId: null,
-          prizeId: prizeId,
+          prizeId,
           prizeTier: prizeTier ?? 'standard',
           prizeValue: selectedPrize?.value ?? 0,
           claimStatus: 'unclaimed',
           announcedAt: new Date(),
         },
       });
-      winnerId = winnerRecord.id;
-    }
+      return { winnerId: winnerRecord.id as string | null };
+    });
 
     const result: NameSpinResult = {
       spinId: randomUUID(),

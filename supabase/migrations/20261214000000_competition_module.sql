@@ -177,3 +177,15 @@ create table if not exists scoreboard_displays (
 );
 create index if not exists scoreboard_displays_competition_id_idx on scoreboard_displays(competition_id);
 create index if not exists scoreboard_displays_deleted_at_idx on scoreboard_displays(deleted_at);
+
+-- ─── Row Level Security (project convention: enabled, no policies) ──
+-- Anon key gets nothing; all access goes through the Edge Function
+-- connecting as the postgres/service role. See SUPABASE_MIGRATION.md.
+alter table competitions enable row level security;
+alter table competition_courts enable row level security;
+alter table competition_teams enable row level security;
+alter table competition_participants enable row level security;
+alter table competition_matches enable row level security;
+alter table match_score_events enable row level security;
+alter table judge_scores enable row level security;
+alter table scoreboard_displays enable row level security;

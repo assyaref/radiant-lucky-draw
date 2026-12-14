@@ -50,7 +50,12 @@ export class CompetitionController {
   };
 
   createCourt = async (req: Request, res: Response) => {
-    sendSuccess(res, await this.service.createCourt(req.params.id, req.body, userId(req)), undefined, 201);
+    sendSuccess(
+      res,
+      await this.service.createCourt(req.params.id, req.body, userId(req)),
+      undefined,
+      201,
+    );
   };
 
   deleteCourt = async (req: Request, res: Response) => {
@@ -64,11 +69,19 @@ export class CompetitionController {
   };
 
   createTeam = async (req: Request, res: Response) => {
-    sendSuccess(res, await this.service.createTeam(req.params.id, req.body, userId(req)), undefined, 201);
+    sendSuccess(
+      res,
+      await this.service.createTeam(req.params.id, req.body, userId(req)),
+      undefined,
+      201,
+    );
   };
 
   updateTeam = async (req: Request, res: Response) => {
-    sendSuccess(res, await this.service.updateTeam(req.params.id, req.params.teamId, req.body, userId(req)));
+    sendSuccess(
+      res,
+      await this.service.updateTeam(req.params.id, req.params.teamId, req.body, userId(req)),
+    );
   };
 
   deleteTeam = async (req: Request, res: Response) => {
@@ -82,11 +95,24 @@ export class CompetitionController {
   };
 
   createParticipant = async (req: Request, res: Response) => {
-    sendSuccess(res, await this.service.createParticipant(req.params.id, req.body, userId(req)), undefined, 201);
+    sendSuccess(
+      res,
+      await this.service.createParticipant(req.params.id, req.body, userId(req)),
+      undefined,
+      201,
+    );
   };
 
   updateParticipant = async (req: Request, res: Response) => {
-    sendSuccess(res, await this.service.updateParticipant(req.params.id, req.params.participantId, req.body, userId(req)));
+    sendSuccess(
+      res,
+      await this.service.updateParticipant(
+        req.params.id,
+        req.params.participantId,
+        req.body,
+        userId(req),
+      ),
+    );
   };
 
   deleteParticipant = async (req: Request, res: Response) => {
@@ -108,12 +134,22 @@ export class CompetitionController {
   };
 
   createMatch = async (req: Request, res: Response) => {
-    sendSuccess(res, await this.service.createMatch(req.params.id, req.body, userId(req)), undefined, 201);
+    sendSuccess(
+      res,
+      await this.service.createMatch(req.params.id, req.body, userId(req)),
+      undefined,
+      201,
+    );
   };
 
   generateFixtures = async (req: Request, res: Response) => {
     const { format, force } = req.body ?? {};
-    sendSuccess(res, await this.service.generateFixtures(req.params.id, format, userId(req), !!force), undefined, 201);
+    sendSuccess(
+      res,
+      await this.service.generateFixtures(req.params.id, format, userId(req), !!force),
+      undefined,
+      201,
+    );
   };
 
   getMatch = async (req: Request, res: Response) => {
@@ -150,7 +186,10 @@ export class CompetitionController {
   };
 
   finishMatch = async (req: Request, res: Response) => {
-    sendSuccess(res, await this.service.finishMatch(req.params.matchId, req.body?.winnerSide ?? null, userId(req)));
+    sendSuccess(
+      res,
+      await this.service.finishMatch(req.params.matchId, req.body?.winnerSide ?? null, userId(req)),
+    );
   };
 
   timer = async (req: Request, res: Response) => {
@@ -177,11 +216,19 @@ export class CompetitionController {
   };
 
   createDisplay = async (req: Request, res: Response) => {
-    sendSuccess(res, await this.service.createDisplay(req.params.id, req.body, userId(req)), undefined, 201);
+    sendSuccess(
+      res,
+      await this.service.createDisplay(req.params.id, req.body, userId(req)),
+      undefined,
+      201,
+    );
   };
 
   updateDisplay = async (req: Request, res: Response) => {
-    sendSuccess(res, await this.service.updateDisplay(req.params.id, req.params.displayId, req.body, userId(req)));
+    sendSuccess(
+      res,
+      await this.service.updateDisplay(req.params.id, req.params.displayId, req.body, userId(req)),
+    );
   };
 
   deleteDisplay = async (req: Request, res: Response) => {

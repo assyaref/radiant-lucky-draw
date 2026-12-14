@@ -54,7 +54,16 @@ const FORMATS = [
 ];
 const COMP_STATUSES = ['draft', 'registration', 'ongoing', 'completed', 'cancelled'];
 const MATCH_STATUSES = ['scheduled', 'ready', 'live', 'paused', 'finished', 'cancelled'];
-const FUTSAL_TYPES = ['goal', 'penalty_goal', 'foul', 'timeout', 'period_end', 'shootout_goal', 'shootout_miss', 'finish'];
+const FUTSAL_TYPES = [
+  'goal',
+  'penalty_goal',
+  'foul',
+  'timeout',
+  'period_end',
+  'shootout_goal',
+  'shootout_miss',
+  'finish',
+];
 const RALLY_TYPES = ['point', 'finish'];
 
 const plain = (v: any) => JSON.parse(JSON.stringify(v ?? null));
@@ -70,9 +79,7 @@ function sideLabel(match: any, side: 'A' | 'B'): string {
   const direct = side === 'A' ? match.sideALabel : match.sideBLabel;
   if (direct) return direct;
   const rel =
-    side === 'A'
-      ? match.teamA ?? match.participantA
-      : match.teamB ?? match.participantB;
+    side === 'A' ? (match.teamA ?? match.participantA) : (match.teamB ?? match.participantB);
   if (rel?.name) return rel.name;
   return 'TBD';
 }
@@ -122,7 +129,12 @@ export class CompetitionService {
     private realtimeService?: RealtimeService,
   ) {}
 
-  private async audit(userId: string | undefined, action: string, entityId: string, metadata?: any) {
+  private async audit(
+    userId: string | undefined,
+    action: string,
+    entityId: string,
+    metadata?: any,
+  ) {
     try {
       await this.auditService?.log({
         userId: userId ?? null,
@@ -184,7 +196,9 @@ export class CompetitionService {
   }
 
   // ─── Competitions CRUD ──────────────────────────────────────
-  async listCompetitions(params: { sportType?: string; status?: string; page?: number; limit?: number } = {}) {
+  async listCompetitions(
+    params: { sportType?: string; status?: string; page?: number; limit?: number } = {},
+  ) {
     const page = params.page ?? 1;
     const limit = params.limit ?? 50;
     const where: any = { deletedAt: null };
@@ -276,7 +290,21 @@ export class CompetitionService {
     assertEnum(data.status, COMP_STATUSES, 'status');
     assertEnum(data.mode, ['team', 'individual'], 'mode');
     const patch: any = {};
-    const fields = ['name','description','eventId','sportType','category','format','mode','status','venue','numCourts','logoUrl','bannerUrl','rules'] as const;
+    const fields = [
+      'name',
+      'description',
+      'eventId',
+      'sportType',
+      'category',
+      'format',
+      'mode',
+      'status',
+      'venue',
+      'numCourts',
+      'logoUrl',
+      'bannerUrl',
+      'rules',
+    ] as const;
     for (const f of fields) if (data[f] !== undefined) patch[f] = data[f];
     if (data.competitionDate !== undefined)
       patch.competitionDate = data.competitionDate ? new Date(data.competitionDate) : null;
@@ -316,7 +344,10 @@ export class CompetitionService {
     if (!court || court.competitionId !== competitionId || court.deletedAt) {
       throw new NotFoundError('Court', courtId);
     }
-    await prisma.competitionCourt.update({ where: { id: courtId }, data: { deletedAt: new Date() } });
+    await prisma.competitionCourt.update({
+      where: { id: courtId },
+      data: { deletedAt: new Date() },
+    });
     await this.audit(userId, 'DELETE', courtId, { competitionId });
   }
 
@@ -348,11 +379,17 @@ export class CompetitionService {
     return plain(team);
   }
 
-  async updateTeam(competitionId: string, teamId: string, data: Partial<CreateTeamRequest>, userId?: string) {
+  async updateTeam(
+    competitionId: string,
+    teamId: string,
+    data: Partial<CreateTeamRequest>,
+    userId?: string,
+  ) {
     const team = await prisma.competitionTeam.findUnique({ where: { id: teamId } });
-    if (!team || team.competitionId !== competitionId || team.deletedAt) throw new NotFoundError('Team', teamId);
+    if (!team || team.competitionId !== competitionId || team.deletedAt)
+      throw new NotFoundError('Team', teamId);
     const patch: any = {};
-    for (const f of ['name','department','logoUrl','captainName','status'] as const) {
+    for (const f of ['name', 'department', 'logoUrl', 'captainName', 'status'] as const) {
       if (data[f] !== undefined) patch[f] = data[f];
     }
     const updated = await prisma.competitionTeam.update({ where: { id: teamId }, data: patch });
@@ -362,7 +399,8 @@ export class CompetitionService {
 
   async deleteTeam(competitionId: string, teamId: string, userId?: string) {
     const team = await prisma.competitionTeam.findUnique({ where: { id: teamId } });
-    if (!team || team.competitionId !== competitionId || team.deletedAt) throw new NotFoundError('Team', teamId);
+    if (!team || team.competitionId !== competitionId || team.deletedAt)
+      throw new NotFoundError('Team', teamId);
     await prisma.competitionTeam.update({ where: { id: teamId }, data: { deletedAt: new Date() } });
     await this.audit(userId, 'DELETE', teamId, { competitionId });
   }
@@ -378,7 +416,11 @@ export class CompetitionService {
     return plain(rows);
   }
 
-  async createParticipant(competitionId: string, data: CreateCompetitionParticipantRequest, userId?: string) {
+  async createParticipant(
+    competitionId: string,
+    data: CreateCompetitionParticipantRequest,
+    userId?: string,
+  ) {
     await this.getCompetitionOrThrow(competitionId);
     if (!data.name?.trim()) throw new ValidationError('Participant name is required');
     if (data.teamId) {
@@ -402,22 +444,42 @@ export class CompetitionService {
     return plain(p);
   }
 
-  async updateParticipant(competitionId: string, participantId: string, data: Partial<CreateCompetitionParticipantRequest>, userId?: string) {
+  async updateParticipant(
+    competitionId: string,
+    participantId: string,
+    data: Partial<CreateCompetitionParticipantRequest>,
+    userId?: string,
+  ) {
     const p = await prisma.competitionParticipant.findUnique({ where: { id: participantId } });
-    if (!p || p.competitionId !== competitionId || p.deletedAt) throw new NotFoundError('Participant', participantId);
+    if (!p || p.competitionId !== competitionId || p.deletedAt)
+      throw new NotFoundError('Participant', participantId);
     const patch: any = {};
-    for (const f of ['name','department','gender','status','teamId','participantId'] as const) {
+    for (const f of [
+      'name',
+      'department',
+      'gender',
+      'status',
+      'teamId',
+      'participantId',
+    ] as const) {
       if (data[f] !== undefined) patch[f] = data[f];
     }
-    const updated = await prisma.competitionParticipant.update({ where: { id: participantId }, data: patch });
+    const updated = await prisma.competitionParticipant.update({
+      where: { id: participantId },
+      data: patch,
+    });
     await this.audit(userId, 'UPDATE', participantId, { competitionId });
     return plain(updated);
   }
 
   async deleteParticipant(competitionId: string, participantId: string, userId?: string) {
     const p = await prisma.competitionParticipant.findUnique({ where: { id: participantId } });
-    if (!p || p.competitionId !== competitionId || p.deletedAt) throw new NotFoundError('Participant', participantId);
-    await prisma.competitionParticipant.update({ where: { id: participantId }, data: { deletedAt: new Date() } });
+    if (!p || p.competitionId !== competitionId || p.deletedAt)
+      throw new NotFoundError('Participant', participantId);
+    await prisma.competitionParticipant.update({
+      where: { id: participantId },
+      data: { deletedAt: new Date() },
+    });
     await this.audit(userId, 'DELETE', participantId, { competitionId });
   }
 
@@ -430,7 +492,9 @@ export class CompetitionService {
       labelA = t?.name ?? null;
     }
     if (!labelA && data.participantAId) {
-      const p = await prisma.competitionParticipant.findUnique({ where: { id: data.participantAId } });
+      const p = await prisma.competitionParticipant.findUnique({
+        where: { id: data.participantAId },
+      });
       labelA = p?.name ?? null;
     }
     if (!labelB && data.teamBId) {
@@ -438,7 +502,9 @@ export class CompetitionService {
       labelB = t?.name ?? null;
     }
     if (!labelB && data.participantBId) {
-      const p = await prisma.competitionParticipant.findUnique({ where: { id: data.participantBId } });
+      const p = await prisma.competitionParticipant.findUnique({
+        where: { id: data.participantBId },
+      });
       labelB = p?.name ?? null;
     }
     return { labelA, labelB };
@@ -473,14 +539,16 @@ export class CompetitionService {
     return serializeMatch(match, this.rulesFor(comp), comp.sportType);
   }
 
-  async listMatches(params: {
-    competitionId?: string;
-    status?: string;
-    courtId?: string;
-    round?: number;
-    page?: number;
-    limit?: number;
-  } = {}) {
+  async listMatches(
+    params: {
+      competitionId?: string;
+      status?: string;
+      courtId?: string;
+      round?: number;
+      page?: number;
+      limit?: number;
+    } = {},
+  ) {
     const page = params.page ?? 1;
     const limit = Math.min(params.limit ?? 100, 500);
     const where: any = { deletedAt: null };
@@ -536,12 +604,27 @@ export class CompetitionService {
     };
   }
 
-  async updateMatch(matchId: string, data: Partial<CreateMatchRequest> & { status?: string }, userId?: string) {
+  async updateMatch(
+    matchId: string,
+    data: Partial<CreateMatchRequest> & { status?: string },
+    userId?: string,
+  ) {
     const match = await prisma.competitionMatch.findUnique({ where: { id: matchId } });
     if (!match || match.deletedAt) throw new NotFoundError('Match', matchId);
     assertEnum(data.status, MATCH_STATUSES, 'status');
     const patch: any = {};
-    for (const f of ['round','matchNumber','bracketLabel','courtId','teamAId','teamBId','participantAId','participantBId','operatorId','status'] as const) {
+    for (const f of [
+      'round',
+      'matchNumber',
+      'bracketLabel',
+      'courtId',
+      'teamAId',
+      'teamBId',
+      'participantAId',
+      'participantBId',
+      'operatorId',
+      'status',
+    ] as const) {
       if ((data as any)[f] !== undefined) patch[f] = (data as any)[f];
     }
     if (data.scheduledAt !== undefined)
@@ -556,7 +639,11 @@ export class CompetitionService {
       include: MATCH_INCLUDE,
     });
     await this.audit(userId, 'UPDATE', matchId, { status: data.status });
-    await this.broadcast('competition:match-updated', { matchId, status: updated.status, competitionId: updated.competitionId });
+    await this.broadcast('competition:match-updated', {
+      matchId,
+      status: updated.status,
+      competitionId: updated.competitionId,
+    });
     const comp = await this.getCompetitionOrThrow(updated.competitionId);
     return serializeMatch(updated, this.rulesFor(comp), comp.sportType);
   }
@@ -571,7 +658,9 @@ export class CompetitionService {
       where: { competitionId, deletedAt: null },
     });
     if (existing > 0 && !force) {
-      throw new ConflictError('Matches already exist for this competition. Pass force=true to regenerate.');
+      throw new ConflictError(
+        'Matches already exist for this competition. Pass force=true to regenerate.',
+      );
     }
 
     const isTeam = comp.mode !== 'individual';
@@ -585,7 +674,9 @@ export class CompetitionService {
           orderBy: { createdAt: 'asc' },
         });
     if (sourceRows.length < 2) {
-      throw new ValidationError(`At least 2 ${isTeam ? 'teams' : 'participants'} are required to generate fixtures`);
+      throw new ValidationError(
+        `At least 2 ${isTeam ? 'teams' : 'participants'} are required to generate fixtures`,
+      );
     }
     const ids: string[] = sourceRows.map((r: any) => r.id);
     const labelOf = new Map(sourceRows.map((r: any) => [r.id, r.name]));
@@ -607,8 +698,8 @@ export class CompetitionService {
           round: f.round,
           matchNumber: f.matchNumber,
           bracketLabel: bracketLabelFor(format, f, fixtures),
-          sideALabel: f.sideAId ? labelOf.get(f.sideAId) ?? null : null,
-          sideBLabel: f.sideBId ? labelOf.get(f.sideBId) ?? null : null,
+          sideALabel: f.sideAId ? (labelOf.get(f.sideAId) ?? null) : null,
+          sideBLabel: f.sideBId ? (labelOf.get(f.sideBId) ?? null) : null,
           state: initialState(comp.sportType as SportType),
         };
         if (isTeam) {
@@ -655,17 +746,27 @@ export class CompetitionService {
       return [...byNumber.values()];
     });
 
-    await this.audit(userId, 'CREATE', competitionId, { kind: 'fixtures', format, count: created.length });
-    await this.broadcast('competition:match-updated', { competitionId, action: 'fixtures-generated', count: created.length });
+    await this.audit(userId, 'CREATE', competitionId, {
+      kind: 'fixtures',
+      format,
+      count: created.length,
+    });
+    await this.broadcast('competition:match-updated', {
+      competitionId,
+      action: 'fixtures-generated',
+      count: created.length,
+    });
     return { generated: created.length, format, matches: plain(created) };
   }
 
   // ─── Scoring (event-sourced) ────────────────────────────────
   private validateScoreType(sport: string, type: string) {
     if (sport === 'futsal') {
-      if (!FUTSAL_TYPES.includes(type)) throw new ValidationError(`Event type '${type}' is not valid for futsal`);
+      if (!FUTSAL_TYPES.includes(type))
+        throw new ValidationError(`Event type '${type}' is not valid for futsal`);
     } else if (sport === 'table_tennis' || sport === 'badminton') {
-      if (!RALLY_TYPES.includes(type)) throw new ValidationError(`Event type '${type}' is not valid for ${sport}`);
+      if (!RALLY_TYPES.includes(type))
+        throw new ValidationError(`Event type '${type}' is not valid for ${sport}`);
     } else if (!type || type.length > 30) {
       throw new ValidationError('Custom event type must be 1–30 characters');
     }
@@ -739,7 +840,11 @@ export class CompetitionService {
         totalB: state.totalB,
         period: state.period,
         winnerSide: state.winner,
-        status: state.finished ? 'finished' : match.status === 'scheduled' || match.status === 'ready' ? 'live' : match.status,
+        status: state.finished
+          ? 'finished'
+          : match.status === 'scheduled' || match.status === 'ready'
+            ? 'live'
+            : match.status,
         startedAt: match.startedAt ?? new Date(),
       };
       if (state.finished) {
@@ -778,7 +883,8 @@ export class CompetitionService {
   private async advanceWinner(tx: any, match: any, winnerSide: 'A' | 'B') {
     if (!match.nextMatchId || !match.nextSlot) return;
     const next = await tx.competitionMatch.findUnique({ where: { id: match.nextMatchId } });
-    if (!next || next.deletedAt || next.status === 'finished' || next.status === 'cancelled') return;
+    if (!next || next.deletedAt || next.status === 'finished' || next.status === 'cancelled')
+      return;
     const w = this.winnerEntity(match, winnerSide);
     const data: any = {};
     if (match.nextSlot === 'A') {
@@ -791,10 +897,21 @@ export class CompetitionService {
     await tx.competitionMatch.update({ where: { id: match.nextMatchId }, data });
   }
 
-  private async clearAdvancedSlot(tx: any, match: any, winnerRef: { id: string | null; label: string }) {
+  private async clearAdvancedSlot(
+    tx: any,
+    match: any,
+    winnerRef: { id: string | null; label: string },
+  ) {
     if (!match.nextMatchId || !match.nextSlot) return;
     const next = await tx.competitionMatch.findUnique({ where: { id: match.nextMatchId } });
-    if (!next || next.deletedAt || next.status === 'finished' || next.status === 'live' || next.status === 'paused') return;
+    if (
+      !next ||
+      next.deletedAt ||
+      next.status === 'finished' ||
+      next.status === 'live' ||
+      next.status === 'paused'
+    )
+      return;
     const data: any = {};
     if (match.nextSlot === 'A') {
       if (!winnerRef.id || next.teamAId === winnerRef.id || next.participantAId === winnerRef.id) {
@@ -802,7 +919,11 @@ export class CompetitionService {
         data.participantAId = null;
         data.sideALabel = null;
       }
-    } else if (!winnerRef.id || next.teamBId === winnerRef.id || next.participantBId === winnerRef.id) {
+    } else if (
+      !winnerRef.id ||
+      next.teamBId === winnerRef.id ||
+      next.participantBId === winnerRef.id
+    ) {
       data.teamBId = null;
       data.participantBId = null;
       data.sideBLabel = null;
@@ -817,7 +938,9 @@ export class CompetitionService {
     if (!matchPeek || matchPeek.deletedAt) throw new NotFoundError('Match', matchId);
     const comp = await this.getCompetitionOrThrow(matchPeek.competitionId);
     if (!input.type || input.type === 'correction') {
-      throw new ValidationError('Score event type is required (corrections use the correct endpoint)');
+      throw new ValidationError(
+        'Score event type is required (corrections use the correct endpoint)',
+      );
     }
     this.validateScoreType(comp.sportType, input.type);
     const needsSide = !['period_end', 'finish'].includes(input.type);
@@ -839,7 +962,11 @@ export class CompetitionService {
     const rules = this.rulesFor(result.comp);
     const serialized = serializeMatch(result.match, rules, result.comp.sportType);
     if (!result.duplicate) {
-      await this.audit(userId, 'UPDATE', matchId, { kind: 'score', type: input.type, side: input.side });
+      await this.audit(userId, 'UPDATE', matchId, {
+        kind: 'score',
+        type: input.type,
+        side: input.side,
+      });
       await this.broadcast('competition:score-updated', {
         competitionId: result.comp.id,
         matchId,
@@ -886,7 +1013,13 @@ export class CompetitionService {
       const state = replayEvents(
         comp.sportType as SportType,
         rules,
-        remaining.map((e: any) => ({ type: e.type, side: e.side, points: e.points, period: e.period, correction: e.correction ?? undefined })),
+        remaining.map((e: any) => ({
+          type: e.type,
+          side: e.side,
+          points: e.points,
+          period: e.period,
+          correction: e.correction ?? undefined,
+        })),
       );
       const wasFinished = match.status === 'finished';
       const updated = await tx.competitionMatch.update({
@@ -911,8 +1044,15 @@ export class CompetitionService {
       }
       return { match: updated, state, comp, undoneEventId: last.id };
     });
-    const serialized = serializeMatch(result.match, this.rulesFor(result.comp), result.comp.sportType);
-    await this.audit(userId, 'UPDATE', matchId, { kind: 'undo-score', undoneEventId: result.undoneEventId });
+    const serialized = serializeMatch(
+      result.match,
+      this.rulesFor(result.comp),
+      result.comp.sportType,
+    );
+    await this.audit(userId, 'UPDATE', matchId, {
+      kind: 'undo-score',
+      undoneEventId: result.undoneEventId,
+    });
     await this.broadcast('competition:score-updated', {
       competitionId: result.comp.id,
       matchId,
@@ -938,7 +1078,11 @@ export class CompetitionService {
       throw new ValidationError('Provide scoreA and/or scoreB to correct');
     }
     const result = await this.applyScoreEvent(matchId, { type: 'correction', correction }, userId);
-    const serialized = serializeMatch(result.match, this.rulesFor(result.comp), result.comp.sportType);
+    const serialized = serializeMatch(
+      result.match,
+      this.rulesFor(result.comp),
+      result.comp.sportType,
+    );
     await this.audit(userId, 'UPDATE', matchId, { kind: 'correct-score', correction });
     await this.broadcast('competition:score-updated', {
       competitionId: result.comp.id,
@@ -961,8 +1105,15 @@ export class CompetitionService {
         'Match cannot be finished tied under the current rules (decide a winner or allow draws)',
       );
     }
-    const serialized = serializeMatch(result.match, this.rulesFor(result.comp), result.comp.sportType);
-    await this.audit(userId, 'UPDATE', matchId, { kind: 'finish', winnerSide: result.state.winner });
+    const serialized = serializeMatch(
+      result.match,
+      this.rulesFor(result.comp),
+      result.comp.sportType,
+    );
+    await this.audit(userId, 'UPDATE', matchId, {
+      kind: 'finish',
+      winnerSide: result.state.winner,
+    });
     await this.broadcast('competition:score-updated', {
       competitionId: result.comp.id,
       matchId,
@@ -1022,7 +1173,8 @@ export class CompetitionService {
         break;
       }
       case 'resume': {
-        const remaining = match.remainingMs ?? input.durationMs ?? this.defaultPeriodMs(comp, state);
+        const remaining =
+          match.remainingMs ?? input.durationMs ?? this.defaultPeriodMs(comp, state);
         patch.timerStatus = 'running';
         patch.periodEndsAt = remaining > 0 ? new Date(periodEndIso(now, remaining)) : null;
         patch.status = 'live';
@@ -1037,7 +1189,9 @@ export class CompetitionService {
       }
       case 'end_period': {
         if (comp.sportType !== 'futsal') {
-          throw new ValidationError('end_period is only valid for futsal (TT/Badminton advance by games)');
+          throw new ValidationError(
+            'end_period is only valid for futsal (TT/Badminton advance by games)',
+          );
         }
         // Append period_end through the normal event-sourced path first
         const result = await this.applyScoreEvent(matchId, { type: 'period_end' }, userId);
@@ -1088,10 +1242,16 @@ export class CompetitionService {
   }
 
   // ─── Judge scores ───────────────────────────────────────────
-  async createJudgeScore(competitionId: string, data: CreateJudgeScoreRequest, userId?: string, judgeName?: string) {
+  async createJudgeScore(
+    competitionId: string,
+    data: CreateJudgeScoreRequest,
+    userId?: string,
+    judgeName?: string,
+  ) {
     await this.getCompetitionOrThrow(competitionId);
     if (!data.criteria?.trim()) throw new ValidationError('criteria is required');
-    if (typeof data.score !== 'number' || Number.isNaN(data.score)) throw new ValidationError('score must be a number');
+    if (typeof data.score !== 'number' || Number.isNaN(data.score))
+      throw new ValidationError('score must be a number');
     const row = await prisma.judgeScore.create({
       data: {
         competitionId,
@@ -1233,7 +1393,12 @@ export class CompetitionService {
     return plain(display);
   }
 
-  async updateDisplay(competitionId: string, displayId: string, data: Partial<CreateDisplayRequest> & { regenerateToken?: boolean }, userId?: string) {
+  async updateDisplay(
+    competitionId: string,
+    displayId: string,
+    data: Partial<CreateDisplayRequest> & { regenerateToken?: boolean },
+    userId?: string,
+  ) {
     const display = await prisma.scoreboardDisplay.findUnique({ where: { id: displayId } });
     if (!display || display.competitionId !== competitionId || display.deletedAt) {
       throw new NotFoundError('Display', displayId);
@@ -1246,7 +1411,10 @@ export class CompetitionService {
     if (data.isActive !== undefined) patch.isActive = data.isActive;
     if (data.settings !== undefined) patch.settings = data.settings;
     if (data.regenerateToken) patch.token = randomUUID().replace(/-/g, '');
-    const updated = await prisma.scoreboardDisplay.update({ where: { id: displayId }, data: patch });
+    const updated = await prisma.scoreboardDisplay.update({
+      where: { id: displayId },
+      data: patch,
+    });
     await this.audit(userId, 'UPDATE', displayId, { competitionId });
     return plain(updated);
   }
@@ -1256,7 +1424,10 @@ export class CompetitionService {
     if (!display || display.competitionId !== competitionId || display.deletedAt) {
       throw new NotFoundError('Display', displayId);
     }
-    await prisma.scoreboardDisplay.update({ where: { id: displayId }, data: { deletedAt: new Date() } });
+    await prisma.scoreboardDisplay.update({
+      where: { id: displayId },
+      data: { deletedAt: new Date() },
+    });
     await this.audit(userId, 'DELETE', displayId, { competitionId });
   }
 
@@ -1312,8 +1483,13 @@ export class CompetitionService {
     };
 
     const live = allMatches.filter((m: any) => m.status === 'live' || m.status === 'paused');
-    const upcoming = allMatches.filter((m: any) => m.status === 'scheduled' || m.status === 'ready');
-    const recentFinished = [...allMatches].reverse().filter((m: any) => m.status === 'finished').slice(0, 3);
+    const upcoming = allMatches.filter(
+      (m: any) => m.status === 'scheduled' || m.status === 'ready',
+    );
+    const recentFinished = [...allMatches]
+      .reverse()
+      .filter((m: any) => m.status === 'finished')
+      .slice(0, 3);
 
     let matches: any[] = [];
     let leaderboard: any[] | null = null;
@@ -1321,7 +1497,10 @@ export class CompetitionService {
 
     if (display.mode === 'single') {
       const single =
-        allMatches.find((m: any) => m.id === display.matchId) ?? live[0] ?? recentFinished[0] ?? upcoming[0];
+        allMatches.find((m: any) => m.id === display.matchId) ??
+        live[0] ??
+        recentFinished[0] ??
+        upcoming[0];
       matches = single ? [publicMatch(single)] : [];
     } else if (display.mode === 'leaderboard') {
       leaderboard = await this.leaderboard(comp.id);
@@ -1358,7 +1537,11 @@ export class CompetitionService {
   }
 }
 
-function bracketLabelFor(format: string, fixture: { round: number }, all: { round: number }[]): string | null {
+function bracketLabelFor(
+  format: string,
+  fixture: { round: number },
+  all: { round: number }[],
+): string | null {
   if (format !== 'single_elimination') return null;
   const maxRound = Math.max(...all.map((f) => f.round));
   const fromEnd = maxRound - fixture.round;

@@ -121,7 +121,12 @@ describe('futsal', () => {
     const s = replayEvents(
       'futsal',
       rules,
-      [{ type: 'goal', side: 'A' }, { type: 'goal', side: 'B' }, { type: 'period_end' }, { type: 'period_end' }],
+      [
+        { type: 'goal', side: 'A' },
+        { type: 'goal', side: 'B' },
+        { type: 'period_end' },
+        { type: 'period_end' },
+      ],
       'A',
     );
     expect(s.finished).toBe(true);
@@ -130,13 +135,11 @@ describe('futsal', () => {
   });
 
   it('goes to penalty shootout instead of draw when configured, and decides early', () => {
-    const knockout = resolveRules({ futsal: { allowDraw: false, penaltyShootout: true } }, 'futsal');
-    let s = replayEvents(
+    const knockout = resolveRules(
+      { futsal: { allowDraw: false, penaltyShootout: true } },
       'futsal',
-      knockout,
-      [{ type: 'period_end' }, { type: 'period_end' }],
-      'A',
     );
+    let s = replayEvents('futsal', knockout, [{ type: 'period_end' }, { type: 'period_end' }], 'A');
     expect(s.awaitingShootout).toBe(true);
     expect(s.finished).toBe(false);
     // A scores 3, B misses 3 in alternating kicks → A uncatchable after B's 3rd miss
@@ -155,7 +158,10 @@ describe('futsal', () => {
   });
 
   it('uses extra time before concluding', () => {
-    const et = resolveRules({ futsal: { extraTimeMin: 5, allowDraw: false, penaltyShootout: false } }, 'futsal');
+    const et = resolveRules(
+      { futsal: { extraTimeMin: 5, allowDraw: false, penaltyShootout: false } },
+      'futsal',
+    );
     let s = replayEvents('futsal', et, [{ type: 'period_end' }, { type: 'period_end' }], 'A');
     expect(s.extraTime).toBe(true);
     expect(s.finished).toBe(false);
@@ -168,7 +174,16 @@ describe('futsal', () => {
 describe('custom games', () => {
   it('point mode: target + margin finishes, penalty subtracts, bonus adds, maxScore clamps', () => {
     const rules = resolveRules(
-      { custom: { mode: 'points', targetScore: 10, winMargin: 2, penaltyPoints: 2, bonusPoints: 3, maxScore: 99 } },
+      {
+        custom: {
+          mode: 'points',
+          targetScore: 10,
+          winMargin: 2,
+          penaltyPoints: 2,
+          bonusPoints: 3,
+          maxScore: 99,
+        },
+      },
       'custom',
     );
     let s = replayEvents('custom', rules, points('A', 5), 'A');
@@ -176,7 +191,12 @@ describe('custom games', () => {
     expect(s.scoreA).toBe(3);
     s = applyEvent(s, { type: 'bonus', side: 'A' }, rules);
     expect(s.scoreA).toBe(6);
-    s = replayEvents('custom', rules, [...points('A', 9), ...points('B', 9), ...points('A', 1)], 'A');
+    s = replayEvents(
+      'custom',
+      rules,
+      [...points('A', 9), ...points('B', 9), ...points('A', 1)],
+      'A',
+    );
     expect(s.finished).toBe(false); // 10-9, margin not met
     s = applyEvent(s, { type: 'point', side: 'A' }, rules);
     expect(s.finished).toBe(true);
@@ -188,7 +208,10 @@ describe('custom games', () => {
     let s = replayEvents(
       'custom',
       rounds,
-      [{ type: 'round_win', side: 'B' }, { type: 'round_win', side: 'B' }],
+      [
+        { type: 'round_win', side: 'B' },
+        { type: 'round_win', side: 'B' },
+      ],
       'A',
     );
     expect(s.winner).toBe('B');
@@ -229,7 +252,10 @@ describe('leaderboard', () => {
         { aId: 't2', bId: 't3', winnerSide: 'A', setsA: 0, setsB: 0, totalA: 2, totalB: 0 },
         { aId: 't1', bId: 't3', winnerSide: null, setsA: 0, setsB: 0, totalA: 1, totalB: 1 },
       ],
-      { leaguePoints: { win: 3, draw: 1, loss: 0 }, criteria: ['points', 'wins', 'goalDifference'] },
+      {
+        leaguePoints: { win: 3, draw: 1, loss: 0 },
+        criteria: ['points', 'wins', 'goalDifference'],
+      },
     );
     // Alpha: W+D=4pts GD+2 · Beta: W+L=3pts GD+0 · Gamma: D+L=1pt
     expect(rows.map((r) => r.label)).toEqual(['Alpha', 'Beta', 'Gamma']);
@@ -285,11 +311,15 @@ describe('server clock', () => {
         nowMs: now,
       }),
     ).toBe(5 * 60_000);
+    expect(clockRemainingMs({ timerStatus: 'paused', remainingMs: 42_000, nowMs: now })).toBe(
+      42_000,
+    );
     expect(
-      clockRemainingMs({ timerStatus: 'paused', remainingMs: 42_000, nowMs: now }),
-    ).toBe(42_000);
-    expect(
-      clockRemainingMs({ timerStatus: 'running', periodEndsAt: '2026-12-14T09:59:00Z', nowMs: now }),
+      clockRemainingMs({
+        timerStatus: 'running',
+        periodEndsAt: '2026-12-14T09:59:00Z',
+        nowMs: now,
+      }),
     ).toBe(0);
   });
 });

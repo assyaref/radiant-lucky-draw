@@ -125,8 +125,7 @@ export function resolveRules(raw: unknown, sport: SportType): CompetitionRules {
     badminton: { ...base.badminton, ...stored.badminton },
     custom: { ...base.custom, ...stored.custom },
     leaguePoints: { win: 3, draw: 1, loss: 0, ...base.leaguePoints, ...stored.leaguePoints },
-    rankingCriteria:
-      stored.rankingCriteria?.length ? stored.rankingCriteria : base.rankingCriteria,
+    rankingCriteria: stored.rankingCriteria?.length ? stored.rankingCriteria : base.rankingCriteria,
   };
 }
 
@@ -173,10 +172,7 @@ export interface MatchState {
   history: GameHistoryEntry[];
 }
 
-export function initialState(
-  sport: SportType,
-  firstServer: Side = 'A',
-): MatchState {
+export function initialState(sport: SportType, firstServer: Side = 'A'): MatchState {
   return {
     sport,
     scoreA: 0,
@@ -228,7 +224,7 @@ export interface ScoreEventInput {
   };
 }
 
-const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
 export function winsNeeded(bestOf: number): number {
   return Math.floor(bestOf / 2) + 1;
@@ -247,10 +243,7 @@ export function isGameWon(a: number, b: number, target: number, margin = 2, cap?
  * Service alternates every `serviceEveryPoints` total points in the game;
  * at deuce (both >= target-1) it alternates every point.
  */
-export function nextTableTennisServer(
-  state: MatchState,
-  rules: TableTennisRules,
-): Side {
+export function nextTableTennisServer(state: MatchState, rules: TableTennisRules): Side {
   const target = rules.pointsPerGame ?? 11;
   const deuce = state.scoreA >= target - 1 && state.scoreB >= target - 1;
   const every = deuce ? 1 : (rules.serviceEveryPoints ?? 2);
@@ -269,11 +262,7 @@ function finishBySets(state: MatchState, needed: number, reason: string): boolea
   return false;
 }
 
-function applyRallyPoint(
-  state: MatchState,
-  side: Side,
-  rules: CompetitionRules,
-): void {
+function applyRallyPoint(state: MatchState, side: Side, rules: CompetitionRules): void {
   state.totalA += side === 'A' ? 1 : 0;
   state.totalB += side === 'B' ? 1 : 0;
 
@@ -319,7 +308,13 @@ function applyRallyPoint(
       state.changeEnds = true;
     }
     if (
-      isGameWon(state.scoreA, state.scoreB, bd.pointsPerGame ?? 21, bd.minWinMargin ?? 2, bd.cap ?? 30)
+      isGameWon(
+        state.scoreA,
+        state.scoreB,
+        bd.pointsPerGame ?? 21,
+        bd.minWinMargin ?? 2,
+        bd.cap ?? 30,
+      )
     ) {
       const winner: Side = state.scoreA > state.scoreB ? 'A' : 'B';
       state.history.push({ game: state.game, a: state.scoreA, b: state.scoreB, winner });
@@ -346,11 +341,7 @@ function applyRallyPoint(
   state.totalB = state.scoreB;
 }
 
-function applyCustom(
-  state: MatchState,
-  ev: ScoreEventInput,
-  rules: CompetitionRules,
-): void {
+function applyCustom(state: MatchState, ev: ScoreEventInput, rules: CompetitionRules): void {
   const c = rules.custom ?? {};
   const mode = c.mode ?? 'points';
   const side = ev.side ?? null;

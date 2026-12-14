@@ -4,8 +4,13 @@ import { createAuthenticate, requirePermission } from '../middlewares';
 import { TokenService } from '../services';
 import { PERMISSIONS } from '../auth';
 
-const { COMPETITION_READ: READ, COMPETITION_WRITE: WRITE, COMPETITION_SCORE: SCORE, COMPETITION_DISPLAY: DISPLAY, JUDGE_SCORE: JUDGE } =
-  PERMISSIONS;
+const {
+  COMPETITION_READ: READ,
+  COMPETITION_WRITE: WRITE,
+  COMPETITION_SCORE: SCORE,
+  COMPETITION_DISPLAY: DISPLAY,
+  JUDGE_SCORE: JUDGE,
+} = PERMISSIONS;
 
 /**
  * Admin competition routes (JWT + permission gated).
@@ -23,7 +28,11 @@ export function createCompetitionRoutes(
   router.get('/matches/:matchId', requirePermission(READ), controller.getMatch);
   router.put('/matches/:matchId', requirePermission(WRITE, SCORE), controller.updateMatch);
   router.post('/matches/:matchId/score', requirePermission(SCORE), controller.recordScore);
-  router.post('/matches/:matchId/undo-score', requirePermission(SCORE, WRITE), controller.undoScore);
+  router.post(
+    '/matches/:matchId/undo-score',
+    requirePermission(SCORE, WRITE),
+    controller.undoScore,
+  );
   router.post('/matches/:matchId/correct-score', requirePermission(WRITE), controller.correctScore);
   router.post('/matches/:matchId/finish', requirePermission(SCORE), controller.finishMatch);
   router.post('/matches/:matchId/timer', requirePermission(SCORE), controller.timer);
@@ -52,8 +61,16 @@ export function createCompetitionRoutes(
   // ─── Participants ───────────────────────────────────────────
   router.get('/:id/participants', requirePermission(READ), controller.listParticipants);
   router.post('/:id/participants', requirePermission(WRITE), controller.createParticipant);
-  router.put('/:id/participants/:participantId', requirePermission(WRITE), controller.updateParticipant);
-  router.delete('/:id/participants/:participantId', requirePermission(WRITE), controller.deleteParticipant);
+  router.put(
+    '/:id/participants/:participantId',
+    requirePermission(WRITE),
+    controller.updateParticipant,
+  );
+  router.delete(
+    '/:id/participants/:participantId',
+    requirePermission(WRITE),
+    controller.deleteParticipant,
+  );
 
   // ─── Matches / fixtures / standings ─────────────────────────
   router.get('/:id/matches', requirePermission(READ), controller.listMatches);

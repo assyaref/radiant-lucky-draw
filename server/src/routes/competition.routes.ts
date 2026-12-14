@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type Request, type Response, type NextFunction } from 'express';
 import { CompetitionController } from '../controllers/CompetitionController';
 import { createAuthenticate, requirePermission } from '../middlewares';
 import { TokenService } from '../services';
@@ -11,6 +11,16 @@ const {
   COMPETITION_DISPLAY: DISPLAY,
   JUDGE_SCORE: JUDGE,
 } = PERMISSIONS;
+
+// Express 4 does not forward async rejections to the error handler; in the
+// Edge runtime an unhandled rejection kills the isolate (gateway 503).
+// Wrap every handler so AppErrors (404/400/401…) reach errorHandler as JSON —
+// same pattern as BoothController's try/catch → next(error).
+const wrap =
+  (fn: (req: Request, res: Response, next: NextFunction) => Promise<void>) =>
+  (req: Request, res: Response, next: NextFunction): void => {
+    fn(req, res, next).catch(next);
+  };
 
 /**
  * Admin competition routes (JWT + permission gated).
@@ -25,70 +35,86 @@ export function createCompetitionRoutes(
   router.use(authenticate);
 
   // ─── Match actions (by match id) ────────────────────────────
-  router.get('/matches/:matchId', requirePermission(READ), controller.getMatch);
-  router.put('/matches/:matchId', requirePermission(WRITE, SCORE), controller.updateMatch);
-  router.post('/matches/:matchId/score', requirePermission(SCORE), controller.recordScore);
+  router.get('/matches/:matchId', requirePermission(READ), wrap(controller.getMatch));
+  router.put('/matches/:matchId', requirePermission(WRITE, SCORE), wrap(controller.updateMatch));
+  router.post('/matches/:matchId/score', requirePermission(SCORE), wrap(controller.recordScore));
   router.post(
     '/matches/:matchId/undo-score',
     requirePermission(SCORE, WRITE),
-    controller.undoScore,
+    wrap(controller.undoScore),
   );
-  router.post('/matches/:matchId/correct-score', requirePermission(WRITE), controller.correctScore);
-  router.post('/matches/:matchId/finish', requirePermission(SCORE), controller.finishMatch);
-  router.post('/matches/:matchId/timer', requirePermission(SCORE), controller.timer);
+  router.post(
+    '/matches/:matchId/correct-score',
+    requirePermission(WRITE),
+    wrap(controller.correctScore),
+  );
+  router.post('/matches/:matchId/finish', requirePermission(SCORE), wrap(controller.finishMatch));
+  router.post('/matches/:matchId/timer', requirePermission(SCORE), wrap(controller.timer));
 
   // ─── Dashboard ──────────────────────────────────────────────
-  router.get('/dashboard', requirePermission(READ), controller.dashboard);
+  router.get('/dashboard', requirePermission(READ), wrap(controller.dashboard));
 
   // ─── Competitions CRUD ──────────────────────────────────────
-  router.get('/', requirePermission(READ), controller.listCompetitions);
-  router.post('/', requirePermission(WRITE), controller.createCompetition);
-  router.get('/:id', requirePermission(READ), controller.getCompetition);
-  router.put('/:id', requirePermission(WRITE), controller.updateCompetition);
-  router.delete('/:id', requirePermission(WRITE), controller.deleteCompetition);
+  router.get('/', requirePermission(READ), wrap(controller.listCompetitions));
+  router.post('/', requirePermission(WRITE), wrap(controller.createCompetition));
+  router.get('/:id', requirePermission(READ), wrap(controller.getCompetition));
+  router.put('/:id', requirePermission(WRITE), wrap(controller.updateCompetition));
+  router.delete('/:id', requirePermission(WRITE), wrap(controller.deleteCompetition));
 
   // ─── Courts ─────────────────────────────────────────────────
-  router.get('/:id/courts', requirePermission(READ), controller.listCourts);
-  router.post('/:id/courts', requirePermission(WRITE), controller.createCourt);
-  router.delete('/:id/courts/:courtId', requirePermission(WRITE), controller.deleteCourt);
+  router.get('/:id/courts', requirePermission(READ), wrap(controller.listCourts));
+  router.post('/:id/courts', requirePermission(WRITE), wrap(controller.createCourt));
+  router.delete('/:id/courts/:courtId', requirePermission(WRITE), wrap(controller.deleteCourt));
 
   // ─── Teams ──────────────────────────────────────────────────
-  router.get('/:id/teams', requirePermission(READ), controller.listTeams);
-  router.post('/:id/teams', requirePermission(WRITE), controller.createTeam);
-  router.put('/:id/teams/:teamId', requirePermission(WRITE), controller.updateTeam);
-  router.delete('/:id/teams/:teamId', requirePermission(WRITE), controller.deleteTeam);
+  router.get('/:id/teams', requirePermission(READ), wrap(controller.listTeams));
+  router.post('/:id/teams', requirePermission(WRITE), wrap(controller.createTeam));
+  router.put('/:id/teams/:teamId', requirePermission(WRITE), wrap(controller.updateTeam));
+  router.delete('/:id/teams/:teamId', requirePermission(WRITE), wrap(controller.deleteTeam));
 
   // ─── Participants ───────────────────────────────────────────
-  router.get('/:id/participants', requirePermission(READ), controller.listParticipants);
-  router.post('/:id/participants', requirePermission(WRITE), controller.createParticipant);
+  router.get('/:id/participants', requirePermission(READ), wrap(controller.listParticipants));
+  router.post('/:id/participants', requirePermission(WRITE), wrap(controller.createParticipant));
   router.put(
     '/:id/participants/:participantId',
     requirePermission(WRITE),
-    controller.updateParticipant,
+    wrap(controller.updateParticipant),
   );
   router.delete(
     '/:id/participants/:participantId',
     requirePermission(WRITE),
-    controller.deleteParticipant,
+    wrap(controller.deleteParticipant),
   );
 
   // ─── Matches / fixtures / standings ─────────────────────────
-  router.get('/:id/matches', requirePermission(READ), controller.listMatches);
-  router.post('/:id/matches', requirePermission(WRITE), controller.createMatch);
-  router.post('/:id/generate-fixtures', requirePermission(WRITE), controller.generateFixtures);
-  router.get('/:id/leaderboard', requirePermission(READ), controller.leaderboard);
-  router.get('/:id/bracket', requirePermission(READ), controller.bracket);
-  router.get('/:id/report', requirePermission(READ), controller.report);
+  router.get('/:id/matches', requirePermission(READ), wrap(controller.listMatches));
+  router.post('/:id/matches', requirePermission(WRITE), wrap(controller.createMatch));
+  router.post(
+    '/:id/generate-fixtures',
+    requirePermission(WRITE),
+    wrap(controller.generateFixtures),
+  );
+  router.get('/:id/leaderboard', requirePermission(READ), wrap(controller.leaderboard));
+  router.get('/:id/bracket', requirePermission(READ), wrap(controller.bracket));
+  router.get('/:id/report', requirePermission(READ), wrap(controller.report));
 
   // ─── Judge scores ───────────────────────────────────────────
-  router.get('/:id/judge-scores', requirePermission(READ), controller.listJudgeScores);
-  router.post('/:id/judge-scores', requirePermission(JUDGE), controller.createJudgeScore);
+  router.get('/:id/judge-scores', requirePermission(READ), wrap(controller.listJudgeScores));
+  router.post('/:id/judge-scores', requirePermission(JUDGE), wrap(controller.createJudgeScore));
 
   // ─── Scoreboard displays ────────────────────────────────────
-  router.get('/:id/displays', requirePermission(READ), controller.listDisplays);
-  router.post('/:id/displays', requirePermission(DISPLAY), controller.createDisplay);
-  router.put('/:id/displays/:displayId', requirePermission(DISPLAY), controller.updateDisplay);
-  router.delete('/:id/displays/:displayId', requirePermission(DISPLAY), controller.deleteDisplay);
+  router.get('/:id/displays', requirePermission(READ), wrap(controller.listDisplays));
+  router.post('/:id/displays', requirePermission(DISPLAY), wrap(controller.createDisplay));
+  router.put(
+    '/:id/displays/:displayId',
+    requirePermission(DISPLAY),
+    wrap(controller.updateDisplay),
+  );
+  router.delete(
+    '/:id/displays/:displayId',
+    requirePermission(DISPLAY),
+    wrap(controller.deleteDisplay),
+  );
 
   return router;
 }
@@ -96,6 +122,6 @@ export function createCompetitionRoutes(
 /** Public TV/LED scoreboard — token in path, no admin auth, read-only. */
 export function createPublicScoreboardRoutes(controller: CompetitionController): Router {
   const router = Router();
-  router.get('/:token', controller.publicScoreboard);
+  router.get('/:token', wrap(controller.publicScoreboard));
   return router;
 }

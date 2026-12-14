@@ -48,6 +48,17 @@ const MonitoringPage = lazy(() => import('@pages/operator/MonitoringPage'));
 const EventsPage = lazy(() => import('@pages/operator/EventsPage'));
 const BoothsPage = lazy(() => import('@pages/operator/BoothsPage'));
 
+// ─── Competition Management ───────────────────────────────────
+const CompetitionEventsPage = lazy(() => import('@pages/competition/CompetitionEventsPage'));
+const CompetitionTeamsPage = lazy(() => import('@pages/competition/TeamsParticipantsPage'));
+const MatchSchedulePage = lazy(() => import('@pages/competition/MatchSchedulePage'));
+const MatchManagementPage = lazy(() => import('@pages/competition/MatchManagementPage'));
+const ScoreConsolePage = lazy(() => import('@pages/competition/ScoreConsolePage'));
+const ScoreboardAdminPage = lazy(() => import('@pages/competition/ScoreboardAdminPage'));
+const CompetitionLeaderboardPage = lazy(() => import('@pages/competition/LeaderboardPage'));
+const CompetitionReportsPage = lazy(() => import('@pages/competition/ReportsPage'));
+const PublicScoreboardPage = lazy(() => import('@pages/scoreboard/PublicScoreboardPage'));
+
 const routes: RouteObject[] = [
   // ─── Dashboard Routes ─────────────────────────────────────────────
   {
@@ -104,6 +115,14 @@ const routes: RouteObject[] = [
       { path: 'monitoring', element: <LazyPage Component={MonitoringPage} /> },
       { path: 'events', element: <LazyPage Component={EventsPage} /> },
       { path: 'booths', element: <LazyPage Component={BoothsPage} /> },
+      { path: 'competition/events', element: <LazyPage Component={CompetitionEventsPage} /> },
+      { path: 'competition/teams', element: <LazyPage Component={CompetitionTeamsPage} /> },
+      { path: 'competition/schedule', element: <LazyPage Component={MatchSchedulePage} /> },
+      { path: 'competition/matches', element: <LazyPage Component={MatchManagementPage} /> },
+      { path: 'competition/score', element: <LazyPage Component={ScoreConsolePage} /> },
+      { path: 'competition/live-scoreboard', element: <LazyPage Component={ScoreboardAdminPage} /> },
+      { path: 'competition/leaderboard', element: <LazyPage Component={CompetitionLeaderboardPage} /> },
+      { path: 'competition/reports', element: <LazyPage Component={CompetitionReportsPage} /> },
     ],
   },
   // ─── Public Routes ────────────────────────────────────────────────
@@ -153,6 +172,11 @@ const routes: RouteObject[] = [
   {
     path: '/spin',
     element: <LazyPage Component={SpinPage} />,
+  },
+  {
+    // Public TV/LED scoreboard — token auth only, no admin login, no sidebar.
+    path: '/scoreboard/:token',
+    element: <LazyPage Component={PublicScoreboardPage} />,
   },
   {
     path: '*',

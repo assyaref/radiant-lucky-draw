@@ -11,6 +11,10 @@ export const ROLES = {
   REGISTRATION_STAFF: 'registration_staff',
   VIEWER: 'viewer',
   EVENT_MANAGER: 'event_manager',
+  // Competition Management module (additive — existing roles unchanged)
+  COMPETITION_ADMIN: 'competition_admin',
+  MATCH_OPERATOR: 'match_operator',
+  SCORE_JUDGE: 'score_judge',
 } as const;
 
 export type Role = (typeof ROLES)[keyof typeof ROLES];
@@ -23,6 +27,9 @@ export const ROLE_LABELS: Record<Role, string> = {
   [ROLES.REGISTRATION_STAFF]: 'Registration Staff',
   [ROLES.VIEWER]: 'Viewer',
   [ROLES.EVENT_MANAGER]: 'Event Manager',
+  [ROLES.COMPETITION_ADMIN]: 'Competition Admin',
+  [ROLES.MATCH_OPERATOR]: 'Match Operator',
+  [ROLES.SCORE_JUDGE]: 'Score Judge',
 };
 
 /**
@@ -74,6 +81,13 @@ export const PERMISSIONS = {
 
   // Reports
   REPORT_EXPORT: 'report:export',
+
+  // Competition Management
+  COMPETITION_READ: 'competition:read',
+  COMPETITION_WRITE: 'competition:write',
+  COMPETITION_SCORE: 'competition:score',
+  COMPETITION_DISPLAY: 'competition:display',
+  JUDGE_SCORE: 'competition:judge',
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -98,6 +112,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     PERMISSIONS.ANALYTICS_READ,
     PERMISSIONS.SPONSOR_WRITE,
     PERMISSIONS.ANNOUNCEMENT_WRITE,
+    PERMISSIONS.COMPETITION_READ,
+    PERMISSIONS.COMPETITION_SCORE,
   ],
 
   [ROLES.REGISTRATION_STAFF]: [
@@ -107,6 +123,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     PERMISSIONS.QUEUE_WRITE,
     PERMISSIONS.DRAW_READ,
     PERMISSIONS.PRIZE_READ,
+    PERMISSIONS.COMPETITION_READ,
+    PERMISSIONS.COMPETITION_WRITE,
   ],
 
   [ROLES.VIEWER]: [
@@ -115,6 +133,30 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     PERMISSIONS.PARTICIPANT_READ,
     PERMISSIONS.QUEUE_READ,
     PERMISSIONS.ANALYTICS_READ,
+    PERMISSIONS.COMPETITION_READ,
+  ],
+
+  [ROLES.COMPETITION_ADMIN]: [
+    PERMISSIONS.COMPETITION_READ,
+    PERMISSIONS.COMPETITION_WRITE,
+    PERMISSIONS.COMPETITION_SCORE,
+    PERMISSIONS.COMPETITION_DISPLAY,
+    PERMISSIONS.JUDGE_SCORE,
+    PERMISSIONS.PARTICIPANT_READ,
+    PERMISSIONS.PARTICIPANT_WRITE,
+    PERMISSIONS.EVENT_READ,
+    PERMISSIONS.REPORT_EXPORT,
+    PERMISSIONS.AUDIT_READ,
+  ],
+
+  [ROLES.MATCH_OPERATOR]: [
+    PERMISSIONS.COMPETITION_READ,
+    PERMISSIONS.COMPETITION_SCORE,
+  ],
+
+  [ROLES.SCORE_JUDGE]: [
+    PERMISSIONS.COMPETITION_READ,
+    PERMISSIONS.JUDGE_SCORE,
   ],
 
   [ROLES.EVENT_MANAGER]: [
@@ -130,6 +172,13 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     PERMISSIONS.ANALYTICS_READ,
     PERMISSIONS.SPONSOR_WRITE,
     PERMISSIONS.ANNOUNCEMENT_WRITE,
+    PERMISSIONS.COMPETITION_READ,
+    PERMISSIONS.COMPETITION_WRITE,
+    PERMISSIONS.COMPETITION_SCORE,
+    PERMISSIONS.COMPETITION_DISPLAY,
+    PERMISSIONS.JUDGE_SCORE,
+    PERMISSIONS.EVENT_READ,
+    PERMISSIONS.EVENT_WRITE,
   ],
 };
 
@@ -160,8 +209,11 @@ export function hasAnyPermission(role: Role, permissions: Permission[]): boolean
 export const ROLE_HIERARCHY: Record<Role, number> = {
   [ROLES.SUPER_ADMIN]: 5,
   [ROLES.EVENT_MANAGER]: 4,
+  [ROLES.COMPETITION_ADMIN]: 4,
   [ROLES.OPERATOR]: 3,
+  [ROLES.MATCH_OPERATOR]: 3,
   [ROLES.REGISTRATION_STAFF]: 2,
+  [ROLES.SCORE_JUDGE]: 2,
   [ROLES.VIEWER]: 1,
 };
 

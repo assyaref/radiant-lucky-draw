@@ -30,6 +30,8 @@ import {
   createUserRoutes,
   createNameSpinRoutes,
   createMonitorRoutes,
+  createCompetitionRoutes,
+  createPublicScoreboardRoutes,
 } from './routes';
 import {
   AuthController,
@@ -46,6 +48,7 @@ import {
   UserController,
   NameSpinController,
   MonitorController,
+  CompetitionController,
 } from './controllers';
 import {
   AuthService,
@@ -64,6 +67,7 @@ import {
   UserService,
   NameSpinService,
   MonitorService,
+  CompetitionService,
 } from './services';
 import {
   UserRepository,
@@ -168,6 +172,9 @@ export function createApp(): AppInstance {
   const monitorController = new MonitorController(
     new MonitorService(prizeRepository, realtimeService),
   );
+  const competitionController = new CompetitionController(
+    new CompetitionService(auditService, realtimeService),
+  );
 
   // =========================================================
   // Global Middleware
@@ -246,6 +253,8 @@ export function createApp(): AppInstance {
   app.use('/api/name-spin', createNameSpinRoutes(nameSpinController, tokenService));
   app.use('/api/monitor', createMonitorRoutes(monitorController, tokenService));
   app.use('/api/audit-logs', createAuditLogRoutes(tokenService));
+  app.use('/api/competitions', createCompetitionRoutes(competitionController, tokenService));
+  app.use('/api/public/scoreboard', createPublicScoreboardRoutes(competitionController));
 
   // =========================================================
   // Root Route

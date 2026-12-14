@@ -16,3 +16,4 @@ export { BoothMgmtController } from './BoothMgmtController';
 export { UserController } from './UserController';
 export { NameSpinController } from './NameSpinController';
 export { MonitorController } from './MonitorController';
+export { CompetitionController } from './CompetitionController';

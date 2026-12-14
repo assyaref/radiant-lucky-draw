@@ -58,3 +58,16 @@ export type {
   ResetPasswordRequest,
   ChangePasswordRequest,
 } from './user.dto';
+
+export type {
+  CreateCompetitionRequest,
+  UpdateCompetitionRequest,
+  CreateTeamRequest,
+  CreateCompetitionParticipantRequest,
+  CreateCourtRequest,
+  CreateMatchRequest,
+  RecordScoreRequest,
+  TimerRequest,
+  CreateJudgeScoreRequest,
+  CreateDisplayRequest,
+} from './competition.dto';

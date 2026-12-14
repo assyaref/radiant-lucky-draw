@@ -46,6 +46,11 @@ export const SOCKET_EVENTS = {
   // Winner events
   WINNER_ANNOUNCE: 'winner:announce',
 
+  // Competition Management events (server broadcasts after persist)
+  COMPETITION_SCORE_UPDATED: 'competition:score-updated',
+  COMPETITION_MATCH_UPDATED: 'competition:match-updated',
+  COMPETITION_TIMER_UPDATED: 'competition:timer-updated',
+
   // System events
   DASHBOARD_UPDATE: 'dashboard:update',
   SYSTEM_STATUS: 'system:status',
@@ -80,6 +85,9 @@ export const EVENT_VERSIONS: Record<SocketEventName, string> = {
   [SOCKET_EVENTS.NAMESPIN_STARTED]: '1.0.0',
   [SOCKET_EVENTS.MONITOR_STATE]: '1.0.0',
   [SOCKET_EVENTS.WINNER_ANNOUNCE]: '1.0.0',
+  [SOCKET_EVENTS.COMPETITION_SCORE_UPDATED]: '1.0.0',
+  [SOCKET_EVENTS.COMPETITION_MATCH_UPDATED]: '1.0.0',
+  [SOCKET_EVENTS.COMPETITION_TIMER_UPDATED]: '1.0.0',
 
   [SOCKET_EVENTS.DASHBOARD_UPDATE]: '1.0.0',
   [SOCKET_EVENTS.SYSTEM_STATUS]: '1.0.0',

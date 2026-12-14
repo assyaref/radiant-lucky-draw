@@ -11,6 +11,9 @@ export const ROLES = {
   REGISTRATION_STAFF: 'registration_staff',
   VIEWER: 'viewer',
   EVENT_MANAGER: 'event_manager',
+  COMPETITION_ADMIN: 'competition_admin',
+  MATCH_OPERATOR: 'match_operator',
+  SCORE_JUDGE: 'score_judge',
 } as const;
 
 export type Role = (typeof ROLES)[keyof typeof ROLES];
@@ -21,6 +24,9 @@ export const ROLE_LABELS: Record<Role, string> = {
   [ROLES.REGISTRATION_STAFF]: 'Registration Staff',
   [ROLES.VIEWER]: 'Viewer',
   [ROLES.EVENT_MANAGER]: 'Event Manager',
+  [ROLES.COMPETITION_ADMIN]: 'Competition Admin',
+  [ROLES.MATCH_OPERATOR]: 'Match Operator',
+  [ROLES.SCORE_JUDGE]: 'Score Judge',
 };
 
 export const PERMISSIONS = {
@@ -45,6 +51,11 @@ export const PERMISSIONS = {
   ANALYTICS_READ: 'analytics:read',
   SPONSOR_WRITE: 'sponsor:write',
   ANNOUNCEMENT_WRITE: 'announcement:write',
+  COMPETITION_READ: 'competition:read',
+  COMPETITION_WRITE: 'competition:write',
+  COMPETITION_SCORE: 'competition:score',
+  COMPETITION_DISPLAY: 'competition:display',
+  JUDGE_SCORE: 'competition:judge',
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

@@ -28,7 +28,10 @@ import { useAuth, ROLES, ROLE_LABELS, PERMISSIONS, type Role } from '@features/a
 const ROLE_OPTIONS: Role[] = [
   ROLES.SUPER_ADMIN,
   ROLES.EVENT_MANAGER,
+  ROLES.COMPETITION_ADMIN,
   ROLES.OPERATOR,
+  ROLES.MATCH_OPERATOR,
+  ROLES.SCORE_JUDGE,
   ROLES.REGISTRATION_STAFF,
   ROLES.VIEWER,
 ];
@@ -36,7 +39,10 @@ const ROLE_OPTIONS: Role[] = [
 const roleColors: Record<Role, string> = {
   super_admin: 'bg-danger-500/20 text-danger-400',
   event_manager: 'bg-secondary-500/20 text-secondary-400',
+  competition_admin: 'bg-amber-500/20 text-amber-400',
   operator: 'bg-primary-500/20 text-primary-400',
+  match_operator: 'bg-primary-500/20 text-primary-400',
+  score_judge: 'bg-purple-500/20 text-purple-400',
   registration_staff: 'bg-success-500/20 text-success-400',
   viewer: 'bg-dark-text-tertiary/20 text-dark-text-tertiary',
 };

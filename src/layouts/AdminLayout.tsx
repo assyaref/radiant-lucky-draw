@@ -33,6 +33,10 @@ import {
   HiOutlineUserGroup,
   HiOutlineKey,
   HiOutlineSparkles,
+  HiOutlineTv,
+  HiOutlineCalculator,
+  HiOutlinePresentationChartBar,
+  HiOutlineDocumentText,
 } from 'react-icons/hi2';
 
 // ─── Navigation Items ────────────────────────────────────────────────
@@ -44,6 +48,8 @@ interface NavItem {
   badge?: number;
   /** Only shown when the logged-in user has this permission */
   permission?: Permission;
+  /** Sidebar group heading rendered before the first item of the group */
+  group?: string;
 }
 
 const navItems: NavItem[] = [
@@ -93,6 +99,63 @@ const navItems: NavItem[] = [
     icon: <HiOutlineUserGroup className="w-5 h-5" />,
     permission: PERMISSIONS.USER_READ,
   },
+  // ─── Competition Management ───────────────────────────────
+  {
+    label: 'Competition Events',
+    path: '/operator/competition/events',
+    icon: <HiOutlineTrophy className="w-5 h-5" />,
+    permission: PERMISSIONS.COMPETITION_READ,
+    group: 'COMPETITION MANAGEMENT',
+  },
+  {
+    label: 'Teams & Participants',
+    path: '/operator/competition/teams',
+    icon: <HiOutlineUserGroup className="w-5 h-5" />,
+    permission: PERMISSIONS.COMPETITION_READ,
+    group: 'COMPETITION MANAGEMENT',
+  },
+  {
+    label: 'Match Schedule',
+    path: '/operator/competition/schedule',
+    icon: <HiOutlineQueueList className="w-5 h-5" />,
+    permission: PERMISSIONS.COMPETITION_READ,
+    group: 'COMPETITION MANAGEMENT',
+  },
+  {
+    label: 'Match Management',
+    path: '/operator/competition/matches',
+    icon: <HiOutlineCalendarDays className="w-5 h-5" />,
+    permission: PERMISSIONS.COMPETITION_READ,
+    group: 'COMPETITION MANAGEMENT',
+  },
+  {
+    label: 'Score Management',
+    path: '/operator/competition/score',
+    icon: <HiOutlineCalculator className="w-5 h-5" />,
+    permission: PERMISSIONS.COMPETITION_SCORE,
+    group: 'COMPETITION MANAGEMENT',
+  },
+  {
+    label: 'Live Scoreboard',
+    path: '/operator/competition/live-scoreboard',
+    icon: <HiOutlineTv className="w-5 h-5" />,
+    permission: PERMISSIONS.COMPETITION_DISPLAY,
+    group: 'COMPETITION MANAGEMENT',
+  },
+  {
+    label: 'Leaderboard & Winners',
+    path: '/operator/competition/leaderboard',
+    icon: <HiOutlinePresentationChartBar className="w-5 h-5" />,
+    permission: PERMISSIONS.COMPETITION_READ,
+    group: 'COMPETITION MANAGEMENT',
+  },
+  {
+    label: 'Competition Reports',
+    path: '/operator/competition/reports',
+    icon: <HiOutlineDocumentText className="w-5 h-5" />,
+    permission: PERMISSIONS.COMPETITION_READ,
+    group: 'COMPETITION MANAGEMENT',
+  },
   {
     label: 'Settings',
     path: '/dashboard/settings',
@@ -137,9 +200,16 @@ function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => 
 
       {/* Navigation */}
       <nav className="p-2 space-y-1 overflow-y-auto max-h-[calc(100vh-4rem)]">
-        {visibleItems.map((item) => (
-          <NavLink
-            key={item.path}
+        {visibleItems.map((item, index) => (
+          <div key={item.path}>
+            {item.group &&
+              (index === 0 || visibleItems[index - 1]?.group !== item.group) &&
+              !collapsed && (
+                <p className="px-3 pt-4 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-dark-text-tertiary">
+                  {item.group}
+                </p>
+              )}
+            <NavLink
             to={item.path}
             end={item.path === '/dashboard'}
             className={({ isActive }) =>
@@ -161,7 +231,8 @@ function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => 
                 )}
               </>
             )}
-          </NavLink>
+            </NavLink>
+          </div>
         ))}
       </nav>
     </aside>

@@ -210,27 +210,27 @@ function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => 
                 </p>
               )}
             <NavLink
-            to={item.path}
-            end={item.path === '/dashboard'}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 group ${
-                isActive
-                  ? 'bg-primary-500/10 text-primary-400 border border-primary-500/20'
-                  : 'text-dark-text-tertiary hover:text-white hover:bg-dark-surface-tertiary border border-transparent'
-              }`
-            }
-          >
-            <span className="flex-shrink-0">{item.icon}</span>
-            {!collapsed && (
-              <>
-                <span className="text-sm font-medium truncate">{item.label}</span>
-                {item.badge && (
-                  <span className="ml-auto px-2 py-0.5 text-xs font-medium rounded-full bg-primary-500/20 text-primary-400">
-                    {item.badge}
-                  </span>
-                )}
-              </>
-            )}
+              to={item.path}
+              end={item.path === '/dashboard'}
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 group ${
+                  isActive
+                    ? 'bg-primary-500/10 text-primary-400 border border-primary-500/20'
+                    : 'text-dark-text-tertiary hover:text-white hover:bg-dark-surface-tertiary border border-transparent'
+                }`
+              }
+            >
+              <span className="flex-shrink-0">{item.icon}</span>
+              {!collapsed && (
+                <>
+                  <span className="text-sm font-medium truncate">{item.label}</span>
+                  {item.badge && (
+                    <span className="ml-auto px-2 py-0.5 text-xs font-medium rounded-full bg-primary-500/20 text-primary-400">
+                      {item.badge}
+                    </span>
+                  )}
+                </>
+              )}
             </NavLink>
           </div>
         ))}

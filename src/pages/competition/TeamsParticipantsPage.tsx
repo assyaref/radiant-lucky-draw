@@ -97,13 +97,17 @@ export default function TeamsParticipantsPage() {
 
   const removeTeam = async (id: string) => {
     if (!competitionId || !window.confirm('Delete this team?')) return;
-    await competitionApi.teams.remove(competitionId, id).catch((e) => setError(e?.message ?? 'Delete failed'));
+    await competitionApi.teams
+      .remove(competitionId, id)
+      .catch((e) => setError(e?.message ?? 'Delete failed'));
     await load();
   };
 
   const removeParticipant = async (id: string) => {
     if (!competitionId || !window.confirm('Delete this participant?')) return;
-    await competitionApi.participants.remove(competitionId, id).catch((e) => setError(e?.message ?? 'Delete failed'));
+    await competitionApi.participants
+      .remove(competitionId, id)
+      .catch((e) => setError(e?.message ?? 'Delete failed'));
     await load();
   };
 
@@ -117,8 +121,15 @@ export default function TeamsParticipantsPage() {
 
   return (
     <div>
-      <PageHeader title="Teams & Participants" subtitle="Register teams, assign members/departments, and manage individual participants">
-        <CompetitionPicker competitions={competitions} value={competitionId} onChange={setCompetitionId} />
+      <PageHeader
+        title="Teams & Participants"
+        subtitle="Register teams, assign members/departments, and manage individual participants"
+      >
+        <CompetitionPicker
+          competitions={competitions}
+          value={competitionId}
+          onChange={setCompetitionId}
+        />
       </PageHeader>
 
       <ErrorBanner error={error} />
@@ -130,28 +141,50 @@ export default function TeamsParticipantsPage() {
       ) : (
         <>
           <div className="flex gap-2 mb-4">
-            <button className={tab === 'teams' ? btnPrimary : btnGhost} onClick={() => setTab('teams')}>
+            <button
+              className={tab === 'teams' ? btnPrimary : btnGhost}
+              onClick={() => setTab('teams')}
+            >
               Teams ({teams.length})
             </button>
-            <button className={tab === 'participants' ? btnPrimary : btnGhost} onClick={() => setTab('participants')}>
+            <button
+              className={tab === 'participants' ? btnPrimary : btnGhost}
+              onClick={() => setTab('participants')}
+            >
               Participants ({participants.length})
             </button>
           </div>
 
           {tab === 'teams' && (
             <>
-              <form onSubmit={addTeam} className={cardCls + ' mb-4 grid grid-cols-1 md:grid-cols-4 gap-3 items-end'}>
+              <form
+                onSubmit={addTeam}
+                className={cardCls + ' mb-4 grid grid-cols-1 md:grid-cols-4 gap-3 items-end'}
+              >
                 <div>
                   <label className={labelCls}>Team Name *</label>
-                  <input className={inputCls} value={teamForm.name} onChange={(e) => setTeamForm({ ...teamForm, name: e.target.value })} required />
+                  <input
+                    className={inputCls}
+                    value={teamForm.name}
+                    onChange={(e) => setTeamForm({ ...teamForm, name: e.target.value })}
+                    required
+                  />
                 </div>
                 <div>
                   <label className={labelCls}>Department</label>
-                  <input className={inputCls} value={teamForm.department} onChange={(e) => setTeamForm({ ...teamForm, department: e.target.value })} />
+                  <input
+                    className={inputCls}
+                    value={teamForm.department}
+                    onChange={(e) => setTeamForm({ ...teamForm, department: e.target.value })}
+                  />
                 </div>
                 <div>
                   <label className={labelCls}>Captain</label>
-                  <input className={inputCls} value={teamForm.captainName} onChange={(e) => setTeamForm({ ...teamForm, captainName: e.target.value })} />
+                  <input
+                    className={inputCls}
+                    value={teamForm.captainName}
+                    onChange={(e) => setTeamForm({ ...teamForm, captainName: e.target.value })}
+                  />
                 </div>
                 <button className={btnPrimary} disabled={saving}>
                   <HiOutlinePlus className="w-4 h-4" /> Add Team
@@ -176,10 +209,16 @@ export default function TeamsParticipantsPage() {
                         <td className={tdCls + ' text-white font-medium'}>{t.name}</td>
                         <td className={tdCls}>{t.department ?? '—'}</td>
                         <td className={tdCls}>{t.captainName ?? '—'}</td>
-                        <td className={tdCls}>{t._count?.participants ?? participants.filter((p) => p.teamId === t.id).length}</td>
+                        <td className={tdCls}>
+                          {t._count?.participants ??
+                            participants.filter((p) => p.teamId === t.id).length}
+                        </td>
                         <td className={tdCls}>{t.status}</td>
                         <td className={tdCls}>
-                          <button className="text-danger-400 hover:text-danger-300" onClick={() => removeTeam(t.id)}>
+                          <button
+                            className="text-danger-400 hover:text-danger-300"
+                            onClick={() => removeTeam(t.id)}
+                          >
                             <HiOutlineTrash className="w-4 h-4" />
                           </button>
                         </td>
@@ -187,7 +226,9 @@ export default function TeamsParticipantsPage() {
                     ))}
                     {teams.length === 0 && (
                       <tr>
-                        <td className={tdCls} colSpan={6}>No teams yet.</td>
+                        <td className={tdCls} colSpan={6}>
+                          No teams yet.
+                        </td>
                       </tr>
                     )}
                   </tbody>
@@ -198,18 +239,34 @@ export default function TeamsParticipantsPage() {
 
           {tab === 'participants' && (
             <>
-              <form onSubmit={addParticipant} className={cardCls + ' mb-4 grid grid-cols-1 md:grid-cols-5 gap-3 items-end'}>
+              <form
+                onSubmit={addParticipant}
+                className={cardCls + ' mb-4 grid grid-cols-1 md:grid-cols-5 gap-3 items-end'}
+              >
                 <div>
                   <label className={labelCls}>Name *</label>
-                  <input className={inputCls} value={pForm.name} onChange={(e) => setPForm({ ...pForm, name: e.target.value })} required />
+                  <input
+                    className={inputCls}
+                    value={pForm.name}
+                    onChange={(e) => setPForm({ ...pForm, name: e.target.value })}
+                    required
+                  />
                 </div>
                 <div>
                   <label className={labelCls}>Department</label>
-                  <input className={inputCls} value={pForm.department} onChange={(e) => setPForm({ ...pForm, department: e.target.value })} />
+                  <input
+                    className={inputCls}
+                    value={pForm.department}
+                    onChange={(e) => setPForm({ ...pForm, department: e.target.value })}
+                  />
                 </div>
                 <div>
                   <label className={labelCls}>Gender</label>
-                  <select className={inputCls} value={pForm.gender} onChange={(e) => setPForm({ ...pForm, gender: e.target.value })}>
+                  <select
+                    className={inputCls}
+                    value={pForm.gender}
+                    onChange={(e) => setPForm({ ...pForm, gender: e.target.value })}
+                  >
                     <option value="">—</option>
                     <option value="M">Male</option>
                     <option value="F">Female</option>
@@ -217,10 +274,16 @@ export default function TeamsParticipantsPage() {
                 </div>
                 <div>
                   <label className={labelCls}>Team (optional)</label>
-                  <select className={inputCls} value={pForm.teamId} onChange={(e) => setPForm({ ...pForm, teamId: e.target.value })}>
+                  <select
+                    className={inputCls}
+                    value={pForm.teamId}
+                    onChange={(e) => setPForm({ ...pForm, teamId: e.target.value })}
+                  >
                     <option value="">Individual / unassigned</option>
                     {teams.map((t) => (
-                      <option key={t.id} value={t.id}>{t.name}</option>
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -253,13 +316,18 @@ export default function TeamsParticipantsPage() {
                           >
                             <option value="">— Unassigned —</option>
                             {teams.map((t) => (
-                              <option key={t.id} value={t.id}>{t.name}</option>
+                              <option key={t.id} value={t.id}>
+                                {t.name}
+                              </option>
                             ))}
                           </select>
                         </td>
                         <td className={tdCls}>{p.status}</td>
                         <td className={tdCls}>
-                          <button className="text-danger-400 hover:text-danger-300" onClick={() => removeParticipant(p.id)}>
+                          <button
+                            className="text-danger-400 hover:text-danger-300"
+                            onClick={() => removeParticipant(p.id)}
+                          >
                             <HiOutlineTrash className="w-4 h-4" />
                           </button>
                         </td>
@@ -267,7 +335,9 @@ export default function TeamsParticipantsPage() {
                     ))}
                     {participants.length === 0 && (
                       <tr>
-                        <td className={tdCls} colSpan={5}>No participants yet.</td>
+                        <td className={tdCls} colSpan={5}>
+                          No participants yet.
+                        </td>
                       </tr>
                     )}
                   </tbody>

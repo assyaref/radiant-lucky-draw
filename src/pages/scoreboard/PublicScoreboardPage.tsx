@@ -2,7 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HiOutlineArrowsPointingOut, HiOutlineArrowsPointingIn } from 'react-icons/hi2';
-import { publicScoreboardApi, type PublicScoreboard, type PublicScoreboardMatch } from '@/api/competition';
+import {
+  publicScoreboardApi,
+  type PublicScoreboard,
+  type PublicScoreboardMatch,
+} from '@/api/competition';
 import { useSocket, SOCKET_EVENTS } from '@services/socket';
 
 const SPORT_LABELS: Record<string, string> = {
@@ -13,7 +17,7 @@ const SPORT_LABELS: Record<string, string> = {
 };
 
 function useNow(intervalMs = 250) {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), intervalMs);
     return () => clearInterval(t);
@@ -22,7 +26,11 @@ function useNow(intervalMs = 250) {
 }
 
 /** Remaining ms corrected for client clock skew using the server's serverNow. */
-function useClockRemaining(match: PublicScoreboardMatch, data: PublicScoreboard | null, now: number): number {
+function useClockRemaining(
+  match: PublicScoreboardMatch,
+  data: PublicScoreboard | null,
+  now: number,
+): number {
   const skewRef = useRef(0);
   useEffect(() => {
     if (data?.serverNow) {
@@ -42,18 +50,26 @@ function formatClock(ms: number): string {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
-function HeroMatch({ match, sport, data }: { match: PublicScoreboardMatch; sport: string; data: PublicScoreboard | null }) {
-  const now = useNow();
-  const remaining = useClockRemaining(match, data, now);
-  const isRally = sport === 'table_tennis' || sport === 'badminton';
-  const winnerLabel = match.winnerSide === 'A' ? match.sideALabel : match.winnerSide === 'B' ? match.sideBLabel : null;
-
-  const Side = ({ side }: { side: 'A' | 'B' }) => (
+function HeroSide({
+  side,
+  match,
+  sport,
+  isRally,
+}: {
+  side: 'A' | 'B';
+  match: PublicScoreboardMatch;
+  sport: string;
+  isRally: boolean;
+}) {
+  return (
     <div className="flex-1 text-center min-w-0">
       <p className="text-[clamp(1.2rem,3.5vw,2.6rem)] font-extrabold tracking-wide text-white uppercase truncate">
         {side === 'A' ? match.sideALabel : match.sideBLabel}
         {isRally && match.server === side && match.status === 'live' && (
-          <span className="ml-3 inline-block align-middle w-4 h-4 rounded-full bg-amber-400 animate-pulse" title="Serving" />
+          <span
+            className="ml-3 inline-block align-middle w-4 h-4 rounded-full bg-amber-400 animate-pulse"
+            title="Serving"
+          />
         )}
       </p>
       <motion.p
@@ -69,8 +85,11 @@ function HeroMatch({ match, sport, data }: { match: PublicScoreboardMatch; sport
       </motion.p>
       <p className="text-[clamp(0.9rem,2vw,1.4rem)] text-slate-300 font-semibold">
         {isRally && `Games ${side === 'A' ? match.setsA : match.setsB}`}
-        {sport === 'futsal' && `Fouls ${side === 'A' ? match.foulsA : match.foulsB}${(side === 'A' ? match.foulOutA : match.foulOutB) ? ' · LIMIT' : ''}`}
-        {sport === 'custom' && (side === 'A' ? match.setsA > 0 : match.setsB > 0) && `Rounds ${side === 'A' ? match.setsA : match.setsB}`}
+        {sport === 'futsal' &&
+          `Fouls ${side === 'A' ? match.foulsA : match.foulsB}${(side === 'A' ? match.foulOutA : match.foulOutB) ? ' · LIMIT' : ''}`}
+        {sport === 'custom' &&
+          (side === 'A' ? match.setsA > 0 : match.setsB > 0) &&
+          `Rounds ${side === 'A' ? match.setsA : match.setsB}`}
       </p>
       {match.awaitingShootout && (
         <p className="mt-1 text-amber-300 font-bold text-[clamp(1rem,2.4vw,1.8rem)] tabular-nums">
@@ -79,6 +98,26 @@ function HeroMatch({ match, sport, data }: { match: PublicScoreboardMatch; sport
       )}
     </div>
   );
+}
+
+function HeroMatch({
+  match,
+  sport,
+  data,
+}: {
+  match: PublicScoreboardMatch;
+  sport: string;
+  data: PublicScoreboard | null;
+}) {
+  const now = useNow();
+  const remaining = useClockRemaining(match, data, now);
+  const isRally = sport === 'table_tennis' || sport === 'badminton';
+  const winnerLabel =
+    match.winnerSide === 'A'
+      ? match.sideALabel
+      : match.winnerSide === 'B'
+        ? match.sideBLabel
+        : null;
 
   return (
     <div className="w-full">
@@ -91,7 +130,7 @@ function HeroMatch({ match, sport, data }: { match: PublicScoreboardMatch; sport
         </div>
       )}
       <div className="flex items-start justify-center gap-[2vw]">
-        <Side side="A" />
+        <HeroSide side="A" match={match} sport={sport} isRally={isRally} />
         <div className="text-center pt-[4vw]">
           <p className="text-slate-400 font-black text-[clamp(1.5rem,4vw,3rem)]">VS</p>
           <p className="font-black tabular-nums text-amber-300 text-[clamp(1.8rem,5vw,4rem)] leading-tight">
@@ -100,15 +139,20 @@ function HeroMatch({ match, sport, data }: { match: PublicScoreboardMatch; sport
           <p className="text-slate-300 text-[clamp(0.8rem,1.8vw,1.3rem)] font-semibold uppercase">
             {sport === 'futsal' ? `Period ${match.period}` : `Game ${match.history.length + 1}`}
           </p>
-          {match.courtName && <p className="text-slate-400 text-[clamp(0.7rem,1.5vw,1rem)] mt-1">{match.courtName}</p>}
+          {match.courtName && (
+            <p className="text-slate-400 text-[clamp(0.7rem,1.5vw,1rem)] mt-1">{match.courtName}</p>
+          )}
         </div>
-        <Side side="B" />
+        <HeroSide side="B" match={match} sport={sport} isRally={isRally} />
       </div>
 
       {isRally && match.history.length > 0 && (
         <div className="flex justify-center gap-2 mt-4 flex-wrap">
           {match.history.map((g) => (
-            <span key={g.game} className="rounded-lg bg-white/10 px-3 py-1 text-white font-bold tabular-nums text-[clamp(0.8rem,1.8vw,1.3rem)]">
+            <span
+              key={g.game}
+              className="rounded-lg bg-white/10 px-3 py-1 text-white font-bold tabular-nums text-[clamp(0.8rem,1.8vw,1.3rem)]"
+            >
               {g.a}–{g.b}
             </span>
           ))}
@@ -154,28 +198,50 @@ function LeaderboardTable({ data, compact }: { data: PublicScoreboard; compact?:
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={r.id} className={`border-t border-white/10 ${i === 0 ? 'text-amber-300' : 'text-white'}`}>
+            <tr
+              key={r.id}
+              className={`border-t border-white/10 ${i === 0 ? 'text-amber-300' : 'text-white'}`}
+            >
               <td className="py-2 px-3 font-black text-[clamp(1rem,2.2vw,1.7rem)]">{r.rank}</td>
               <td className="py-2 px-3 font-extrabold uppercase text-[clamp(1rem,2.2vw,1.7rem)]">
                 {r.label}
-                {r.department && <span className="block text-slate-400 font-semibold text-[clamp(0.6rem,1.2vw,0.9rem)] normal-case">{r.department}</span>}
+                {r.department && (
+                  <span className="block text-slate-400 font-semibold text-[clamp(0.6rem,1.2vw,0.9rem)] normal-case">
+                    {r.department}
+                  </span>
+                )}
               </td>
-              <td className="py-2 px-3 text-center tabular-nums text-[clamp(0.9rem,2vw,1.5rem)]">{r.played}</td>
-              <td className="py-2 px-3 text-center tabular-nums text-[clamp(0.9rem,2vw,1.5rem)]">{r.wins}</td>
-              <td className="py-2 px-3 text-center tabular-nums text-[clamp(0.9rem,2vw,1.5rem)]">{r.losses}</td>
-              <td className="py-2 px-3 text-center tabular-nums text-[clamp(0.9rem,2vw,1.5rem)]">{r.draws}</td>
+              <td className="py-2 px-3 text-center tabular-nums text-[clamp(0.9rem,2vw,1.5rem)]">
+                {r.played}
+              </td>
+              <td className="py-2 px-3 text-center tabular-nums text-[clamp(0.9rem,2vw,1.5rem)]">
+                {r.wins}
+              </td>
+              <td className="py-2 px-3 text-center tabular-nums text-[clamp(0.9rem,2vw,1.5rem)]">
+                {r.losses}
+              </td>
+              <td className="py-2 px-3 text-center tabular-nums text-[clamp(0.9rem,2vw,1.5rem)]">
+                {r.draws}
+              </td>
               {!compact && (
-                <td className="py-2 px-3 text-center tabular-nums text-[clamp(0.9rem,2vw,1.5rem)]">{r.setsFor}–{r.setsAgainst}</td>
+                <td className="py-2 px-3 text-center tabular-nums text-[clamp(0.9rem,2vw,1.5rem)]">
+                  {r.setsFor}–{r.setsAgainst}
+                </td>
               )}
               <td className="py-2 px-3 text-center tabular-nums text-[clamp(0.9rem,2vw,1.5rem)]">
-                {r.pointDifference >= 0 ? '+' : ''}{r.pointDifference}
+                {r.pointDifference >= 0 ? '+' : ''}
+                {r.pointDifference}
               </td>
-              <td className="py-2 px-3 text-right font-black tabular-nums text-[clamp(1.1rem,2.6vw,2rem)]">{r.points}</td>
+              <td className="py-2 px-3 text-right font-black tabular-nums text-[clamp(1.1rem,2.6vw,2rem)]">
+                {r.points}
+              </td>
             </tr>
           ))}
           {rows.length === 0 && (
             <tr>
-              <td colSpan={8} className="py-6 text-center text-slate-400">Standings will appear after matches finish.</td>
+              <td colSpan={8} className="py-6 text-center text-slate-400">
+                Standings will appear after matches finish.
+              </td>
             </tr>
           )}
         </tbody>
@@ -187,10 +253,15 @@ function LeaderboardTable({ data, compact }: { data: PublicScoreboard; compact?:
 function ScheduleList({ matches, title }: { matches: PublicScoreboardMatch[]; title: string }) {
   return (
     <div className="w-full">
-      <h2 className="text-white font-black uppercase tracking-widest text-[clamp(1.2rem,3vw,2.2rem)] mb-4">{title}</h2>
+      <h2 className="text-white font-black uppercase tracking-widest text-[clamp(1.2rem,3vw,2.2rem)] mb-4">
+        {title}
+      </h2>
       <div className="space-y-2">
         {matches.map((m) => (
-          <div key={m.id} className="flex items-center justify-between gap-3 rounded-xl bg-white/5 border border-white/10 px-4 py-3">
+          <div
+            key={m.id}
+            className="flex items-center justify-between gap-3 rounded-xl bg-white/5 border border-white/10 px-4 py-3"
+          >
             <span className="text-slate-300 tabular-nums text-[clamp(0.8rem,1.7vw,1.3rem)]">
               R{m.round} #{m.matchNumber}
             </span>
@@ -198,11 +269,15 @@ function ScheduleList({ matches, title }: { matches: PublicScoreboardMatch[]; ti
               {m.sideALabel} <span className="text-slate-500">vs</span> {m.sideBLabel}
             </span>
             <span className="text-amber-300 font-black tabular-nums text-[clamp(0.9rem,2vw,1.5rem)]">
-              {m.status === 'finished' ? `${m.setsA > 0 || m.setsB > 0 ? `${m.setsA}–${m.setsB} · ` : ''}${m.scoreA}–${m.scoreB}` : m.status.toUpperCase()}
+              {m.status === 'finished'
+                ? `${m.setsA > 0 || m.setsB > 0 ? `${m.setsA}–${m.setsB} · ` : ''}${m.scoreA}–${m.scoreB}`
+                : m.status.toUpperCase()}
             </span>
             <span className="hidden md:block text-slate-400 text-sm w-36 text-right">
               {m.courtName ?? ''}
-              {m.scheduledAt ? ` · ${new Date(m.scheduledAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
+              {m.scheduledAt
+                ? ` · ${new Date(m.scheduledAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                : ''}
             </span>
           </div>
         ))}
@@ -217,7 +292,8 @@ export default function PublicScoreboardPage() {
   const [data, setData] = useState<PublicScoreboard | null>(null);
   const [error, setError] = useState('');
   const [view, setView] = useState<'match' | 'leaderboard' | 'schedule'>('match');
-  const [manualUntil, setManualUntil] = useState(0);
+  const [manualHold, setManualHold] = useState(false);
+  const manualTimerRef = useRef<number | undefined>(undefined);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const { on } = useSocket();
 
@@ -274,7 +350,9 @@ export default function PublicScoreboardPage() {
   const mode = data?.display.mode ?? 'auto';
   const heroMatch = data?.matches[0] ?? null;
   const anyLive = useMemo(
-    () => (data?.matches ?? []).some((m) => m.status === 'live') || (data?.schedule ?? []).some((m) => m.status === 'live'),
+    () =>
+      (data?.matches ?? []).some((m) => m.status === 'live') ||
+      (data?.schedule ?? []).some((m) => m.status === 'live'),
     [data],
   );
 
@@ -287,18 +365,20 @@ export default function PublicScoreboardPage() {
     if (data?.schedule?.length) order.push('schedule');
     if (order.length <= 1) return;
     const t = setInterval(() => {
-      if (Date.now() < manualUntil) return;
+      if (manualHold) return;
       setView((v) => {
         const idx = order.indexOf(v);
         return order[(idx + 1) % order.length] ?? 'match';
       });
     }, 12000);
     return () => clearInterval(t);
-  }, [mode, heroMatch, data?.leaderboard, data?.schedule, manualUntil]);
+  }, [mode, heroMatch, data?.leaderboard, data?.schedule, manualHold]);
 
   const selectView = (v: 'match' | 'leaderboard' | 'schedule') => {
     setView(v);
-    setManualUntil(Date.now() + 30000);
+    setManualHold(true);
+    window.clearTimeout(manualTimerRef.current);
+    manualTimerRef.current = window.setTimeout(() => setManualHold(false), 30000);
   };
 
   if (!token) return null;
@@ -308,7 +388,10 @@ export default function PublicScoreboardPage() {
       <div className="min-h-screen bg-[#05070f] text-white flex flex-col items-center justify-center gap-3 p-6 text-center">
         <p className="text-2xl font-bold">{error || 'Connecting to live scoreboard…'}</p>
         <p className="text-slate-400 text-sm">This screen reconnects automatically.</p>
-        <button className="mt-2 rounded-lg bg-white/10 hover:bg-white/20 px-4 py-2 text-sm" onClick={() => void refetch()}>
+        <button
+          className="mt-2 rounded-lg bg-white/10 hover:bg-white/20 px-4 py-2 text-sm"
+          onClick={() => void refetch()}
+        >
           Retry now
         </button>
       </div>
@@ -323,7 +406,13 @@ export default function PublicScoreboardPage() {
       {/* Header */}
       <header className="flex items-center justify-between gap-3 px-[3vw] py-[1.5vh] border-b border-white/10">
         <div className="flex items-center gap-3 min-w-0">
-          {comp.logoUrl && <img src={comp.logoUrl} alt="" className="h-12 w-12 object-contain rounded-lg bg-white/5" />}
+          {comp.logoUrl && (
+            <img
+              src={comp.logoUrl}
+              alt=""
+              className="h-12 w-12 object-contain rounded-lg bg-white/5"
+            />
+          )}
           <div className="min-w-0">
             <h1 className="font-black uppercase tracking-wide truncate text-[clamp(1.1rem,3vw,2.4rem)] leading-tight">
               {comp.name}
@@ -331,7 +420,9 @@ export default function PublicScoreboardPage() {
             <p className="text-slate-400 text-[clamp(0.7rem,1.6vw,1.1rem)]">
               {SPORT_LABELS[comp.sportType] ?? comp.sportType.toUpperCase()}
               {comp.venue ? ` · ${comp.venue}` : ''}
-              {comp.competitionDate ? ` · ${new Date(comp.competitionDate).toLocaleDateString()}` : ''}
+              {comp.competitionDate
+                ? ` · ${new Date(comp.competitionDate).toLocaleDateString()}`
+                : ''}
             </p>
           </div>
         </div>
@@ -347,7 +438,11 @@ export default function PublicScoreboardPage() {
             aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
             title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen (TV mode)'}
           >
-            {isFullscreen ? <HiOutlineArrowsPointingIn className="w-6 h-6" /> : <HiOutlineArrowsPointingOut className="w-6 h-6" />}
+            {isFullscreen ? (
+              <HiOutlineArrowsPointingIn className="w-6 h-6" />
+            ) : (
+              <HiOutlineArrowsPointingOut className="w-6 h-6" />
+            )}
           </button>
         </div>
       </header>
@@ -363,12 +458,15 @@ export default function PublicScoreboardPage() {
             {data.matches.map((m) => (
               <div key={m.id} className="rounded-2xl bg-white/5 border border-white/10 p-4">
                 <p className="text-center text-slate-400 text-sm mb-1">
-                  R{m.round} #{m.matchNumber} {m.bracketLabel ? `· ${m.bracketLabel}` : ''} {m.courtName ? `· ${m.courtName}` : ''}
+                  R{m.round} #{m.matchNumber} {m.bracketLabel ? `· ${m.bracketLabel}` : ''}{' '}
+                  {m.courtName ? `· ${m.courtName}` : ''}
                 </p>
                 <HeroMatch match={m} sport={comp.sportType} data={data} />
               </div>
             ))}
-            {data.matches.length === 0 && <p className="text-slate-400 text-center w-full">Waiting for matches…</p>}
+            {data.matches.length === 0 && (
+              <p className="text-slate-400 text-center w-full">Waiting for matches…</p>
+            )}
           </div>
         ) : (
           <AnimatePresence mode="wait">
@@ -421,7 +519,9 @@ export default function PublicScoreboardPage() {
                 key={v}
                 onClick={() => selectView(v)}
                 className={`rounded-full px-4 py-1.5 text-[clamp(0.65rem,1.4vw,0.95rem)] font-bold ${
-                  view === v ? 'bg-amber-400 text-black' : 'bg-white/10 text-white hover:bg-white/20'
+                  view === v
+                    ? 'bg-amber-400 text-black'
+                    : 'bg-white/10 text-white hover:bg-white/20'
                 }`}
               >
                 {label}

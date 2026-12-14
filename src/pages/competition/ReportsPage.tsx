@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { HiOutlineDocumentArrowDown, HiOutlinePrinter } from 'react-icons/hi2';
-import { competitionApi, type CompetitionMatch, type JudgeScore, type LeaderboardRow } from '@/api/competition';
+import {
+  competitionApi,
+  type CompetitionMatch,
+  type JudgeScore,
+  type LeaderboardRow,
+} from '@/api/competition';
 import {
   PageHeader,
   ErrorBanner,
@@ -56,39 +61,69 @@ export default function ReportsPage() {
   const downloadCsv = () => {
     if (!report) return;
     const lines: string[] = [];
-    lines.push(`RadiantOps Competition Report,${csvEscape(report.competition.name)},${csvEscape(report.generatedAt)}`);
+    lines.push(
+      `RadiantOps Competition Report,${csvEscape(report.competition.name)},${csvEscape(report.generatedAt)}`,
+    );
     lines.push('');
     lines.push('LEADERBOARD');
-    lines.push('Rank,Team/Participant,Department,Played,Wins,Losses,Draws,SetsFor,SetsAgainst,PointsFor,PointsAgainst,Points');
+    lines.push(
+      'Rank,Team/Participant,Department,Played,Wins,Losses,Draws,SetsFor,SetsAgainst,PointsFor,PointsAgainst,Points',
+    );
     for (const r of report.leaderboard) {
-      lines.push([r.rank, csvEscape(r.label), csvEscape(r.department), r.played, r.wins, r.losses, r.draws, r.setsFor, r.setsAgainst, r.pointsFor, r.pointsAgainst, r.points].join(','));
+      lines.push(
+        [
+          r.rank,
+          csvEscape(r.label),
+          csvEscape(r.department),
+          r.played,
+          r.wins,
+          r.losses,
+          r.draws,
+          r.setsFor,
+          r.setsAgainst,
+          r.pointsFor,
+          r.pointsAgainst,
+          r.points,
+        ].join(','),
+      );
     }
     lines.push('');
     lines.push('MATCHES');
     lines.push('Round,Match#,Label,A,ScoreA,B,ScoreB,SetsA,SetsB,Status,Winner,Court,Scheduled');
     for (const m of report.matches) {
-      lines.push([
-        m.round,
-        m.matchNumber,
-        csvEscape(m.bracketLabel),
-        csvEscape(m.sideALabel),
-        m.scoreA,
-        csvEscape(m.sideBLabel),
-        m.scoreB,
-        m.setsA,
-        m.setsB,
-        m.status,
-        csvEscape(m.winnerSide === 'A' ? m.sideALabel : m.winnerSide === 'B' ? m.sideBLabel : ''),
-        csvEscape(m.courtName),
-        csvEscape(m.scheduledAt),
-      ].join(','));
+      lines.push(
+        [
+          m.round,
+          m.matchNumber,
+          csvEscape(m.bracketLabel),
+          csvEscape(m.sideALabel),
+          m.scoreA,
+          csvEscape(m.sideBLabel),
+          m.scoreB,
+          m.setsA,
+          m.setsB,
+          m.status,
+          csvEscape(m.winnerSide === 'A' ? m.sideALabel : m.winnerSide === 'B' ? m.sideBLabel : ''),
+          csvEscape(m.courtName),
+          csvEscape(m.scheduledAt),
+        ].join(','),
+      );
     }
     if (report.judgeScores.length) {
       lines.push('');
       lines.push('JUDGE SCORES');
       lines.push('Judge,Criteria,Score,Participant/Team,Notes,CreatedAt');
       for (const j of report.judgeScores) {
-        lines.push([csvEscape(j.judgeName), csvEscape(j.criteria), j.score, csvEscape(j.participantId ?? j.teamId ?? ''), csvEscape(j.notes), csvEscape(j.createdAt)].join(','));
+        lines.push(
+          [
+            csvEscape(j.judgeName),
+            csvEscape(j.criteria),
+            j.score,
+            csvEscape(j.participantId ?? j.teamId ?? ''),
+            csvEscape(j.notes),
+            csvEscape(j.createdAt),
+          ].join(','),
+        );
       }
     }
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
@@ -101,11 +136,15 @@ export default function ReportsPage() {
   };
 
   const finished = report?.matches.filter((m) => m.status === 'finished').length ?? 0;
-  const live = report?.matches.filter((m) => m.status === 'live' || m.status === 'paused').length ?? 0;
+  const live =
+    report?.matches.filter((m) => m.status === 'live' || m.status === 'paused').length ?? 0;
 
   return (
     <div>
-      <PageHeader title="Competition Reports" subtitle="Leaderboard, results and judge scores — export to CSV or print">
+      <PageHeader
+        title="Competition Reports"
+        subtitle="Leaderboard, results and judge scores — export to CSV or print"
+      >
         <div className="flex items-end gap-2">
           <button className={btnGhost} disabled={!report} onClick={() => window.print()}>
             <HiOutlinePrinter className="w-4 h-4" /> Print
@@ -113,7 +152,11 @@ export default function ReportsPage() {
           <button className={btnPrimary} disabled={!report} onClick={downloadCsv}>
             <HiOutlineDocumentArrowDown className="w-4 h-4" /> Export CSV
           </button>
-          <CompetitionPicker competitions={competitions} value={competitionId} onChange={setCompetitionId} />
+          <CompetitionPicker
+            competitions={competitions}
+            value={competitionId}
+            onChange={setCompetitionId}
+          />
         </div>
       </PageHeader>
 
@@ -136,7 +179,9 @@ export default function ReportsPage() {
             ].map((s) => (
               <div key={s.label} className={cardCls + ' !p-4'}>
                 <p className="text-sm font-semibold text-white truncate">{s.value}</p>
-                <p className="text-[11px] uppercase tracking-wider text-dark-text-tertiary">{s.label}</p>
+                <p className="text-[11px] uppercase tracking-wider text-dark-text-tertiary">
+                  {s.label}
+                </p>
               </div>
             ))}
           </div>
@@ -155,10 +200,16 @@ export default function ReportsPage() {
               <tbody>
                 {report.leaderboard.map((r) => (
                   <tr key={r.id} className="border-b border-dark-border/50">
-                    <td className={tdCls + ' text-white font-medium'}>#{r.rank} {r.label}</td>
+                    <td className={tdCls + ' text-white font-medium'}>
+                      #{r.rank} {r.label}
+                    </td>
                     <td className={tdCls}>{r.played}</td>
-                    <td className={tdCls}>{r.wins}–{r.losses}–{r.draws}</td>
-                    <td className={tdCls}>{r.setsFor}–{r.setsAgainst}</td>
+                    <td className={tdCls}>
+                      {r.wins}–{r.losses}–{r.draws}
+                    </td>
+                    <td className={tdCls}>
+                      {r.setsFor}–{r.setsAgainst}
+                    </td>
                     <td className={tdCls + ' text-white font-bold'}>{r.points}</td>
                   </tr>
                 ))}
@@ -186,11 +237,18 @@ export default function ReportsPage() {
                     <td className={tdCls}>
                       {m.setsA > 0 || m.setsB > 0 ? `${m.setsA}–${m.setsB} · ` : ''}
                       {m.scoreA}–{m.scoreB}
-                      {m.winnerSide && <span className="text-success-400"> · Winner: {m.winnerSide === 'A' ? m.sideALabel : m.sideBLabel}</span>}
+                      {m.winnerSide && (
+                        <span className="text-success-400">
+                          {' '}
+                          · Winner: {m.winnerSide === 'A' ? m.sideALabel : m.sideBLabel}
+                        </span>
+                      )}
                     </td>
                     <td className={tdCls}>{m.status}</td>
                     <td className={tdCls}>{m.courtName ?? '—'}</td>
-                    <td className={tdCls}>{m.scheduledAt ? new Date(m.scheduledAt).toLocaleString() : '—'}</td>
+                    <td className={tdCls}>
+                      {m.scheduledAt ? new Date(m.scheduledAt).toLocaleString() : '—'}
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -120,8 +120,14 @@ const routes: RouteObject[] = [
       { path: 'competition/schedule', element: <LazyPage Component={MatchSchedulePage} /> },
       { path: 'competition/matches', element: <LazyPage Component={MatchManagementPage} /> },
       { path: 'competition/score', element: <LazyPage Component={ScoreConsolePage} /> },
-      { path: 'competition/live-scoreboard', element: <LazyPage Component={ScoreboardAdminPage} /> },
-      { path: 'competition/leaderboard', element: <LazyPage Component={CompetitionLeaderboardPage} /> },
+      {
+        path: 'competition/live-scoreboard',
+        element: <LazyPage Component={ScoreboardAdminPage} />,
+      },
+      {
+        path: 'competition/leaderboard',
+        element: <LazyPage Component={CompetitionLeaderboardPage} />,
+      },
       { path: 'competition/reports', element: <LazyPage Component={CompetitionReportsPage} /> },
     ],
   },

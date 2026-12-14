@@ -4,7 +4,8 @@ import { competitionApi, type CompetitionData } from '@/api/competition';
 
 export const inputCls =
   'w-full rounded-lg bg-dark-surface-tertiary border border-dark-border px-3 py-2 text-sm text-white placeholder:text-dark-text-tertiary focus:outline-none focus:border-primary-500';
-export const labelCls = 'block text-[11px] font-semibold uppercase tracking-wider text-dark-text-tertiary mb-1';
+export const labelCls =
+  'block text-[11px] font-semibold uppercase tracking-wider text-dark-text-tertiary mb-1';
 export const btnPrimary =
   'rounded-lg bg-primary-500 px-4 py-2 text-sm font-medium text-white hover:bg-primary-400 disabled:opacity-50 inline-flex items-center gap-1.5';
 export const btnGhost =
@@ -12,7 +13,8 @@ export const btnGhost =
 export const btnDanger =
   'rounded-lg border border-danger-500/40 px-3 py-2 text-sm text-danger-400 hover:bg-danger-500/10 disabled:opacity-50 inline-flex items-center gap-1.5';
 export const cardCls = 'rounded-xl border border-dark-border bg-dark-surface-secondary p-5';
-export const thCls = 'px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-dark-text-tertiary';
+export const thCls =
+  'px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-dark-text-tertiary';
 export const tdCls = 'px-3 py-2.5 text-sm text-dark-text-secondary';
 
 export const SPORT_LABELS: Record<string, string> = {
@@ -42,7 +44,8 @@ export const statusBadge = (status: string) => {
 export function useSelectedCompetition() {
   const [searchParams] = useSearchParams();
   const [competitionId, setCompetitionId] = useState<string | null>(
-    () => searchParams.get('competitionId') || localStorage.getItem('radiant:selectedCompetitionId'),
+    () =>
+      searchParams.get('competitionId') || localStorage.getItem('radiant:selectedCompetitionId'),
   );
   const select = (id: string | null) => {
     setCompetitionId(id);

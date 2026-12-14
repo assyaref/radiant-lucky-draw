@@ -257,57 +257,107 @@ export const competitionApi = {
     create: (cid: string, payload: Partial<CompetitionParticipant>) =>
       api.post<Envelope<CompetitionParticipant>>(`/competitions/${cid}/participants`, payload),
     update: (cid: string, pid: string, payload: Partial<CompetitionParticipant>) =>
-      api.put<Envelope<CompetitionParticipant>>(`/competitions/${cid}/participants/${pid}`, payload),
+      api.put<Envelope<CompetitionParticipant>>(
+        `/competitions/${cid}/participants/${pid}`,
+        payload,
+      ),
     remove: (cid: string, pid: string) =>
       api.delete<Envelope<null>>(`/competitions/${cid}/participants/${pid}`),
   },
 
   matches: {
-    list: (params: { competitionId?: string; status?: string; courtId?: string; page?: number; limit?: number } = {}) =>
-      api.get<Envelope<CompetitionMatch[]>>(`/competitions${qs({ ...params, limit: params.limit ?? 200 })}`),
-    listByCompetition: (cid: string, params: { status?: string; page?: number; limit?: number } = {}) =>
-      api.get<Envelope<CompetitionMatch[]>>(`/competitions/${cid}/matches${qs(params)}`),
+    list: (
+      params: {
+        competitionId?: string;
+        status?: string;
+        courtId?: string;
+        page?: number;
+        limit?: number;
+      } = {},
+    ) =>
+      api.get<Envelope<CompetitionMatch[]>>(
+        `/competitions${qs({ ...params, limit: params.limit ?? 200 })}`,
+      ),
+    listByCompetition: (
+      cid: string,
+      params: { status?: string; page?: number; limit?: number } = {},
+    ) => api.get<Envelope<CompetitionMatch[]>>(`/competitions/${cid}/matches${qs(params)}`),
     getById: (id: string) => api.get<Envelope<MatchDetail>>(`/competitions/matches/${id}`),
     create: (cid: string, payload: Partial<CompetitionMatch> & { scheduledAt?: string | null }) =>
       api.post<Envelope<CompetitionMatch>>(`/competitions/${cid}/matches`, payload),
     update: (id: string, payload: Partial<CompetitionMatch>) =>
       api.put<Envelope<CompetitionMatch>>(`/competitions/matches/${id}`, payload),
     generateFixtures: (cid: string, format: 'single_elimination' | 'round_robin', force = false) =>
-      api.post<Envelope<{ generated: number; format: string }>>(`/competitions/${cid}/generate-fixtures`, {
-        format,
-        force,
-      }),
+      api.post<Envelope<{ generated: number; format: string }>>(
+        `/competitions/${cid}/generate-fixtures`,
+        {
+          format,
+          force,
+        },
+      ),
     score: (
       id: string,
-      payload: { side?: 'A' | 'B' | null; type: string; points?: number; winnerSide?: 'A' | 'B' | null; idempotencyKey?: string },
+      payload: {
+        side?: 'A' | 'B' | null;
+        type: string;
+        points?: number;
+        winnerSide?: 'A' | 'B' | null;
+        idempotencyKey?: string;
+      },
     ) => api.post<Envelope<CompetitionMatch>>(`/competitions/matches/${id}/score`, payload),
     undoScore: (id: string) =>
       api.post<Envelope<CompetitionMatch>>(`/competitions/matches/${id}/undo-score`, {}),
-    correctScore: (id: string, correction: { scoreA: number; scoreB: number; setsA?: number; setsB?: number }) =>
+    correctScore: (
+      id: string,
+      correction: { scoreA: number; scoreB: number; setsA?: number; setsB?: number },
+    ) =>
       api.post<Envelope<CompetitionMatch>>(`/competitions/matches/${id}/correct-score`, correction),
     finish: (id: string, winnerSide?: 'A' | 'B' | null) =>
       api.post<Envelope<CompetitionMatch>>(`/competitions/matches/${id}/finish`, { winnerSide }),
-    timer: (id: string, payload: { action: 'start' | 'pause' | 'resume' | 'reset' | 'end_period'; durationMs?: number }) =>
-      api.post<Envelope<CompetitionMatch>>(`/competitions/matches/${id}/timer`, payload),
+    timer: (
+      id: string,
+      payload: {
+        action: 'start' | 'pause' | 'resume' | 'reset' | 'end_period';
+        durationMs?: number;
+      },
+    ) => api.post<Envelope<CompetitionMatch>>(`/competitions/matches/${id}/timer`, payload),
   },
 
-  leaderboard: (cid: string) => api.get<Envelope<LeaderboardRow[]>>(`/competitions/${cid}/leaderboard`),
+  leaderboard: (cid: string) =>
+    api.get<Envelope<LeaderboardRow[]>>(`/competitions/${cid}/leaderboard`),
 
   bracket: (cid: string) =>
-    api.get<Envelope<{ competitionId: string; format: string; rounds: { round: number; matches: CompetitionMatch[] }[] }>>(
-      `/competitions/${cid}/bracket`,
-    ),
+    api.get<
+      Envelope<{
+        competitionId: string;
+        format: string;
+        rounds: { round: number; matches: CompetitionMatch[] }[];
+      }>
+    >(`/competitions/${cid}/bracket`),
 
   report: (cid: string) =>
-    api.get<Envelope<{ competition: any; leaderboard: LeaderboardRow[]; matches: CompetitionMatch[]; judgeScores: JudgeScore[]; generatedAt: string }>>(
-      `/competitions/${cid}/report`,
-    ),
+    api.get<
+      Envelope<{
+        competition: any;
+        leaderboard: LeaderboardRow[];
+        matches: CompetitionMatch[];
+        judgeScores: JudgeScore[];
+        generatedAt: string;
+      }>
+    >(`/competitions/${cid}/report`),
 
   judgeScores: {
     list: (cid: string) => api.get<Envelope<JudgeScore[]>>(`/competitions/${cid}/judge-scores`),
     create: (
       cid: string,
-      payload: { matchId?: string | null; participantId?: string | null; teamId?: string | null; criteria: string; score: number; notes?: string },
+      payload: {
+        matchId?: string | null;
+        participantId?: string | null;
+        teamId?: string | null;
+        criteria: string;
+        score: number;
+        notes?: string;
+      },
     ) => api.post<Envelope<JudgeScore>>(`/competitions/${cid}/judge-scores`, payload),
   },
 
@@ -315,7 +365,11 @@ export const competitionApi = {
     list: (cid: string) => api.get<Envelope<ScoreboardDisplay[]>>(`/competitions/${cid}/displays`),
     create: (cid: string, payload: Partial<ScoreboardDisplay>) =>
       api.post<Envelope<ScoreboardDisplay>>(`/competitions/${cid}/displays`, payload),
-    update: (cid: string, displayId: string, payload: Partial<ScoreboardDisplay> & { regenerateToken?: boolean }) =>
+    update: (
+      cid: string,
+      displayId: string,
+      payload: Partial<ScoreboardDisplay> & { regenerateToken?: boolean },
+    ) =>
       api.put<Envelope<ScoreboardDisplay>>(`/competitions/${cid}/displays/${displayId}`, payload),
     remove: (cid: string, displayId: string) =>
       api.delete<Envelope<null>>(`/competitions/${cid}/displays/${displayId}`),

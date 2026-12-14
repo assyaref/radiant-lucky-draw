@@ -2,7 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { HiOutlinePlus } from 'react-icons/hi2';
-import { competitionApi, type CompetitionData, type DashboardSummary, type SportType } from '@/api/competition';
+import {
+  competitionApi,
+  type CompetitionData,
+  type DashboardSummary,
+  type SportType,
+} from '@/api/competition';
 import {
   PageHeader,
   ErrorBanner,
@@ -20,10 +25,62 @@ import {
 import { HiOutlineTrash } from 'react-icons/hi2';
 
 const PRESETS: Record<SportType, string> = {
-  futsal: JSON.stringify({ futsal: { halves: 2, halfDurationMin: 20, breakDurationMin: 5, extraTimeMin: 5, penaltyShootout: true, allowDraw: false, maxFoulsPerHalf: 5 }, leaguePoints: { win: 3, draw: 1, loss: 0 }, rankingCriteria: ['points', 'wins', 'goalDifference', 'goalsFor'] }, null, 2),
-  table_tennis: JSON.stringify({ tableTennis: { bestOf: 5, pointsPerGame: 11, serviceEveryPoints: 2 }, rankingCriteria: ['wins', 'setsDifference', 'pointDifference'] }, null, 2),
-  badminton: JSON.stringify({ badminton: { bestOf: 3, pointsPerGame: 21, cap: 30, changeEndsAt: 11, changeEndsDecidingOnly: true }, rankingCriteria: ['wins', 'setsDifference', 'pointDifference'] }, null, 2),
-  custom: JSON.stringify({ custom: { mode: 'points', pointsPerEvent: 1, targetScore: 0, winMargin: 1, allowDraw: true, penaltyPoints: 1, bonusPoints: 1 }, leaguePoints: { win: 3, draw: 1, loss: 0 }, rankingCriteria: ['points', 'wins', 'pointDifference'] }, null, 2),
+  futsal: JSON.stringify(
+    {
+      futsal: {
+        halves: 2,
+        halfDurationMin: 20,
+        breakDurationMin: 5,
+        extraTimeMin: 5,
+        penaltyShootout: true,
+        allowDraw: false,
+        maxFoulsPerHalf: 5,
+      },
+      leaguePoints: { win: 3, draw: 1, loss: 0 },
+      rankingCriteria: ['points', 'wins', 'goalDifference', 'goalsFor'],
+    },
+    null,
+    2,
+  ),
+  table_tennis: JSON.stringify(
+    {
+      tableTennis: { bestOf: 5, pointsPerGame: 11, serviceEveryPoints: 2 },
+      rankingCriteria: ['wins', 'setsDifference', 'pointDifference'],
+    },
+    null,
+    2,
+  ),
+  badminton: JSON.stringify(
+    {
+      badminton: {
+        bestOf: 3,
+        pointsPerGame: 21,
+        cap: 30,
+        changeEndsAt: 11,
+        changeEndsDecidingOnly: true,
+      },
+      rankingCriteria: ['wins', 'setsDifference', 'pointDifference'],
+    },
+    null,
+    2,
+  ),
+  custom: JSON.stringify(
+    {
+      custom: {
+        mode: 'points',
+        pointsPerEvent: 1,
+        targetScore: 0,
+        winMargin: 1,
+        allowDraw: true,
+        penaltyPoints: 1,
+        bonusPoints: 1,
+      },
+      leaguePoints: { win: 3, draw: 1, loss: 0 },
+      rankingCriteria: ['points', 'wins', 'pointDifference'],
+    },
+    null,
+    2,
+  ),
 };
 
 interface FormState {
@@ -167,7 +224,12 @@ export default function CompetitionEventsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Delete this competition? Its teams and matches will be hidden (soft delete).')) return;
+    if (
+      !window.confirm(
+        'Delete this competition? Its teams and matches will be hidden (soft delete).',
+      )
+    )
+      return;
     try {
       await competitionApi.remove(id);
       await load();
@@ -194,7 +256,10 @@ export default function CompetitionEventsPage() {
 
   return (
     <div>
-      <PageHeader title="Competition Events" subtitle="Create and configure futsal, table tennis, badminton, and custom competitions">
+      <PageHeader
+        title="Competition Events"
+        subtitle="Create and configure futsal, table tennis, badminton, and custom competitions"
+      >
         <button
           className={btnPrimary}
           onClick={() => {
@@ -214,7 +279,9 @@ export default function CompetitionEventsPage() {
           {stats.map((s) => (
             <div key={s.label} className={cardCls + ' !p-4'}>
               <p className="text-2xl font-bold text-white">{s.value}</p>
-              <p className="text-[11px] uppercase tracking-wider text-dark-text-tertiary">{s.label}</p>
+              <p className="text-[11px] uppercase tracking-wider text-dark-text-tertiary">
+                {s.label}
+              </p>
             </div>
           ))}
         </div>
@@ -238,14 +305,21 @@ export default function CompetitionEventsPage() {
               <div className="p-5">
                 <div className="flex items-start justify-between gap-2 mb-1">
                   <h3 className="text-white font-semibold text-lg truncate">{c.name}</h3>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium shrink-0 ${statusBadge(c.status)}`}>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-medium shrink-0 ${statusBadge(c.status)}`}
+                  >
                     {c.status}
                   </span>
                 </div>
                 <p className="text-dark-text-tertiary text-xs mb-3">
-                  {SPORT_LABELS[c.sportType] ?? c.sportType} · {c.format?.replace(/_/g, ' ')} · {c.mode} · {c.category}
+                  {SPORT_LABELS[c.sportType] ?? c.sportType} · {c.format?.replace(/_/g, ' ')} ·{' '}
+                  {c.mode} · {c.category}
                 </p>
-                {c.description && <p className="text-dark-text-secondary text-sm mb-3 line-clamp-2">{c.description}</p>}
+                {c.description && (
+                  <p className="text-dark-text-secondary text-sm mb-3 line-clamp-2">
+                    {c.description}
+                  </p>
+                )}
                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-dark-text-tertiary mb-4">
                   <span>🏟 {c.venue ?? '—'}</span>
                   <span>📅 {c.competitionDate ? c.competitionDate.slice(0, 10) : '—'}</span>
@@ -253,16 +327,28 @@ export default function CompetitionEventsPage() {
                   <span>🎮 {c._count?.matches ?? c._counts?.matches ?? 0} matches</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <button className={btnGhost + ' !py-1.5 text-xs'} onClick={() => openSection(c, 'teams')}>
+                  <button
+                    className={btnGhost + ' !py-1.5 text-xs'}
+                    onClick={() => openSection(c, 'teams')}
+                  >
                     Teams & Participants
                   </button>
-                  <button className={btnGhost + ' !py-1.5 text-xs'} onClick={() => openSection(c, 'matches')}>
+                  <button
+                    className={btnGhost + ' !py-1.5 text-xs'}
+                    onClick={() => openSection(c, 'matches')}
+                  >
                     Matches
                   </button>
-                  <button className={btnGhost + ' !py-1.5 text-xs'} onClick={() => openSection(c, 'score')}>
+                  <button
+                    className={btnGhost + ' !py-1.5 text-xs'}
+                    onClick={() => openSection(c, 'score')}
+                  >
                     Score
                   </button>
-                  <button className={btnGhost + ' !py-1.5 text-xs'} onClick={() => openSection(c, 'leaderboard')}>
+                  <button
+                    className={btnGhost + ' !py-1.5 text-xs'}
+                    onClick={() => openSection(c, 'leaderboard')}
+                  >
                     Leaderboard
                   </button>
                 </div>
@@ -309,15 +395,30 @@ export default function CompetitionEventsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="md:col-span-2">
                   <label className={labelCls}>Competition Name *</label>
-                  <input className={inputCls} value={form.name} onChange={(e) => set({ name: e.target.value })} required placeholder="e.g. Radiant Cup 2026 — Futsal" />
+                  <input
+                    className={inputCls}
+                    value={form.name}
+                    onChange={(e) => set({ name: e.target.value })}
+                    required
+                    placeholder="e.g. Radiant Cup 2026 — Futsal"
+                  />
                 </div>
                 <div className="md:col-span-2">
                   <label className={labelCls}>Description</label>
-                  <textarea className={inputCls} rows={2} value={form.description} onChange={(e) => set({ description: e.target.value })} />
+                  <textarea
+                    className={inputCls}
+                    rows={2}
+                    value={form.description}
+                    onChange={(e) => set({ description: e.target.value })}
+                  />
                 </div>
                 <div>
                   <label className={labelCls}>Sport Type</label>
-                  <select className={inputCls} value={form.sportType} onChange={(e) => set({ sportType: e.target.value as SportType })}>
+                  <select
+                    className={inputCls}
+                    value={form.sportType}
+                    onChange={(e) => set({ sportType: e.target.value as SportType })}
+                  >
                     <option value="futsal">Futsal</option>
                     <option value="table_tennis">Table Tennis</option>
                     <option value="badminton">Badminton</option>
@@ -326,7 +427,11 @@ export default function CompetitionEventsPage() {
                 </div>
                 <div>
                   <label className={labelCls}>Format</label>
-                  <select className={inputCls} value={form.format} onChange={(e) => set({ format: e.target.value })}>
+                  <select
+                    className={inputCls}
+                    value={form.format}
+                    onChange={(e) => set({ format: e.target.value })}
+                  >
                     <option value="single_elimination">Single Elimination</option>
                     <option value="double_elimination">Double Elimination</option>
                     <option value="round_robin">Round Robin</option>
@@ -338,30 +443,60 @@ export default function CompetitionEventsPage() {
                 </div>
                 <div>
                   <label className={labelCls}>Category</label>
-                  <input className={inputCls} value={form.category} onChange={(e) => set({ category: e.target.value })} placeholder="e.g. internal, department" />
+                  <input
+                    className={inputCls}
+                    value={form.category}
+                    onChange={(e) => set({ category: e.target.value })}
+                    placeholder="e.g. internal, department"
+                  />
                 </div>
                 <div>
                   <label className={labelCls}>Mode</label>
-                  <select className={inputCls} value={form.mode} onChange={(e) => set({ mode: e.target.value as 'team' | 'individual' })}>
+                  <select
+                    className={inputCls}
+                    value={form.mode}
+                    onChange={(e) => set({ mode: e.target.value as 'team' | 'individual' })}
+                  >
                     <option value="team">Team</option>
                     <option value="individual">Individual</option>
                   </select>
                 </div>
                 <div>
                   <label className={labelCls}>Event Date</label>
-                  <input type="date" className={inputCls} value={form.competitionDate} onChange={(e) => set({ competitionDate: e.target.value })} />
+                  <input
+                    type="date"
+                    className={inputCls}
+                    value={form.competitionDate}
+                    onChange={(e) => set({ competitionDate: e.target.value })}
+                  />
                 </div>
                 <div>
                   <label className={labelCls}>Venue</label>
-                  <input className={inputCls} value={form.venue} onChange={(e) => set({ venue: e.target.value })} placeholder="Venue / hall" />
+                  <input
+                    className={inputCls}
+                    value={form.venue}
+                    onChange={(e) => set({ venue: e.target.value })}
+                    placeholder="Venue / hall"
+                  />
                 </div>
                 <div>
                   <label className={labelCls}>Number of Courts</label>
-                  <input type="number" min={1} max={64} className={inputCls} value={form.numCourts} onChange={(e) => set({ numCourts: Number(e.target.value) })} />
+                  <input
+                    type="number"
+                    min={1}
+                    max={64}
+                    className={inputCls}
+                    value={form.numCourts}
+                    onChange={(e) => set({ numCourts: Number(e.target.value) })}
+                  />
                 </div>
                 <div>
                   <label className={labelCls}>Status</label>
-                  <select className={inputCls} value={form.status} onChange={(e) => set({ status: e.target.value })}>
+                  <select
+                    className={inputCls}
+                    value={form.status}
+                    onChange={(e) => set({ status: e.target.value })}
+                  >
                     <option value="draft">Draft</option>
                     <option value="registration">Registration</option>
                     <option value="ongoing">Ongoing</option>
@@ -371,11 +506,21 @@ export default function CompetitionEventsPage() {
                 </div>
                 <div>
                   <label className={labelCls}>Logo URL</label>
-                  <input className={inputCls} value={form.logoUrl} onChange={(e) => set({ logoUrl: e.target.value })} placeholder="https://…" />
+                  <input
+                    className={inputCls}
+                    value={form.logoUrl}
+                    onChange={(e) => set({ logoUrl: e.target.value })}
+                    placeholder="https://…"
+                  />
                 </div>
                 <div>
                   <label className={labelCls}>Banner URL</label>
-                  <input className={inputCls} value={form.bannerUrl} onChange={(e) => set({ bannerUrl: e.target.value })} placeholder="https://…" />
+                  <input
+                    className={inputCls}
+                    value={form.bannerUrl}
+                    onChange={(e) => set({ bannerUrl: e.target.value })}
+                    placeholder="https://…"
+                  />
                 </div>
                 <div className="md:col-span-2">
                   <label className={labelCls}>Scoring Configuration (JSON rules)</label>
@@ -386,8 +531,9 @@ export default function CompetitionEventsPage() {
                     onChange={(e) => set({ rulesText: e.target.value })}
                   />
                   <p className="text-[11px] text-dark-text-tertiary mt-1">
-                    Custom games: set <span className="font-mono">custom.mode</span> to points / rounds / timer / judge, plus targetScore, winMargin,
-                    penaltyPoints, bonusPoints, maxScore as needed — no code changes required.
+                    Custom games: set <span className="font-mono">custom.mode</span> to points /
+                    rounds / timer / judge, plus targetScore, winMargin, penaltyPoints, bonusPoints,
+                    maxScore as needed — no code changes required.
                   </p>
                 </div>
               </div>

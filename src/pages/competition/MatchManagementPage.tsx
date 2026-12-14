@@ -70,7 +70,8 @@ export default function MatchManagementPage() {
         (m) =>
           (!statusFilter || m.status === statusFilter) &&
           (!courtFilter || m.courtId === courtFilter) &&
-          (!search || `${m.sideALabel} ${m.sideBLabel}`.toLowerCase().includes(search.toLowerCase())),
+          (!search ||
+            `${m.sideALabel} ${m.sideBLabel}`.toLowerCase().includes(search.toLowerCase())),
       ),
     [matches, search, statusFilter, courtFilter],
   );
@@ -89,19 +90,30 @@ export default function MatchManagementPage() {
   };
 
   const finish = async (m: CompetitionMatch) => {
-    if (!window.confirm(`Finish match #${m.matchNumber} (${m.sideALabel} vs ${m.sideBLabel})?`)) return;
+    if (!window.confirm(`Finish match #${m.matchNumber} (${m.sideALabel} vs ${m.sideBLabel})?`))
+      return;
     try {
       await competitionApi.matches.finish(m.id, null);
       await load();
     } catch (err: any) {
-      setError(err?.message ?? 'Finish failed — match may be tied under current rules; decide a winner in Score Management.');
+      setError(
+        err?.message ??
+          'Finish failed — match may be tied under current rules; decide a winner in Score Management.',
+      );
     }
   };
 
   return (
     <div>
-      <PageHeader title="Match Management" subtitle="All matches: status, court, operator, schedule and quick actions">
-        <CompetitionPicker competitions={competitions} value={competitionId} onChange={setCompetitionId} />
+      <PageHeader
+        title="Match Management"
+        subtitle="All matches: status, court, operator, schedule and quick actions"
+      >
+        <CompetitionPicker
+          competitions={competitions}
+          value={competitionId}
+          onChange={setCompetitionId}
+        />
       </PageHeader>
 
       <ErrorBanner error={error} />
@@ -113,20 +125,48 @@ export default function MatchManagementPage() {
       ) : (
         <>
           <div className="flex flex-wrap gap-2 mb-4">
-            <input className={inputCls + ' !w-64'} placeholder="Search teams…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
-            <select className={inputCls + ' !w-44'} value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}>
+            <input
+              className={inputCls + ' !w-64'}
+              placeholder="Search teams…"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+            />
+            <select
+              className={inputCls + ' !w-44'}
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+            >
               <option value="">All statuses</option>
               {STATUSES.map((s) => (
-                <option key={s} value={s}>{s}</option>
+                <option key={s} value={s}>
+                  {s}
+                </option>
               ))}
             </select>
-            <select className={inputCls + ' !w-44'} value={courtFilter} onChange={(e) => { setCourtFilter(e.target.value); setPage(1); }}>
+            <select
+              className={inputCls + ' !w-44'}
+              value={courtFilter}
+              onChange={(e) => {
+                setCourtFilter(e.target.value);
+                setPage(1);
+              }}
+            >
               <option value="">All courts</option>
               {courts.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
               ))}
             </select>
-            <span className="text-sm text-dark-text-tertiary self-center">{filtered.length} matches</span>
+            <span className="text-sm text-dark-text-tertiary self-center">
+              {filtered.length} matches
+            </span>
           </div>
 
           <div className={cardCls + ' !p-0 overflow-x-auto'}>
@@ -149,7 +189,11 @@ export default function MatchManagementPage() {
                       <span className="text-white font-medium">
                         #{m.matchNumber} · R{m.round} {m.sideALabel} vs {m.sideBLabel}
                       </span>
-                      {m.bracketLabel && <span className="block text-xs text-dark-text-tertiary">{m.bracketLabel}</span>}
+                      {m.bracketLabel && (
+                        <span className="block text-xs text-dark-text-tertiary">
+                          {m.bracketLabel}
+                        </span>
+                      )}
                     </td>
                     <td className={tdCls + ' whitespace-nowrap'}>
                       {m.setsA > 0 || m.setsB > 0 ? `${m.setsA}–${m.setsB} · ` : ''}
@@ -161,14 +205,26 @@ export default function MatchManagementPage() {
                       )}
                     </td>
                     <td className={tdCls}>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${statusBadge(m.status)}`}>{m.status}</span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${statusBadge(m.status)}`}
+                      >
+                        {m.status}
+                      </span>
                       <select
                         className="mt-1.5 block rounded-lg bg-dark-surface-tertiary border border-dark-border px-2 py-1 text-xs text-white"
                         value={m.status}
-                        onChange={(e) => patch(m.id, { status: e.target.value as MatchStatus }, `Set match status to ${e.target.value}?`)}
+                        onChange={(e) =>
+                          patch(
+                            m.id,
+                            { status: e.target.value as MatchStatus },
+                            `Set match status to ${e.target.value}?`,
+                          )
+                        }
                       >
                         {STATUSES.map((s) => (
-                          <option key={s} value={s}>{s}</option>
+                          <option key={s} value={s}>
+                            {s}
+                          </option>
                         ))}
                       </select>
                     </td>
@@ -180,7 +236,9 @@ export default function MatchManagementPage() {
                       >
                         <option value="">—</option>
                         {courts.map((c) => (
-                          <option key={c.id} value={c.id}>{c.name}</option>
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
                         ))}
                       </select>
                     </td>
@@ -192,7 +250,9 @@ export default function MatchManagementPage() {
                       >
                         <option value="">Unassigned</option>
                         {users.map((u) => (
-                          <option key={u.id} value={u.id}>{u.username} ({u.roleLabel})</option>
+                          <option key={u.id} value={u.id}>
+                            {u.username} ({u.roleLabel})
+                          </option>
                         ))}
                       </select>
                     </td>
@@ -202,19 +262,30 @@ export default function MatchManagementPage() {
                         className="rounded-lg bg-dark-surface-tertiary border border-dark-border px-2 py-1 text-xs text-white"
                         defaultValue={m.scheduledAt ? m.scheduledAt.slice(0, 16) : ''}
                         onBlur={(e) =>
-                          patch(m.id, { scheduledAt: e.target.value ? new Date(e.target.value).toISOString() : null } as any)
+                          patch(m.id, {
+                            scheduledAt: e.target.value
+                              ? new Date(e.target.value).toISOString()
+                              : null,
+                          } as any)
                         }
                       />
                     </td>
                     <td className={tdCls + ' whitespace-nowrap space-x-1.5'}>
                       <button
                         className={btnPrimary + ' !px-2.5 !py-1.5 text-xs'}
-                        onClick={() => navigate(`/operator/competition/score?competitionId=${competitionId}&matchId=${m.id}`)}
+                        onClick={() =>
+                          navigate(
+                            `/operator/competition/score?competitionId=${competitionId}&matchId=${m.id}`,
+                          )
+                        }
                       >
                         Score
                       </button>
                       {m.status !== 'finished' && m.status !== 'cancelled' && (
-                        <button className={btnGhost + ' !px-2.5 !py-1.5 text-xs'} onClick={() => finish(m)}>
+                        <button
+                          className={btnGhost + ' !px-2.5 !py-1.5 text-xs'}
+                          onClick={() => finish(m)}
+                        >
                           Finish
                         </button>
                       )}
@@ -223,7 +294,9 @@ export default function MatchManagementPage() {
                 ))}
                 {pageRows.length === 0 && (
                   <tr>
-                    <td className={tdCls} colSpan={7}>No matches match the filters.</td>
+                    <td className={tdCls} colSpan={7}>
+                      No matches match the filters.
+                    </td>
                   </tr>
                 )}
               </tbody>
@@ -235,10 +308,18 @@ export default function MatchManagementPage() {
               Page {page} of {totalPages}
             </span>
             <div className="flex gap-2">
-              <button className={btnGhost + ' !py-1.5 text-xs'} disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+              <button
+                className={btnGhost + ' !py-1.5 text-xs'}
+                disabled={page <= 1}
+                onClick={() => setPage((p) => p - 1)}
+              >
                 Prev
               </button>
-              <button className={btnGhost + ' !py-1.5 text-xs'} disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
+              <button
+                className={btnGhost + ' !py-1.5 text-xs'}
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => p + 1)}
+              >
                 Next
               </button>
             </div>

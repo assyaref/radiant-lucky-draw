@@ -87,7 +87,9 @@ export default function MatchSchedulePage() {
 
   const removeCourt = async (id: string) => {
     if (!competitionId) return;
-    await competitionApi.courts.remove(competitionId, id).catch((e) => setError(e?.message ?? 'Delete failed'));
+    await competitionApi.courts
+      .remove(competitionId, id)
+      .catch((e) => setError(e?.message ?? 'Delete failed'));
     await load();
   };
 
@@ -114,9 +116,17 @@ export default function MatchSchedulePage() {
   const generate = async (format: 'single_elimination' | 'round_robin') => {
     if (!competitionId) return;
     const label = format === 'single_elimination' ? 'single elimination' : 'round robin';
-    if (matches.length > 0 && !window.confirm(`Generate ${label} fixtures? Existing matches will be replaced (force).`)) return;
+    if (
+      matches.length > 0 &&
+      !window.confirm(`Generate ${label} fixtures? Existing matches will be replaced (force).`)
+    )
+      return;
     try {
-      const res = await competitionApi.matches.generateFixtures(competitionId, format, matches.length > 0);
+      const res = await competitionApi.matches.generateFixtures(
+        competitionId,
+        format,
+        matches.length > 0,
+      );
       setNotice(`Generated ${res.data.generated} ${label} matches.`);
       await load();
     } catch (err: any) {
@@ -148,12 +158,18 @@ export default function MatchSchedulePage() {
   return (
     <div>
       <PageHeader title="Match Schedule" subtitle="Courts, fixtures, brackets and kick-off times">
-        <CompetitionPicker competitions={competitions} value={competitionId} onChange={setCompetitionId} />
+        <CompetitionPicker
+          competitions={competitions}
+          value={competitionId}
+          onChange={setCompetitionId}
+        />
       </PageHeader>
 
       <ErrorBanner error={error} />
       {notice && (
-        <div className="p-3 rounded-xl bg-success-500/15 border border-success-500/30 text-success-400 text-sm mb-4">{notice}</div>
+        <div className="p-3 rounded-xl bg-success-500/15 border border-success-500/30 text-success-400 text-sm mb-4">
+          {notice}
+        </div>
       )}
 
       {!competitionId ? (
@@ -166,18 +182,35 @@ export default function MatchSchedulePage() {
             <h3 className="text-white font-semibold mb-3">Courts / Tables</h3>
             <div className="flex flex-wrap gap-2 mb-3">
               {courts.map((c) => (
-                <span key={c.id} className="inline-flex items-center gap-2 rounded-full border border-dark-border bg-dark-surface-tertiary px-3 py-1 text-xs text-white">
+                <span
+                  key={c.id}
+                  className="inline-flex items-center gap-2 rounded-full border border-dark-border bg-dark-surface-tertiary px-3 py-1 text-xs text-white"
+                >
                   {c.name}
-                  <button className="text-danger-400 hover:text-danger-300" onClick={() => removeCourt(c.id)}>
+                  <button
+                    className="text-danger-400 hover:text-danger-300"
+                    onClick={() => removeCourt(c.id)}
+                  >
                     <HiOutlineTrash className="w-3.5 h-3.5" />
                   </button>
                 </span>
               ))}
-              {courts.length === 0 && <span className="text-sm text-dark-text-tertiary">No courts yet — the competition default courts were created with it.</span>}
+              {courts.length === 0 && (
+                <span className="text-sm text-dark-text-tertiary">
+                  No courts yet — the competition default courts were created with it.
+                </span>
+              )}
             </div>
             <div className="flex gap-2 max-w-md">
-              <input className={inputCls} placeholder="New court name" value={courtName} onChange={(e) => setCourtName(e.target.value)} />
-              <button className={btnGhost} onClick={addCourt}>Add</button>
+              <input
+                className={inputCls}
+                placeholder="New court name"
+                value={courtName}
+                onChange={(e) => setCourtName(e.target.value)}
+              />
+              <button className={btnGhost} onClick={addCourt}>
+                Add
+              </button>
             </div>
           </div>
 
@@ -191,51 +224,91 @@ export default function MatchSchedulePage() {
                 Round Robin
               </button>
               <span className="text-xs text-dark-text-tertiary self-center">
-                Uses registered {isTeam ? 'teams' : 'participants'} in order ({isTeam ? teams.length : participants.length}).
-                Winners auto-advance through the bracket.
+                Uses registered {isTeam ? 'teams' : 'participants'} in order (
+                {isTeam ? teams.length : participants.length}). Winners auto-advance through the
+                bracket.
               </span>
             </div>
           </div>
 
-          <form onSubmit={createMatch} className={cardCls + ' grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-3 items-end'}>
+          <form
+            onSubmit={createMatch}
+            className={cardCls + ' grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-3 items-end'}
+          >
             <div>
               <label className={labelCls}>Side A *</label>
-              <select className={inputCls} value={form.sideAId} onChange={(e) => setForm({ ...form, sideAId: e.target.value })} required>
+              <select
+                className={inputCls}
+                value={form.sideAId}
+                onChange={(e) => setForm({ ...form, sideAId: e.target.value })}
+                required
+              >
                 <option value="">Select</option>
                 {sides.map((s) => (
-                  <option key={s.id} value={s.id}>{s.name}</option>
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
                 ))}
               </select>
             </div>
             <div>
               <label className={labelCls}>Side B *</label>
-              <select className={inputCls} value={form.sideBId} onChange={(e) => setForm({ ...form, sideBId: e.target.value })} required>
+              <select
+                className={inputCls}
+                value={form.sideBId}
+                onChange={(e) => setForm({ ...form, sideBId: e.target.value })}
+                required
+              >
                 <option value="">Select</option>
                 {sides.map((s) => (
-                  <option key={s.id} value={s.id}>{s.name}</option>
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
                 ))}
               </select>
             </div>
             <div>
               <label className={labelCls}>Court</label>
-              <select className={inputCls} value={form.courtId} onChange={(e) => setForm({ ...form, courtId: e.target.value })}>
+              <select
+                className={inputCls}
+                value={form.courtId}
+                onChange={(e) => setForm({ ...form, courtId: e.target.value })}
+              >
                 <option value="">—</option>
                 {courts.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
                 ))}
               </select>
             </div>
             <div>
               <label className={labelCls}>Round</label>
-              <input type="number" min={1} className={inputCls} value={form.round} onChange={(e) => setForm({ ...form, round: Number(e.target.value) })} />
+              <input
+                type="number"
+                min={1}
+                className={inputCls}
+                value={form.round}
+                onChange={(e) => setForm({ ...form, round: Number(e.target.value) })}
+              />
             </div>
             <div>
               <label className={labelCls}>Label</label>
-              <input className={inputCls} value={form.bracketLabel} onChange={(e) => setForm({ ...form, bracketLabel: e.target.value })} placeholder="e.g. Semifinal" />
+              <input
+                className={inputCls}
+                value={form.bracketLabel}
+                onChange={(e) => setForm({ ...form, bracketLabel: e.target.value })}
+                placeholder="e.g. Semifinal"
+              />
             </div>
             <div>
               <label className={labelCls}>Start Time</label>
-              <input type="datetime-local" className={inputCls} value={form.scheduledAt} onChange={(e) => setForm({ ...form, scheduledAt: e.target.value })} />
+              <input
+                type="datetime-local"
+                className={inputCls}
+                value={form.scheduledAt}
+                onChange={(e) => setForm({ ...form, scheduledAt: e.target.value })}
+              />
             </div>
             <button className={btnPrimary + ' md:col-span-3 xl:col-span-1'} type="submit">
               <HiOutlinePlus className="w-4 h-4" /> Create Match
@@ -243,11 +316,22 @@ export default function MatchSchedulePage() {
           </form>
 
           <div className="flex flex-wrap gap-2">
-            <input className={inputCls + ' !w-64'} placeholder="Search teams…" value={search} onChange={(e) => setSearch(e.target.value)} />
-            <select className={inputCls + ' !w-44'} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <input
+              className={inputCls + ' !w-64'}
+              placeholder="Search teams…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <select
+              className={inputCls + ' !w-44'}
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
               <option value="">All statuses</option>
               {['scheduled', 'ready', 'live', 'paused', 'finished', 'cancelled'].map((s) => (
-                <option key={s} value={s}>{s}</option>
+                <option key={s} value={s}>
+                  {s}
+                </option>
               ))}
             </select>
           </div>
@@ -266,7 +350,8 @@ export default function MatchSchedulePage() {
                     <div key={m.id} className="px-4 py-3 flex flex-wrap items-center gap-3">
                       <span className="text-xs text-dark-text-tertiary w-16">#{m.matchNumber}</span>
                       <span className="text-sm text-white font-medium flex-1 min-w-[160px]">
-                        {m.sideALabel} <span className="text-dark-text-tertiary">vs</span> {m.sideBLabel}
+                        {m.sideALabel} <span className="text-dark-text-tertiary">vs</span>{' '}
+                        {m.sideBLabel}
                       </span>
                       <span className="text-sm text-dark-text-secondary">
                         {m.setsA > 0 || m.setsB > 0 ? `${m.setsA}–${m.setsB} · ` : ''}
@@ -276,8 +361,14 @@ export default function MatchSchedulePage() {
                       <span className="text-xs text-dark-text-tertiary">
                         {m.scheduledAt ? new Date(m.scheduledAt).toLocaleString() : '—'}
                       </span>
-                      {m.bracketLabel && <span className="text-xs text-dark-text-tertiary">{m.bracketLabel}</span>}
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${statusBadge(m.status)}`}>{m.status}</span>
+                      {m.bracketLabel && (
+                        <span className="text-xs text-dark-text-tertiary">{m.bracketLabel}</span>
+                      )}
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${statusBadge(m.status)}`}
+                      >
+                        {m.status}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -286,7 +377,6 @@ export default function MatchSchedulePage() {
           )}
         </div>
       )}
-
     </div>
   );
 }

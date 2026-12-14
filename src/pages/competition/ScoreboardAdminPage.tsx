@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { HiOutlineTv, HiOutlineClipboard, HiOutlineArrowTopRightOnSquare, HiOutlineKey } from 'react-icons/hi2';
+import {
+  HiOutlineTv,
+  HiOutlineClipboard,
+  HiOutlineArrowTopRightOnSquare,
+  HiOutlineKey,
+} from 'react-icons/hi2';
 import { competitionApi, type CompetitionMatch, type ScoreboardDisplay } from '@/api/competition';
 import {
   PageHeader,
@@ -32,7 +37,11 @@ export default function ScoreboardAdminPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [form, setForm] = useState({ name: '', mode: 'auto' as ScoreboardDisplay['mode'], matchId: '' });
+  const [form, setForm] = useState({
+    name: '',
+    mode: 'auto' as ScoreboardDisplay['mode'],
+    matchId: '',
+  });
 
   const load = useCallback(async () => {
     if (!competitionId) return;
@@ -77,31 +86,54 @@ export default function ScoreboardAdminPage() {
 
   const toggleActive = async (d: ScoreboardDisplay) => {
     if (!competitionId) return;
-    await competitionApi.displays.update(competitionId, d.id, { isActive: !d.isActive }).catch((e) => setError(e?.message ?? 'Update failed'));
+    await competitionApi.displays
+      .update(competitionId, d.id, { isActive: !d.isActive })
+      .catch((e) => setError(e?.message ?? 'Update failed'));
     await load();
   };
 
   const regen = async (d: ScoreboardDisplay) => {
-    if (!competitionId || !window.confirm('Regenerate the public token? The old TV URL will stop working.')) return;
-    await competitionApi.displays.update(competitionId, d.id, { regenerateToken: true }).catch((e) => setError(e?.message ?? 'Regenerate failed'));
+    if (
+      !competitionId ||
+      !window.confirm('Regenerate the public token? The old TV URL will stop working.')
+    )
+      return;
+    await competitionApi.displays
+      .update(competitionId, d.id, { regenerateToken: true })
+      .catch((e) => setError(e?.message ?? 'Regenerate failed'));
     await load();
   };
 
   const remove = async (d: ScoreboardDisplay) => {
-    if (!competitionId || !window.confirm(`Delete display "${d.name}"? Its TV URL will stop working.`)) return;
-    await competitionApi.displays.remove(competitionId, d.id).catch((e) => setError(e?.message ?? 'Delete failed'));
+    if (
+      !competitionId ||
+      !window.confirm(`Delete display "${d.name}"? Its TV URL will stop working.`)
+    )
+      return;
+    await competitionApi.displays
+      .remove(competitionId, d.id)
+      .catch((e) => setError(e?.message ?? 'Delete failed'));
     await load();
   };
 
   return (
     <div>
-      <PageHeader title="Live Scoreboard Displays" subtitle="Public TV/LED screens — token URL, read-only, no admin login">
-        <CompetitionPicker competitions={competitions} value={competitionId} onChange={setCompetitionId} />
+      <PageHeader
+        title="Live Scoreboard Displays"
+        subtitle="Public TV/LED screens — token URL, read-only, no admin login"
+      >
+        <CompetitionPicker
+          competitions={competitions}
+          value={competitionId}
+          onChange={setCompetitionId}
+        />
       </PageHeader>
 
       <ErrorBanner error={error} />
       {notice && (
-        <div className="p-3 rounded-xl bg-success-500/15 border border-success-500/30 text-success-400 text-sm mb-4">{notice}</div>
+        <div className="p-3 rounded-xl bg-success-500/15 border border-success-500/30 text-success-400 text-sm mb-4">
+          {notice}
+        </div>
       )}
 
       {!competitionId ? (
@@ -110,25 +142,49 @@ export default function ScoreboardAdminPage() {
         <div className="text-center py-20 text-dark-text-tertiary">Loading…</div>
       ) : (
         <div className="space-y-4">
-          <form onSubmit={create} className={cardCls + ' grid grid-cols-1 md:grid-cols-4 gap-3 items-end'}>
+          <form
+            onSubmit={create}
+            className={cardCls + ' grid grid-cols-1 md:grid-cols-4 gap-3 items-end'}
+          >
             <div>
               <label className={labelCls}>Display Name *</label>
-              <input className={inputCls} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. LED Hall A" required />
+              <input
+                className={inputCls}
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder="e.g. LED Hall A"
+                required
+              />
             </div>
             <div>
               <label className={labelCls}>Display Mode</label>
-              <select className={inputCls} value={form.mode} onChange={(e) => setForm({ ...form, mode: e.target.value as ScoreboardDisplay['mode'] })}>
+              <select
+                className={inputCls}
+                value={form.mode}
+                onChange={(e) =>
+                  setForm({ ...form, mode: e.target.value as ScoreboardDisplay['mode'] })
+                }
+              >
                 {MODES.map((m) => (
-                  <option key={m.value} value={m.value}>{m.label}</option>
+                  <option key={m.value} value={m.value}>
+                    {m.label}
+                  </option>
                 ))}
               </select>
             </div>
             <div>
               <label className={labelCls}>Match (single mode)</label>
-              <select className={inputCls} value={form.matchId} onChange={(e) => setForm({ ...form, matchId: e.target.value })} disabled={form.mode !== 'single'}>
+              <select
+                className={inputCls}
+                value={form.matchId}
+                onChange={(e) => setForm({ ...form, matchId: e.target.value })}
+                disabled={form.mode !== 'single'}
+              >
                 <option value="">Auto (first live)</option>
                 {matches.map((m) => (
-                  <option key={m.id} value={m.id}>#{m.matchNumber} {m.sideALabel} vs {m.sideBLabel}</option>
+                  <option key={m.id} value={m.id}>
+                    #{m.matchNumber} {m.sideALabel} vs {m.sideBLabel}
+                  </option>
                 ))}
               </select>
             </div>
@@ -146,7 +202,8 @@ export default function ScoreboardAdminPage() {
                   <div>
                     <h3 className="text-white font-semibold">{d.name}</h3>
                     <p className="text-xs text-dark-text-tertiary">
-                      Mode: {MODES.find((m) => m.value === d.mode)?.label ?? d.mode} · {d.isActive ? 'Active' : 'Inactive'}
+                      Mode: {MODES.find((m) => m.value === d.mode)?.label ?? d.mode} ·{' '}
+                      {d.isActive ? 'Active' : 'Inactive'}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -159,10 +216,18 @@ export default function ScoreboardAdminPage() {
                     >
                       <HiOutlineClipboard className="w-4 h-4" /> Copy URL
                     </button>
-                    <a className={btnGhost + ' !py-1.5 text-xs'} href={publicUrl(d.token)} target="_blank" rel="noreferrer">
+                    <a
+                      className={btnGhost + ' !py-1.5 text-xs'}
+                      href={publicUrl(d.token)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
                       <HiOutlineArrowTopRightOnSquare className="w-4 h-4" /> Open TV View
                     </a>
-                    <button className={btnGhost + ' !py-1.5 text-xs'} onClick={() => toggleActive(d)}>
+                    <button
+                      className={btnGhost + ' !py-1.5 text-xs'}
+                      onClick={() => toggleActive(d)}
+                    >
                       {d.isActive ? 'Deactivate' : 'Activate'}
                     </button>
                     <button className={btnGhost + ' !py-1.5 text-xs'} onClick={() => regen(d)}>

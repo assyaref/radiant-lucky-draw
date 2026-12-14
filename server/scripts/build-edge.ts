@@ -39,6 +39,11 @@ const used = new Set<string>();
 code = code.replace(
   /(from\s*|import\s*\(\s*|import\s*)(["'])([^"'./][^"']*)\2/g,
   (m, pre, quote, spec) => {
+    // Guard against false positives inside minified code/string literals
+    // (e.g. the word "import" at the end of a route path like "/teams/import"
+    // followed by code up to the next quote). Real specifiers never contain
+    // whitespace, commas, or parentheses.
+    if (/[\s(),]/.test(spec)) return m;
     if (spec.startsWith('npm:') || spec.startsWith('node:') || spec.startsWith('jsr:')) return m;
     if (['crypto', 'path', 'fs', 'http'].includes(spec))
       return `${pre}${quote}node:${spec}${quote}`;

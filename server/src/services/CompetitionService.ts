@@ -40,6 +40,10 @@ import type {
   TimerRequest,
   CreateJudgeScoreRequest,
   CreateDisplayRequest,
+  ImportTeamRow,
+  ImportParticipantRow,
+  ImportMatchRow,
+  ImportResult,
 } from '../dto/competition.dto';
 
 const SPORTS = ['futsal', 'table_tennis', 'badminton', 'custom'];
@@ -481,6 +485,267 @@ export class CompetitionService {
       data: { deletedAt: new Date() },
     });
     await this.audit(userId, 'DELETE', participantId, { competitionId });
+  }
+
+  // ─── Bulk import (Excel/CSV parsed client-side, rows validated here) ──
+  private assertImportRows(rows: unknown): any[] {
+    if (!Array.isArray(rows)) throw new ValidationError('rows must be an array');
+    if (rows.length === 0) throw new ValidationError('rows is empty');
+    if (rows.length > 1000) throw new ValidationError('Maximum 1000 rows per import');
+    return rows;
+  }
+
+  private emptyImportResult(): ImportResult {
+    return {
+      created: 0,
+      createdIds: [],
+      createdTeams: 0,
+      createdCourts: 0,
+      skipped: [],
+      failed: [],
+    };
+  }
+
+  private findTeamByName(teams: any[], teamName: string) {
+    const key = teamName.trim().toLowerCase();
+    return teams.find((t) => String(t.name).trim().toLowerCase() === key) ?? null;
+  }
+
+  async importTeams(
+    competitionId: string,
+    rows: ImportTeamRow[],
+    userId?: string,
+  ): Promise<ImportResult> {
+    await this.getCompetitionOrThrow(competitionId);
+    const list = this.assertImportRows(rows);
+    const result = this.emptyImportResult();
+    const existing = await prisma.competitionTeam.findMany({
+      where: { competitionId, deletedAt: null },
+    });
+    const seen = new Set(existing.map((t: any) => String(t.name).trim().toLowerCase()));
+    for (let i = 0; i < list.length; i++) {
+      const rowNo = i + 2; // spreadsheet row (header is row 1)
+      const row = list[i] ?? {};
+      const name = String(row.name ?? '').trim();
+      if (!name) {
+        result.skipped.push({ row: rowNo, reason: 'name is empty' });
+        continue;
+      }
+      if (seen.has(name.toLowerCase())) {
+        result.skipped.push({ row: rowNo, reason: `team "${name}" already exists` });
+        continue;
+      }
+      try {
+        const team = await prisma.competitionTeam.create({
+          data: {
+            competitionId,
+            name,
+            department: row.department ? String(row.department).trim() : null,
+            captainName: row.captainName ? String(row.captainName).trim() : null,
+            status: row.status ? String(row.status).trim() : 'active',
+          },
+        });
+        seen.add(name.toLowerCase());
+        result.created++;
+        result.createdIds.push(team.id);
+      } catch (e: any) {
+        result.failed.push({ row: rowNo, reason: String(e?.message ?? e).slice(0, 160) });
+      }
+    }
+    await this.audit(userId, 'CREATE', competitionId, {
+      kind: 'import-teams',
+      created: result.created,
+      skipped: result.skipped.length,
+      failed: result.failed.length,
+    });
+    return result;
+  }
+
+  async importParticipants(
+    competitionId: string,
+    rows: ImportParticipantRow[],
+    userId?: string,
+  ): Promise<ImportResult> {
+    await this.getCompetitionOrThrow(competitionId);
+    const list = this.assertImportRows(rows);
+    const result = this.emptyImportResult();
+    const teams = await prisma.competitionTeam.findMany({
+      where: { competitionId, deletedAt: null },
+    });
+    for (let i = 0; i < list.length; i++) {
+      const rowNo = i + 2;
+      const row = list[i] ?? {};
+      const name = String(row.name ?? '').trim();
+      if (!name) {
+        result.skipped.push({ row: rowNo, reason: 'name is empty' });
+        continue;
+      }
+      try {
+        let teamId: string | null = null;
+        const teamName = row.teamName ? String(row.teamName).trim() : '';
+        if (teamName) {
+          let team = this.findTeamByName(teams, teamName);
+          if (!team) {
+            team = await prisma.competitionTeam.create({
+              data: {
+                competitionId,
+                name: teamName,
+                department: row.department ? String(row.department).trim() : null,
+              },
+            });
+            teams.push(team);
+            result.createdTeams++;
+          }
+          teamId = team.id;
+        }
+        const p = await prisma.competitionParticipant.create({
+          data: {
+            competitionId,
+            name,
+            department: row.department ? String(row.department).trim() : null,
+            gender: row.gender ? String(row.gender).trim() : null,
+            teamId,
+            status: row.status ? String(row.status).trim() : 'registered',
+          },
+        });
+        result.created++;
+        result.createdIds.push(p.id);
+      } catch (e: any) {
+        result.failed.push({ row: rowNo, reason: String(e?.message ?? e).slice(0, 160) });
+      }
+    }
+    await this.audit(userId, 'CREATE', competitionId, {
+      kind: 'import-participants',
+      created: result.created,
+      createdTeams: result.createdTeams,
+      skipped: result.skipped.length,
+      failed: result.failed.length,
+    });
+    return result;
+  }
+
+  async importMatches(
+    competitionId: string,
+    rows: ImportMatchRow[],
+    userId?: string,
+  ): Promise<ImportResult> {
+    const comp = await this.getCompetitionOrThrow(competitionId);
+    const list = this.assertImportRows(rows);
+    const result = this.emptyImportResult();
+    const isTeam = comp.mode !== 'individual';
+    const teams = isTeam
+      ? await prisma.competitionTeam.findMany({ where: { competitionId, deletedAt: null } })
+      : [];
+    const participants = !isTeam
+      ? await prisma.competitionParticipant.findMany({ where: { competitionId, deletedAt: null } })
+      : [];
+    const courts = await prisma.competitionCourt.findMany({
+      where: { competitionId, deletedAt: null },
+      orderBy: { sortOrder: 'asc' },
+    });
+    const findCourt = (courtName: string) =>
+      courts.find(
+        (c: any) => String(c.name).trim().toLowerCase() === courtName.trim().toLowerCase(),
+      ) ?? null;
+
+    let nextNumber =
+      (await prisma.competitionMatch.count({ where: { competitionId, deletedAt: null } })) + 1;
+
+    for (let i = 0; i < list.length; i++) {
+      const rowNo = i + 2;
+      const row = list[i] ?? {};
+      const sideAName = String(row.sideA ?? '').trim();
+      const sideBName = String(row.sideB ?? '').trim();
+      if (!sideAName || !sideBName) {
+        result.skipped.push({ row: rowNo, reason: 'sideA and sideB are required' });
+        continue;
+      }
+      let scheduledAt: Date | null = null;
+      if (row.scheduledAt) {
+        const parsed = new Date(String(row.scheduledAt));
+        if (Number.isNaN(parsed.getTime())) {
+          result.skipped.push({ row: rowNo, reason: `invalid scheduledAt "${row.scheduledAt}"` });
+          continue;
+        }
+        scheduledAt = parsed;
+      }
+      try {
+        const data: any = {
+          competitionId,
+          round: Number(row.round) > 0 ? Math.floor(Number(row.round)) : 1,
+          matchNumber:
+            Number(row.matchNumber) > 0 ? Math.floor(Number(row.matchNumber)) : nextNumber,
+          bracketLabel: row.bracketLabel ? String(row.bracketLabel).trim() : null,
+          scheduledAt,
+          sideALabel: sideAName,
+          sideBLabel: sideBName,
+          state: initialState(comp.sportType as SportType),
+        };
+        nextNumber = Math.max(nextNumber, data.matchNumber + 1);
+
+        if (isTeam) {
+          const resolveTeam = async (teamName: string) => {
+            const found = this.findTeamByName(teams, teamName);
+            if (found) return found;
+            const created = await prisma.competitionTeam.create({
+              data: { competitionId, name: teamName },
+            });
+            teams.push(created);
+            result.createdTeams++;
+            return created;
+          };
+          const teamA = await resolveTeam(sideAName);
+          const teamB = await resolveTeam(sideBName);
+          data.teamAId = teamA.id;
+          data.teamBId = teamB.id;
+        } else {
+          const findParticipant = (n: string) =>
+            participants.find(
+              (p: any) => String(p.name).trim().toLowerCase() === n.toLowerCase(),
+            ) ?? null;
+          const pa = findParticipant(sideAName);
+          const pb = findParticipant(sideBName);
+          data.participantAId = pa?.id ?? null;
+          data.participantBId = pb?.id ?? null;
+        }
+
+        if (row.courtName && String(row.courtName).trim()) {
+          let court = findCourt(String(row.courtName));
+          if (!court) {
+            court = await prisma.competitionCourt.create({
+              data: {
+                competitionId,
+                name: String(row.courtName).trim(),
+                sortOrder: courts.length + 1,
+              },
+            });
+            courts.push(court);
+            result.createdCourts++;
+          }
+          data.courtId = court.id;
+        }
+
+        const match = await prisma.competitionMatch.create({ data });
+        result.created++;
+        result.createdIds.push(match.id);
+      } catch (e: any) {
+        result.failed.push({ row: rowNo, reason: String(e?.message ?? e).slice(0, 160) });
+      }
+    }
+    await this.audit(userId, 'CREATE', competitionId, {
+      kind: 'import-matches',
+      created: result.created,
+      createdTeams: result.createdTeams,
+      createdCourts: result.createdCourts,
+      skipped: result.skipped.length,
+      failed: result.failed.length,
+    });
+    await this.broadcast('competition:match-updated', {
+      competitionId,
+      action: 'matches-imported',
+      count: result.created,
+    });
+    return result;
   }
 
   // ─── Matches ────────────────────────────────────────────────

@@ -19,6 +19,8 @@ import {
   cardCls,
   thCls,
   tdCls,
+  ImportFromFile,
+  pickField,
 } from './shared';
 
 export default function TeamsParticipantsPage() {
@@ -191,6 +193,30 @@ export default function TeamsParticipantsPage() {
                 </button>
               </form>
 
+              <ImportFromFile
+                title="Import Teams (Excel/CSV)"
+                description="Kolom: name (wajib), department, captainName. Tim yang sudah ada dilewati otomatis."
+                templateCsv={
+                  'name,department,captainName\nAlpha,Operasi,Budi Santoso\nBeta,Finance,Siti Rahayu\n'
+                }
+                templateFileName="template-teams.csv"
+                parseRow={(r) => {
+                  const name = pickField(r, ['name', 'team', 'teamname', 'nama', 'tim']);
+                  if (!name) return { data: {}, error: 'name kosong' };
+                  return {
+                    data: {
+                      name,
+                      department: pickField(r, ['department', 'dept', 'divisi']) || undefined,
+                      captainName: pickField(r, ['captainname', 'captain', 'kapten']) || undefined,
+                    },
+                  };
+                }}
+                onImport={async (rows) =>
+                  (await competitionApi.teams.import(competitionId!, rows)).data
+                }
+                onDone={load}
+              />
+
               <div className={cardCls + ' !p-0 overflow-x-auto'}>
                 <table className="w-full">
                   <thead className="border-b border-dark-border">
@@ -291,6 +317,32 @@ export default function TeamsParticipantsPage() {
                   <HiOutlinePlus className="w-4 h-4" /> Add Participant
                 </button>
               </form>
+
+              <ImportFromFile
+                title="Import Participants (Excel/CSV)"
+                description="Kolom: name (wajib), department, gender, team. Nama tim yang belum ada akan dibuat otomatis."
+                templateCsv={
+                  'name,department,gender,team\nBudi Santoso,Operasi,M,Alpha\nSiti Rahayu,Finance,F,Beta\n'
+                }
+                templateFileName="template-participants.csv"
+                parseRow={(r) => {
+                  const name = pickField(r, ['name', 'nama', 'participant', 'player', 'peserta']);
+                  if (!name) return { data: {}, error: 'name kosong' };
+                  return {
+                    data: {
+                      name,
+                      department: pickField(r, ['department', 'dept', 'divisi']) || undefined,
+                      gender:
+                        pickField(r, ['gender', 'sex', 'jeniskelamin', 'kelamin']) || undefined,
+                      teamName: pickField(r, ['team', 'teamname', 'tim']) || undefined,
+                    },
+                  };
+                }}
+                onImport={async (rows) =>
+                  (await competitionApi.participants.import(competitionId!, rows)).data
+                }
+                onDone={load}
+              />
 
               <div className={cardCls + ' !p-0 overflow-x-auto'}>
                 <table className="w-full">

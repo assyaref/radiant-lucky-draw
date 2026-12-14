@@ -20,6 +20,8 @@ import {
   btnPrimary,
   btnGhost,
   cardCls,
+  ImportFromFile,
+  pickField,
 } from './shared';
 
 export default function MatchSchedulePage() {
@@ -314,6 +316,39 @@ export default function MatchSchedulePage() {
               <HiOutlinePlus className="w-4 h-4" /> Create Match
             </button>
           </form>
+
+          <ImportFromFile
+            title="Import Matches (Excel/CSV)"
+            description="Kolom: sideA & sideB (wajib — nama tim/peserta), round, matchNumber, court, scheduledAt (ISO), label. Tim yang belum ada akan dibuat otomatis."
+            templateCsv={
+              'sideA,sideB,round,matchNumber,court,scheduledAt,label\nAlpha,Beta,1,1,Court 1,2026-12-20T09:00,Semifinal\nGamma,Delta,1,2,Court 1,2026-12-20T10:00,Semifinal\n'
+            }
+            templateFileName="template-matches.csv"
+            parseRow={(r) => {
+              const sideA = pickField(r, ['sidea', 'teama', 'home', 'team1', 'tima']);
+              const sideB = pickField(r, ['sideb', 'teamb', 'away', 'team2', 'timb']);
+              if (!sideA || !sideB) return { data: {}, error: 'sideA/sideB kosong' };
+              const roundRaw = pickField(r, ['round', 'ronde', 'babak']);
+              const numRaw = pickField(r, ['matchnumber', 'matchno', 'nomor']);
+              return {
+                data: {
+                  sideA,
+                  sideB,
+                  round: roundRaw ? Number(roundRaw) : undefined,
+                  matchNumber: numRaw ? Number(numRaw) : undefined,
+                  courtName: pickField(r, ['court', 'courtname', 'lapangan', 'field']) || undefined,
+                  scheduledAt:
+                    pickField(r, ['scheduledat', 'scheduled', 'jadwal', 'waktu', 'datetime']) ||
+                    undefined,
+                  bracketLabel: pickField(r, ['label', 'bracketlabel', 'keterangan']) || undefined,
+                },
+              };
+            }}
+            onImport={async (rows) =>
+              (await competitionApi.matches.import(competitionId!, rows)).data
+            }
+            onDone={load}
+          />
 
           <div className="flex flex-wrap gap-2">
             <input

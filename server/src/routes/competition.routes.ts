@@ -69,12 +69,18 @@ export function createCompetitionRoutes(
   // ─── Teams ──────────────────────────────────────────────────
   router.get('/:id/teams', requirePermission(READ), wrap(controller.listTeams));
   router.post('/:id/teams', requirePermission(WRITE), wrap(controller.createTeam));
+  router.post('/:id/teams/import', requirePermission(WRITE), wrap(controller.importTeams));
   router.put('/:id/teams/:teamId', requirePermission(WRITE), wrap(controller.updateTeam));
   router.delete('/:id/teams/:teamId', requirePermission(WRITE), wrap(controller.deleteTeam));
 
   // ─── Participants ───────────────────────────────────────────
   router.get('/:id/participants', requirePermission(READ), wrap(controller.listParticipants));
   router.post('/:id/participants', requirePermission(WRITE), wrap(controller.createParticipant));
+  router.post(
+    '/:id/participants/import',
+    requirePermission(WRITE),
+    wrap(controller.importParticipants),
+  );
   router.put(
     '/:id/participants/:participantId',
     requirePermission(WRITE),
@@ -89,6 +95,7 @@ export function createCompetitionRoutes(
   // ─── Matches / fixtures / standings ─────────────────────────
   router.get('/:id/matches', requirePermission(READ), wrap(controller.listMatches));
   router.post('/:id/matches', requirePermission(WRITE), wrap(controller.createMatch));
+  router.post('/:id/matches/import', requirePermission(WRITE), wrap(controller.importMatches));
   router.post(
     '/:id/generate-fixtures',
     requirePermission(WRITE),

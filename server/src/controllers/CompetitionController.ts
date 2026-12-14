@@ -120,6 +120,34 @@ export class CompetitionController {
     sendSuccess(res, null);
   };
 
+  // ─── Bulk import (rows parsed client-side from Excel/CSV) ────
+  importTeams = async (req: Request, res: Response) => {
+    sendSuccess(
+      res,
+      await this.service.importTeams(req.params.id, req.body?.rows ?? [], userId(req)),
+      undefined,
+      201,
+    );
+  };
+
+  importParticipants = async (req: Request, res: Response) => {
+    sendSuccess(
+      res,
+      await this.service.importParticipants(req.params.id, req.body?.rows ?? [], userId(req)),
+      undefined,
+      201,
+    );
+  };
+
+  importMatches = async (req: Request, res: Response) => {
+    sendSuccess(
+      res,
+      await this.service.importMatches(req.params.id, req.body?.rows ?? [], userId(req)),
+      undefined,
+      201,
+    );
+  };
+
   // ─── Matches & fixtures ─────────────────────────────────────
   listMatches = async (req: Request, res: Response) => {
     const r = await this.service.listMatches({

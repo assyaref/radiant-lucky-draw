@@ -98,3 +98,42 @@ export interface CreateDisplayRequest {
   isActive?: boolean;
   settings?: Record<string, unknown>;
 }
+
+export interface ImportTeamRow {
+  name: string;
+  department?: string;
+  captainName?: string;
+  status?: string;
+}
+
+export interface ImportParticipantRow {
+  name: string;
+  department?: string;
+  gender?: string;
+  teamName?: string;
+  status?: string;
+}
+
+export interface ImportMatchRow {
+  sideA: string;
+  sideB: string;
+  round?: number;
+  matchNumber?: number;
+  courtName?: string;
+  scheduledAt?: string | null;
+  bracketLabel?: string;
+}
+
+export interface ImportRowProblem {
+  row: number;
+  reason: string;
+}
+
+export interface ImportResult {
+  created: number;
+  createdIds: string[];
+  createdTeams: number;
+  createdCourts: number;
+  skipped: ImportRowProblem[];
+  failed: ImportRowProblem[];
+}

@@ -88,6 +88,19 @@ Audit trail reuses `audit_logs` (`entity = competition`).
 `GET /matches/:matchId` · `POST /matches/:matchId/score|undo-score|correct-score|finish|timer` ·
 `PUT /matches/:matchId` · public `GET /api/public/scoreboard/:token`.
 
+## Import Excel/CSV
+
+Available on **Teams & Participants** (teams + participants) and **Match Schedule** (matches).
+Pick an `.xlsx/.xls/.csv` file (library `xlsx` is lazy-loaded), preview is shown, then rows are
+sent to bulk endpoints `POST /competitions/:id/teams/import`, `.../participants/import`,
+`.../matches/import` (permission `competition:write`, max 1000 rows). Header names are
+matched case/spacing-insensitively with common aliases (e.g. `nama`, `tim`, `dept`, `jadwal`);
+a **Template CSV** download button is provided on each panel. Server behavior per row:
+empty required fields and duplicates are *skipped* with row numbers, unexpected DB errors are
+reported per row in `failed[]`. Participants/matches referencing a not-yet-existing team
+(or court, for matches) auto-create it and count it in `createdTeams`/`createdCourts`.
+Result summary (created/skipped/failed) is shown in the UI; every import is audit-logged.
+
 ## Deploy checklist
 
 1. Apply the SQL migration to Supabase (or `supabase db push` with the repo linked).

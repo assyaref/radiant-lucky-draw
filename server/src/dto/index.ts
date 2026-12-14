@@ -71,3 +71,10 @@ export type {
   CreateJudgeScoreRequest,
   CreateDisplayRequest,
 } from './competition.dto';
+export type {
+  ImportTeamRow,
+  ImportParticipantRow,
+  ImportMatchRow,
+  ImportRowProblem,
+  ImportResult,
+} from './competition.dto';

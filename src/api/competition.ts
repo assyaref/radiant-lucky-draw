@@ -197,6 +197,20 @@ export interface ScoreboardDisplay {
   settings?: Record<string, any> | null;
 }
 
+export interface ImportRowProblem {
+  row: number;
+  reason: string;
+}
+
+export interface ImportResult {
+  created: number;
+  createdIds: string[];
+  createdTeams: number;
+  createdCourts: number;
+  skipped: ImportRowProblem[];
+  failed: ImportRowProblem[];
+}
+
 export interface DashboardSummary {
   totalCompetitions: number;
   totalTeams: number;
@@ -249,6 +263,8 @@ export const competitionApi = {
       api.put<Envelope<CompetitionTeam>>(`/competitions/${cid}/teams/${teamId}`, payload),
     remove: (cid: string, teamId: string) =>
       api.delete<Envelope<null>>(`/competitions/${cid}/teams/${teamId}`),
+    import: (cid: string, rows: Record<string, unknown>[]) =>
+      api.post<Envelope<ImportResult>>(`/competitions/${cid}/teams/import`, { rows }),
   },
 
   participants: {
@@ -263,6 +279,8 @@ export const competitionApi = {
       ),
     remove: (cid: string, pid: string) =>
       api.delete<Envelope<null>>(`/competitions/${cid}/participants/${pid}`),
+    import: (cid: string, rows: Record<string, unknown>[]) =>
+      api.post<Envelope<ImportResult>>(`/competitions/${cid}/participants/import`, { rows }),
   },
 
   matches: {
@@ -295,6 +313,8 @@ export const competitionApi = {
           force,
         },
       ),
+    import: (cid: string, rows: Record<string, unknown>[]) =>
+      api.post<Envelope<ImportResult>>(`/competitions/${cid}/matches/import`, { rows }),
     score: (
       id: string,
       payload: {
